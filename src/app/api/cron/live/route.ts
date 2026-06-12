@@ -54,7 +54,7 @@ async function fetchLiveMatch(): Promise<LiveMatch | null> {
   return {
     espnId: event.id,
     state,
-    status: statusType?.description ?? '',
+    status: `${statusType?.description ?? ''} ${statusType?.name ?? ''}`.trim(),
     clock: state === 'in' ? (comp?.status?.displayClock ?? '') : '',
     homeTeam: home?.team?.displayName ?? '',
     awayTeam: away?.team?.displayName ?? '',
@@ -173,8 +173,9 @@ async function checkAndNotify() {
 
   // ── Half time ─────────────────────────────────────────────────────────
   if (prev && match.state === 'in') {
-    const isHalftime = match.status.toLowerCase().includes('half time') || match.status.toLowerCase().includes('halftime') || match.status === 'HT'
-    const wasHalftime = prev.status?.toLowerCase().includes('half time') || prev.status?.toLowerCase().includes('halftime') || prev.status === 'HT'
+    const htKeywords = ['half time', 'halftime', 'ht', 'status_halftime']
+    const isHalftime = htKeywords.some((k) => match.status.toLowerCase().includes(k))
+    const wasHalftime = htKeywords.some((k) => (prev.status ?? '').toLowerCase().includes(k))
     if (isHalftime && !wasHalftime) {
       await sendPush(
         `⏸ Descanso — ${score}`,
