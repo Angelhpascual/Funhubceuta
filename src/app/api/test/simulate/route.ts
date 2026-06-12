@@ -25,7 +25,7 @@ if (process.env.NODE_ENV !== 'production') {
   )
 }
 
-const HOME = 'FC Andorra'
+const HOME = 'Albacete'
 const AWAY = 'Ceuta'
 
 const STEPS: Record<
@@ -47,61 +47,83 @@ const STEPS: Record<
     events: [],
     label: '⚽ Partido comenzado — min 1',
   },
+  // Gol de Marcos min 18'
   goal1: {
     state: 'in',
     homeScore: 0,
     awayScore: 1,
-    clock: "23'",
-    events: [{ type: 'goal', minute: "23'", team: 'away', playerName: 'Bassinga' }],
-    label: "🚨 GOL DEL CEUTA! 0-1 · Bassinga 23'",
+    clock: "18'",
+    events: [{ type: 'goal', minute: "18'", team: 'away', playerName: 'Marcos' }],
+    label: "🚨 GOL DEL CEUTA! 0-1 · Marcos 18'",
   },
-  goal2: {
+  // Gol anulado — rectificación (volvemos a 0-0)
+  goalcancelled: {
+    state: 'in',
+    homeScore: 0,
+    awayScore: 0,
+    clock: "20'",
+    events: [],
+    label: "❌ Gol anulado — VAR revisa el gol de Marcos",
+  },
+  // Gol en contra min 31'
+  goalcontra: {
     state: 'in',
     homeScore: 1,
-    awayScore: 1,
-    clock: "38'",
-    events: [
-      { type: 'goal', minute: "23'", team: 'away', playerName: 'Bassinga' },
-      { type: 'goal', minute: "38'", team: 'home', playerName: 'Riera' },
-    ],
-    label: "⚽ Gol rival. Empate 1-1 · Riera 38'",
+    awayScore: 0,
+    clock: "31'",
+    events: [{ type: 'goal', minute: "31'", team: 'home', playerName: 'Boyomo' }],
+    label: "😤 Gol en contra — Boyomo 31'. Albacete 1-0 Ceuta",
   },
+  // Tarjeta roja rival min 38'
   redcard: {
     state: 'in',
     homeScore: 1,
-    awayScore: 1,
-    clock: "42'",
+    awayScore: 0,
+    clock: "38'",
     events: [
-      { type: 'goal', minute: "23'", team: 'away', playerName: 'Bassinga' },
-      { type: 'goal', minute: "38'", team: 'home', playerName: 'Riera' },
-      { type: 'redCard', minute: "42'", team: 'home', playerName: 'Lainez' },
+      { type: 'goal', minute: "31'", team: 'home', playerName: 'Boyomo' },
+      { type: 'redCard', minute: "38'", team: 'home', playerName: 'Djetei' },
     ],
-    label: "🟥 Tarjeta roja rival — Lainez 42'",
+    label: "🟥 Tarjeta roja rival — Djetei 38'",
   },
+  // Tarjeta roja Ceuta min 43'
+  redcardceuta: {
+    state: 'in',
+    homeScore: 1,
+    awayScore: 0,
+    clock: "43'",
+    events: [
+      { type: 'goal', minute: "31'", team: 'home', playerName: 'Boyomo' },
+      { type: 'redCard', minute: "38'", team: 'home', playerName: 'Djetei' },
+      { type: 'redCard', minute: "43'", team: 'away', playerName: 'Youness' },
+    ],
+    label: "🟥 Roja para Youness — min 43'. Ceuta con 10",
+  },
+  // Descanso
   halftime: {
     state: 'in',
     homeScore: 1,
-    awayScore: 1,
+    awayScore: 0,
     clock: 'HT',
     events: [
-      { type: 'goal', minute: "23'", team: 'away', playerName: 'Bassinga' },
-      { type: 'goal', minute: "38'", team: 'home', playerName: 'Riera' },
-      { type: 'redCard', minute: "42'", team: 'home', playerName: 'Lainez' },
+      { type: 'goal', minute: "31'", team: 'home', playerName: 'Boyomo' },
+      { type: 'redCard', minute: "38'", team: 'home', playerName: 'Djetei' },
+      { type: 'redCard', minute: "43'", team: 'away', playerName: 'Youness' },
     ],
-    label: '⏸ Descanso — 1-1',
+    label: '⏸ Descanso — Albacete 1-0 Ceuta',
   },
   goal3: {
     state: 'in',
     homeScore: 1,
-    awayScore: 2,
+    awayScore: 1,
     clock: "67'",
     events: [
-      { type: 'goal', minute: "23'", team: 'away', playerName: 'Bassinga' },
-      { type: 'goal', minute: "38'", team: 'home', playerName: 'Riera' },
-      { type: 'redCard', minute: "42'", team: 'home', playerName: 'Lainez' },
+      { type: 'goal', minute: "31'", team: 'home', playerName: 'Boyomo' },
+      { type: 'redCard', minute: "38'", team: 'home', playerName: 'Djetei' },
+      { type: 'redCard', minute: "43'", team: 'away', playerName: 'Youness' },
       { type: 'goal', minute: "67'", team: 'away', playerName: 'Zalazar' },
     ],
-    label: "🚨 GOL DEL CEUTA! 1-2 · Zalazar 67'",
+    label: "🚨 GOL DEL CEUTA! 1-1 · Zalazar 67'",
   },
   fulltime: {
     state: 'post',
@@ -109,12 +131,13 @@ const STEPS: Record<
     awayScore: 2,
     clock: '',
     events: [
-      { type: 'goal', minute: "23'", team: 'away', playerName: 'Bassinga' },
-      { type: 'goal', minute: "38'", team: 'home', playerName: 'Riera' },
-      { type: 'redCard', minute: "42'", team: 'home', playerName: 'Lainez' },
+      { type: 'goal', minute: "31'", team: 'home', playerName: 'Boyomo' },
+      { type: 'redCard', minute: "38'", team: 'home', playerName: 'Djetei' },
+      { type: 'redCard', minute: "43'", team: 'away', playerName: 'Youness' },
       { type: 'goal', minute: "67'", team: 'away', playerName: 'Zalazar' },
+      { type: 'goal', minute: "89'", team: 'away', playerName: 'Marcos' },
     ],
-    label: '⏱ FINAL — FC Andorra 1-2 Ceuta ¡VICTORIA!',
+    label: '⏱ FINAL — Albacete 1-2 Ceuta ¡VICTORIA!',
   },
 }
 
@@ -217,8 +240,30 @@ export async function GET(request: NextRequest) {
   }
 
   if (prev && data.state === 'in') {
-    const awayCeutaGoals = data.awayScore - (prev.awayScore ?? 0)
-    const homeRivalGoals = data.homeScore - (prev.homeScore ?? 0)
+    // Special case: VAR annulled goal (score goes down)
+    if (step === 'goalcancelled') {
+      const sent = await sendPushAll(
+        `❌ Gol anulado por el VAR`,
+        `El VAR ha revisado el gol de Marcos y lo ha anulado. Seguimos 0-0. ¡Ánimo caballas! 🖤⚪`,
+        'goalcancelled'
+      )
+      notifications.push(`goalcancelled (${sent} enviados)`)
+    }
+
+    // Special case: halftime notification
+    if (step === 'halftime') {
+      const htScore = `${data.homeScore}-${data.awayScore}`
+      const sent = await sendPushAll(
+        `⏸ Descanso — ${HOME} ${htScore} ${AWAY}`,
+        `Primer tiempo muy igualado. Salimos con 10 tras la roja a Youness. Necesitamos vuestra energía en el segundo tiempo. ¡Vamos Ceuta! 🖤⚪`,
+        'halftime'
+      )
+      notifications.push(`halftime (${sent} enviados)`)
+    }
+
+    // Skip score-change logic for goalcancelled (score went down, not a real goal)
+    const awayCeutaGoals = step === 'goalcancelled' ? 0 : data.awayScore - (prev.awayScore ?? 0)
+    const homeRivalGoals = step === 'goalcancelled' ? 0 : data.homeScore - (prev.homeScore ?? 0)
 
     for (let i = 0; i < awayCeutaGoals; i++) {
       const scorer = data.events.filter((e) => e.type === 'goal' && e.team === 'away').pop()
