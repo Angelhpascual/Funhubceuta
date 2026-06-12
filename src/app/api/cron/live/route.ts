@@ -109,6 +109,7 @@ interface MatchState {
   homeScore: number
   awayScore: number
   state: string
+  status: string
   eventCount: number
 }
 
@@ -150,6 +151,7 @@ async function checkAndNotify() {
     homeScore: match.homeScore,
     awayScore: match.awayScore,
     state: match.state,
+    status: match.status,
     eventCount: match.events.length,
   }
 
@@ -169,16 +171,48 @@ async function checkAndNotify() {
     notifications.push('kickoff')
   }
 
+  // ── Half time ─────────────────────────────────────────────────────────
+  if (prev && match.state === 'in') {
+    const isHalftime = match.status.toLowerCase().includes('half time') || match.status.toLowerCase().includes('halftime') || match.status === 'HT'
+    const wasHalftime = prev.status?.toLowerCase().includes('half time') || prev.status?.toLowerCase().includes('halftime') || prev.status === 'HT'
+    if (isHalftime && !wasHalftime) {
+      await sendPush(
+        `⏸ Descanso — ${score}`,
+        `Primer tiempo terminado. ${match.homeTeam} ${score} ${match.awayTeam}. ¡Vamos a por el segundo tiempo, caballas! 🖤⚪`,
+        'halftime'
+      )
+      notifications.push('halftime')
+    }
+  }
+
   // ── Goal detected ─────────────────────────────────────────────────────
   if (prev && match.state === 'in') {
-    const homeGoals = match.homeScore - prev.homeScore
-    const awayGoals = match.awayScore - prev.awayScore
+    // Skip score-diff logic if score went down (VAR annulment)
+    const homeGoalsDiff = match.homeScore - prev.homeScore
+    const awayGoalsDiff = match.awayScore - prev.awayScore
+    const homeGoals = homeGoalsDiff > 0 ? homeGoalsDiff : 0
+    const awayGoals = awayGoalsDiff > 0 ? awayGoalsDiff : 0
+
+    // VAR annulment: Ceuta goal was cancelled
+    if (awayGoalsDiff < 0 && !ceutaIsHome) {
+      await sendPush(
+        `❌ Gol anulado por el VAR`,
+        `El VAR ha revisado el gol y lo ha anulado. Marcador: ${score}. ¡Ánimo caballas! 🖤⚪`,
+        `var-cancel-${match.awayScore}`
+      )
+      notifications.push('var-cancel')
+    } else if (homeGoalsDiff < 0 && ceutaIsHome) {
+      await sendPush(
+        `❌ Gol anulado por el VAR`,
+        `El VAR ha revisado el gol y lo ha anulado. Marcador: ${score}. ¡Ánimo caballas! 🖤⚪`,
+        `var-cancel-${match.homeScore}`
+      )
+      notifications.push('var-cancel')
+    }
 
     for (let i = 0; i < homeGoals; i++) {
-      const ceutaScored = ceutaIsHome
       const scorer = match.events.filter((e) => e.type === 'goal' && e.team === 'home').pop()
-
-      if (ceutaScored) {
+      if (ceutaIsHome) {
         await sendPush(
           `🚨 ¡¡GOOOOOL DE CEUTA!! 🔥`,
           `¡${scorer?.playerName ?? 'GOOOL'}! ¡Qué locura! Marcador: ${score} (${scorer?.minute ?? ''}) ¡VAMOS CABALLAS! 🖤⚪`,
@@ -195,10 +229,8 @@ async function checkAndNotify() {
     }
 
     for (let i = 0; i < awayGoals; i++) {
-      const ceutaScored = !ceutaIsHome
       const scorer = match.events.filter((e) => e.type === 'goal' && e.team === 'away').pop()
-
-      if (ceutaScored) {
+      if (!ceutaIsHome) {
         await sendPush(
           `🚨 ¡¡GOOOOOL DE CEUTA!! 🔥`,
           `¡${scorer?.playerName ?? 'GOOOL'}! ¡Qué locura! Marcador: ${score} (${scorer?.minute ?? ''}) ¡VAMOS CABALLAS! 🖤⚪`,
