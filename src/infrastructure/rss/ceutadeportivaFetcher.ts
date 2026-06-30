@@ -18,7 +18,7 @@ const OTHER_SPORT_KEYWORDS = [
   'campeonato de españa de', 'liga nacional de',
 ]
 
-function isFootball(title: string, url: string): boolean {
+export function isFootball(title: string, url: string): boolean {
   const text = (title + ' ' + url).toLowerCase()
   if (OTHER_SPORT_KEYWORDS.some((kw) => text.includes(kw))) return false
   return FOOTBALL_KEYWORDS.some((kw) => text.includes(kw))
