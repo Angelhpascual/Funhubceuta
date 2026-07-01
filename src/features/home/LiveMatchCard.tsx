@@ -337,6 +337,7 @@ export function LiveMatchCard() {
 
       <MatchEvents events={match.events} />
 
+
       <div className="mt-[18px] flex items-center justify-between border-t border-white/10 pt-[14px]">
         <span className="font-display text-[11px] font-semibold uppercase tracking-[0.1em] text-white/50">
           {match.venue || 'Liga Hypermotion'}

@@ -4,6 +4,33 @@ import { useEffect, useRef, useState } from 'react'
 import { NewsItem } from '@/domain/news/News'
 import { SocialLinks } from '@/components/social/TwitterTimeline'
 import { LiveMatchCard } from './LiveMatchCard'
+import { MvpVotingBanner } from '@/components/ui/MvpVoting'
+
+// Cambiar a true cuando quieras activar la votación MVP tras un partido
+const MVP_ACTIVE = process.env.NODE_ENV === 'development'
+
+const MVP_MATCH = {
+  id: '2025-08-16-ceuta-andorra',
+  homeTeam: 'AD Ceuta FC',
+  awayTeam: 'FC Andorra',
+  homeScore: 0,
+  awayScore: 0,
+  homeCrest: 'https://a.espncdn.com/i/teamlogos/soccer/500/5404.png',
+  awayCrest: 'https://a.espncdn.com/i/teamlogos/soccer/500/20179.png',
+  date: '16 Ago',
+  players: [
+    { id: 'p1',  name: 'Pedro López',  dorsal: 1,  position: 'PORTERO',        photoUrl: 'https://assets.laliga.com/squad/2025/t14705/p176563/512x512/p176563_t14705_2025_1_003_000.png' },
+    { id: 'p14', name: 'Bodiger',      dorsal: 14, position: 'CENTROCAMPISTA', photoUrl: 'https://assets.laliga.com/squad/2025/t14705/p194302/512x512/p194302_t14705_2025_1_003_000.png' },
+    { id: 'p25', name: 'Salvi',        dorsal: 25, position: 'CENTROCAMPISTA', photoUrl: 'https://assets.laliga.com/squad/2025/t14705/p94756/512x512/p94756_t14705_2025_1_003_000.png' },
+    { id: 'p19', name: 'Rubén Díez',   dorsal: 19, position: 'CENTROCAMPISTA', photoUrl: 'https://assets.laliga.com/squad/2025/t14705/p464496/512x512/p464496_t14705_2025_1_003_000.png' },
+    { id: 'p18', name: 'Konrad',       dorsal: 18, position: 'DELANTERO',      photoUrl: 'https://assets.laliga.com/squad/2025/t14705/p223348/512x512/p223348_t14705_2025_1_003_000.png' },
+    { id: 'p23', name: 'Anuar',        dorsal: 23, position: 'CENTROCAMPISTA', photoUrl: 'https://assets.laliga.com/squad/2025/t14705/p198906/512x512/p198906_t14705_2025_1_003_000.png' },
+  ],
+}
+
+const MVP_MOCK_VOTES: Record<string, number> = {
+  p1: 22, p14: 55, p25: 38, p19: 18, p18: 44, p23: 31,
+}
 import { NotificationBanner } from '@/components/ui/NotificationBanner'
 import Link from 'next/link'
 import Image, { type ImageLoaderProps } from 'next/image'
@@ -304,6 +331,23 @@ export function HomePage({
       )}
 
       <NotificationBanner />
+
+      {/* ── MVP ÚLTIMO PARTIDO ── */}
+      {MVP_ACTIVE && (
+        <>
+          <div className="flex items-end justify-between px-4 pb-3 pt-6">
+            <div>
+              <div className="mb-1.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-ceuta-gold">
+                Último encuentro
+              </div>
+              <div className="font-display text-[22px] font-black uppercase tracking-[0.02em] leading-none text-ceuta-black">
+                MVP del partido
+              </div>
+            </div>
+          </div>
+          <MvpVotingBanner match={MVP_MATCH} mockVotes={MVP_MOCK_VOTES} />
+        </>
+      )}
 
       {/* ── PRÓXIMO PARTIDO ── */}
       <div className="flex items-end justify-between px-4 pb-3 pt-6">
