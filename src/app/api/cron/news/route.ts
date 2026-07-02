@@ -63,18 +63,18 @@ function isRecent(publishedAt: string | null): boolean {
   return Date.now() - new Date(publishedAt).getTime() < MAX_ARTICLE_AGE_MS
 }
 
-async function storeArticleImage(article: ParsedArticle): Promise<boolean> {
-  if (!article.imageUrl || isStoredNewsImage(article.imageUrl)) return false
+async function storeArticleImage(article: ParsedArticle): Promise<'ok' | 'fail' | 'skip'> {
+  if (!article.imageUrl || isStoredNewsImage(article.imageUrl)) return 'skip'
 
   const storedUrl = await downloadAndUploadImage(
     article.imageUrl,
     newsImageFilename(article.source, article.externalId)
   )
 
-  if (!storedUrl) return false
+  if (!storedUrl) return 'fail'
   article.imageUrl = storedUrl
   await repo.updateImageUrl(article.externalId, storedUrl)
-  return true
+  return 'ok'
 }
 
 async function backfillLatestRemoteImages(limit = 20): Promise<number> {
@@ -142,9 +142,14 @@ async function syncNews() {
       })
   )
 
-  const optimizedNewImages = (
-    await Promise.all(allNew.filter((a) => a.imageUrl).map((a) => storeArticleImage(a)))
-  ).filter(Boolean).length
+  const imageResults = await Promise.all(
+    allNew.filter((a) => a.imageUrl).map(async (a) => ({ article: a, result: await storeArticleImage(a) }))
+  )
+  const optimizedNewImages = imageResults.filter(r => r.result === 'ok').length
+  const imageErrors = imageResults
+    .filter(r => r.result === 'fail')
+    .map(r => ({ title: r.article.title, url: r.article.url }))
+  const noImageArticles = allNew.filter(a => !a.imageUrl).length
 
   const backfilledImages = 0 // moved to dedicated /api/cron/backfill-images
 
@@ -204,6 +209,8 @@ async function syncNews() {
     newArticles,
     optimizedNewImages,
     backfilledImages,
+    imageErrors: imageErrors.length > 0 ? imageErrors : undefined,
+    noImageArticles: noImageArticles > 0 ? noImageArticles : undefined,
     subscribers: subscribers ?? 0,
     queued: toNotify?.title ?? null,
     summary,
