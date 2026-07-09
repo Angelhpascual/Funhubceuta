@@ -4,29 +4,25 @@ import { useEffect, useRef, useState } from 'react'
 
 // ─── config ────────────────────────────────────────────────────────────────
 const FLIP_MS    = 80
-const SHUFFLE_N  = 11
-const STAGGER_MS = 48
-const HOLD_MS    = 1900
+const SHUFFLE_N  = 10
+const STAGGER_MS = 45
 const CHARSET    = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#@!%&+='
-const WORDS      = ['ORGULLO', 'CABALLA'] as const
-// Card geometry
-const CARD_W     = 36   // px
-const CARD_H     = 54   // px
+const CARD_W     = 36
+const CARD_H     = 54
+
+// Delay before the second row (CABALLA) starts shuffling.
+// First row settles at: SHUFFLE_N * FLIP_MS + 6 letters * STAGGER_MS + FLIP_MS
+const ROW1_SETTLE = SHUFFLE_N * FLIP_MS + 6 * STAGGER_MS + FLIP_MS + 60
+const ROW2_DELAY  = ROW1_SETTLE + 300   // 300ms gap after ORGULLO settles
 
 function rand() {
   return CHARSET[Math.floor(Math.random() * CHARSET.length)]
 }
 
-// ─── Flap half ─────────────────────────────────────────────────────────────
-// The trick: character is centered in the FULL card height (CARD_H),
-// and `overflow:hidden` clips to the top or bottom half.
-// This guarantees an exact 50/50 split regardless of font metrics.
+// ─── FlapHalf ──────────────────────────────────────────────────────────────
+// Character centered in CARD_H, overflow:hidden clips to top or bottom half.
 function FlapHalf({
-  char,
-  which,
-  bg,
-  animKey,
-  animating,
+  char, which, bg, animKey, animating,
 }: {
   char: string
   which: 'top' | 'bot'
@@ -36,38 +32,30 @@ function FlapHalf({
 }) {
   const isTop = which === 'top'
 
-  const containerStyle: React.CSSProperties = {
+  const outerStyle: React.CSSProperties = {
     position: 'absolute',
-    left: 0,
-    right: 0,
+    left: 0, right: 0,
     height: '50%',
     overflow: 'hidden',
     background: bg,
     borderRadius: isTop ? '5px 5px 0 0' : '0 0 5px 5px',
     ...(isTop ? { top: 0 } : { bottom: 0 }),
-    ...(animating
-      ? {
-          transformOrigin: isTop ? 'bottom center' : 'top center',
-          ...(isTop
-            ? {
-                animation: `sfTopFold ${FLIP_MS * 0.5}ms ease-in forwards`,
-              }
-            : {
-                transform: 'rotateX(-90deg)',
-                animation: `sfBotReveal ${FLIP_MS * 0.55}ms cubic-bezier(0.15,1.4,0.5,1) ${FLIP_MS * 0.42}ms both`,
-              }),
-          willChange: 'transform',
-          zIndex: 10,
-        }
-      : {}),
+    ...(animating ? {
+      transformOrigin: isTop ? 'bottom center' : 'top center',
+      willChange: 'transform',
+      zIndex: 10,
+      ...(isTop
+        ? { animation: `sfTopFold ${FLIP_MS * 0.5}ms ease-in forwards` }
+        : {
+            transform: 'rotateX(-90deg)',
+            animation: `sfBotReveal ${FLIP_MS * 0.55}ms cubic-bezier(0.15,1.4,0.5,1) ${FLIP_MS * 0.42}ms both`,
+          }),
+    } : {}),
   }
 
-  // Inner wrapper fills FULL card height so the char is centered across
-  // the whole card — the outer clip then exposes only the relevant half.
   const innerStyle: React.CSSProperties = {
     position: 'absolute',
-    left: 0,
-    right: 0,
+    left: 0, right: 0,
     height: CARD_H,
     display: 'flex',
     alignItems: 'center',
@@ -76,7 +64,7 @@ function FlapHalf({
   }
 
   return (
-    <div key={animating ? animKey : undefined} style={containerStyle}>
+    <div key={animating ? animKey : undefined} style={outerStyle}>
       <div style={innerStyle}>
         <span
           className="font-display font-black text-white leading-none select-none"
@@ -85,17 +73,16 @@ function FlapHalf({
           {char}
         </span>
       </div>
-      {/* shadow overlay for tactile depth */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background: animating
             ? isTop
-              ? 'linear-gradient(to bottom, transparent 20%, rgba(0,0,0,0.7) 100%)'
+              ? 'linear-gradient(to bottom, transparent 20%, rgba(0,0,0,0.65) 100%)'
               : 'linear-gradient(to top, transparent 20%, rgba(255,255,255,0.04) 100%)'
             : isTop
-            ? 'linear-gradient(to bottom, rgba(255,255,255,0.04) 0%, transparent 100%)'
-            : undefined,
+              ? 'linear-gradient(to bottom, rgba(255,255,255,0.04) 0%, transparent 100%)'
+              : undefined,
         }}
       />
     </div>
@@ -109,8 +96,7 @@ function SplitFlapChar({ target, startDelay }: { target: string; startDelay: num
   const [incoming, setIncoming] = useState(' ')
   const [animKey, setAnimKey]   = useState(0)
   const [flipping, setFlipping] = useState(false)
-  // ref keeps settled in sync inside the closure (avoids stale capture)
-  const settledRef = useRef(' ')
+  const settledRef              = useRef(' ')
 
   useEffect(() => {
     const queue = Array.from({ length: SHUFFLE_N }, rand)
@@ -122,7 +108,7 @@ function SplitFlapChar({ target, startDelay }: { target: string; startDelay: num
       if (!alive || i >= queue.length) return
       const next = queue[i++]
 
-      setPrev(settledRef.current)  // always the current value, never stale
+      setPrev(settledRef.current)
       setIncoming(next)
       setAnimKey((k) => k + 1)
       setFlipping(true)
@@ -143,10 +129,7 @@ function SplitFlapChar({ target, startDelay }: { target: string; startDelay: num
     }
 
     const t = setTimeout(flip, startDelay)
-    return () => {
-      alive = false
-      clearTimeout(t)
-    }
+    return () => { alive = false; clearTimeout(t) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, startDelay])
 
@@ -155,34 +138,26 @@ function SplitFlapChar({ target, startDelay }: { target: string; startDelay: num
       className="relative shrink-0"
       style={{ width: CARD_W, height: CARD_H, perspective: '360px' }}
     >
-      {/* ── Card chassis ──────────────────────────────────────────────── */}
       <div
         className="absolute inset-0 rounded-[5px]"
         style={{
           background: '#0C0C0C',
-          boxShadow:
-            'inset 0 0 0 1px rgba(255,255,255,0.07), 0 4px 14px rgba(0,0,0,0.55)',
+          boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.07), 0 4px 14px rgba(0,0,0,0.55)',
         }}
       />
-
-      {/* ── Static halves (show `settled`) ────────────────────────────── */}
       <FlapHalf char={settled} which="top" bg="#101010" animKey={0} animating={false} />
       <FlapHalf char={settled} which="bot" bg="#0A0A0A" animKey={0} animating={false} />
-
-      {/* ── Animated flaps (transition prev → incoming) ────────────────  */}
       {flipping && (
         <>
           <FlapHalf char={prev}     which="top" bg="#101010" animKey={animKey} animating />
           <FlapHalf char={incoming} which="bot" bg="#0A0A0A" animKey={animKey} animating />
         </>
       )}
-
-      {/* ── Red hinge line ─────────────────────────────────────────────── */}
+      {/* red hinge */}
       <div
         className="absolute inset-x-0 z-20 pointer-events-none"
         style={{
-          top: '50%',
-          height: 2,
+          top: '50%', height: 2,
           background: 'var(--red)',
           transform: 'translateY(-50%)',
           boxShadow: '0 0 5px rgba(220,38,38,0.6)',
@@ -193,11 +168,15 @@ function SplitFlapChar({ target, startDelay }: { target: string; startDelay: num
 }
 
 // ─── SplitFlapWord ─────────────────────────────────────────────────────────
-function SplitFlapWord({ word }: { word: string }) {
+function SplitFlapWord({ word, globalDelay = 0 }: { word: string; globalDelay?: number }) {
   return (
     <div className="flex" style={{ gap: 4 }}>
       {word.split('').map((ch, i) => (
-        <SplitFlapChar key={i} target={ch} startDelay={i * STAGGER_MS} />
+        <SplitFlapChar
+          key={i}
+          target={ch}
+          startDelay={globalDelay + i * STAGGER_MS}
+        />
       ))}
     </div>
   )
@@ -211,10 +190,7 @@ export function LoadingScreen({
   fadeOut?: boolean
   onFadeOutDone?: () => void
 }) {
-  const [wordIdx, setWordIdx]   = useState(0)
-  const [renderKey, setRenderKey] = useState(0)
-
-  // Hide the HTML pre-loader
+  // Hide HTML pre-loader
   useEffect(() => {
     const el = document.getElementById('html-loader')
     if (!el) return
@@ -222,17 +198,7 @@ export function LoadingScreen({
     el.style.pointerEvents = 'none'
   }, [])
 
-  // Cycle words: wait for all letters to settle, hold, then flip next word
-  useEffect(() => {
-    const settleTime = SHUFFLE_N * FLIP_MS + (WORDS[wordIdx].length - 1) * STAGGER_MS + FLIP_MS + 80
-    const t = setTimeout(() => {
-      setWordIdx((i) => (i + 1) % WORDS.length)
-      setRenderKey((k) => k + 1)
-    }, settleTime + HOLD_MS)
-    return () => clearTimeout(t)
-  }, [renderKey, wordIdx])
-
-  // Fade-out
+  // Fade-out callback
   useEffect(() => {
     if (!fadeOut) return
     const t = setTimeout(() => onFadeOutDone?.(), 600)
@@ -256,12 +222,10 @@ export function LoadingScreen({
         pointerEvents: fadeOut ? 'none' : 'auto',
       }}
     >
-      {/* ── Escudo + arc spinner ─────────────────────────────────────── */}
+      {/* ── Escudo + arc spinner ──────────────────────────────────── */}
       <div style={{ position: 'relative', width: 120, height: 120 }}>
         <svg
-          width="120"
-          height="120"
-          viewBox="0 0 120 120"
+          width="120" height="120" viewBox="0 0 120 120"
           style={{ position: 'absolute', inset: 0, animation: 'spin 1.4s linear infinite' }}
         >
           <circle cx="60" cy="60" r="52" fill="none" stroke="var(--bg-mid)" strokeWidth="4" />
@@ -278,16 +242,27 @@ export function LoadingScreen({
         </div>
       </div>
 
-      {/* ── Split-flap panel ─────────────────────────────────────────── */}
+      {/* ── Dos pisos de split-flap ───────────────────────────────── */}
       <div className="flex flex-col items-center" style={{ gap: 12 }}>
         <div
-          className="rounded-[10px] px-[10px] py-[10px]"
+          className="flex flex-col rounded-[10px] px-[10px] py-[10px]"
           style={{
+            gap: 5,
             background: '#181818',
             boxShadow: '0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05)',
           }}
         >
-          <SplitFlapWord key={renderKey} word={WORDS[wordIdx]} />
+          {/* Piso 1 — ORGULLO, arranca de inmediato */}
+          <SplitFlapWord word="ORGULLO" globalDelay={0} />
+
+          {/* Separador físico entre pisos */}
+          <div
+            className="rounded-full"
+            style={{ height: 2, background: 'rgba(255,255,255,0.06)' }}
+          />
+
+          {/* Piso 2 — CABALLA, arranca cuando ORGULLO está settled */}
+          <SplitFlapWord word="CABALLA" globalDelay={ROW2_DELAY} />
         </div>
 
         <p
