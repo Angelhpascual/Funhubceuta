@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { InstallModal } from '@/components/ui/InstallModal'
 import { MvpBanner } from '@/components/ui/MvpBanner'
+import type { MvpSession } from '@/infrastructure/supabase/MvpRepository'
 
 const NAV_MOBILE = [
   {
@@ -178,7 +179,7 @@ const LIVE_ICON = (
   </svg>
 )
 
-export function AppShell({ children, liveActive }: { children: React.ReactNode; liveActive: boolean }) {
+export function AppShell({ children, liveActive, initialMvpSession }: { children: React.ReactNode; liveActive: boolean; initialMvpSession?: MvpSession | null }) {
   const pathname = usePathname()
   const router = useRouter()
 
@@ -213,7 +214,7 @@ export function AppShell({ children, liveActive }: { children: React.ReactNode; 
 
       <div className="scroll-area">{children}</div>
 
-      <MvpBanner />
+      <MvpBanner initialSession={initialMvpSession ?? null} />
 
       {/* Bottom nav: mobile only */}
       <div className="bottom-nav">
