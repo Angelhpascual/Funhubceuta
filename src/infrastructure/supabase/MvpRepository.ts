@@ -1,4 +1,3 @@
-import { unstable_cache } from 'next/cache'
 import { supabaseAdmin } from './adminClient'
 import { APP_ENV } from '@/lib/appEnv'
 
@@ -43,13 +42,6 @@ export async function getActiveMvpSession(): Promise<MvpSession | null> {
   return data as MvpSession | null
 }
 
-// Versión cacheada para el layout server-side: un hit a Supabase cada 30s
-// compartido entre todos los usuarios, en lugar de uno por usuario.
-export const getCachedActiveMvpSession = unstable_cache(
-  getActiveMvpSession,
-  ['mvp-active-session'],
-  { revalidate: 30, tags: ['mvp-session'] }
-)
 
 export async function getMvpVoteTallies(sessionId: string): Promise<MvpVoteTally[]> {
   const { data } = await supabaseAdmin

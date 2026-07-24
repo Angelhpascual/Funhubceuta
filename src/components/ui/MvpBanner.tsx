@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useState, useEffect, useCallback } from 'react'
 import { MvpSheet, type BannerState as SheetState } from './MvpSheet'
-import type { MvpSession, MvpVoteTally, MvpMatchMeta } from '@/infrastructure/supabase/MvpRepository'
+import type { MvpSession, MvpVoteTally } from '@/infrastructure/supabase/MvpRepository'
 import { supabase } from '@/infrastructure/supabase/client'
 
 type BannerState = 'none' | SheetState
@@ -53,8 +53,8 @@ const IconChevron = () => (
   </svg>
 )
 
-export function MvpBanner({ initialSession = null }: { initialSession?: MvpSession | null }) {
-  const [session, setSession] = useState<MvpSession | null>(initialSession)
+export function MvpBanner() {
+  const [session, setSession] = useState<MvpSession | null>(null)
   const [tallies, setTallies] = useState<MvpVoteTally[]>([])
   const [bannerState, setBannerState] = useState<BannerState>('none')
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -64,8 +64,7 @@ export function MvpBanner({ initialSession = null }: { initialSession?: MvpSessi
     if (!s) return 'none'
     if (s.status === 'pending') return 'antes'
     if (s.status === 'closed') return 'cerrada'
-    const voted = getVotedSession() === s.id
-    return voted ? 'votado' : 'abierta'
+    return getVotedSession() === s.id ? 'votado' : 'abierta'
   }, [])
 
   const load = useCallback(async () => {
@@ -79,34 +78,21 @@ export function MvpBanner({ initialSession = null }: { initialSession?: MvpSessi
     } catch { /* ignore */ }
   }, [computeState])
 
-  // Inicializa estado desde localStorage cuando tenemos sesión del servidor
-  useEffect(() => {
-    if (!initialSession) return
-    setBannerState(computeState(initialSession))
-    setVotedId(getVotedCandidateId(initialSession.id))
-    // Carga tallies si la sesión está abierta o cerrada
-    if (initialSession.status !== 'pending') load()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // Fetch inicial — respuesta cacheada en CDN 30s, no golpea Supabase por usuario
+  useEffect(() => { load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Sin sesión del servidor: fetch inicial (home page)
-  useEffect(() => {
-    if (initialSession !== null) return
-    load()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Realtime: solo cuando hay sesión activa
+  // Realtime y polling: solo se activan si hay sesión activa
   useEffect(() => {
     if (!session) return
+
     const channel = supabase
       .channel('mvp_sessions_status')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'mvp_sessions' }, () => {
-        load()
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'mvp_sessions' }, load)
       .subscribe()
+
     return () => { supabase.removeChannel(channel) }
   }, [!!session]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Polling de tallies solo cuando la votación está abierta
   useEffect(() => {
     if (!session || session.status !== 'open') return
     const id = setInterval(load, 60_000)
