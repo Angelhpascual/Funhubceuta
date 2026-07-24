@@ -32,8 +32,8 @@ function matchPhotoUrl(playerName: string, photoMap: Map<string, string>): strin
 
 export type { LiveEvent, LiveMatch }
 
-// Cache 60s — multiple users share the same ESPN response
-export const revalidate = 0
+// Next.js: no caches at framework level; caché real via Cache-Control headers en cada respuesta
+export const dynamic = 'force-dynamic'
 
 async function fetchEspn(url: string) {
   const res = await fetch(url, {

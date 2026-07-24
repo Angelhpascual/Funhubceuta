@@ -55,18 +55,25 @@ export function PredictionBanner() {
     } catch { /* ignore */ }
   }, [fp])
 
+  // Fetch inicial
+  useEffect(() => { load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Realtime solo cuando hay sesión activa
   useEffect(() => {
-    load()
+    if (!session) return
     const channel = supabase
       .channel('prediction_sessions_status')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'prediction_sessions' }, () => load())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'prediction_sessions' }, load)
       .subscribe()
-    // No session → check every 10 min (realtime fires if one opens); closed → 2 min; open → 1 min
-    const interval = !session ? 600_000 : session.status === 'closed' ? 120_000 : 60_000
-    const id = setInterval(load, interval)
-    return () => { supabase.removeChannel(channel); clearInterval(id) }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [load])
+    return () => { supabase.removeChannel(channel) }
+  }, [!!session]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Polling solo cuando la sesión está abierta
+  useEffect(() => {
+    if (!session || session.status !== 'open') return
+    const id = setInterval(load, 60_000)
+    return () => clearInterval(id)
+  }, [session?.id, session?.status, load])
 
   if (!session || session.status === 'pending') return null
 

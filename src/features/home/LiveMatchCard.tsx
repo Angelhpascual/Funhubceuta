@@ -158,7 +158,7 @@ export function LiveMatchCard() {
   const { permission, subscribed, subscribe } = usePushNotifications()
 
   const fetchLive = async () => {
-    const res = await fetch('/api/live', { cache: 'no-store' })
+    const res = await fetch('/api/live')
     if (!res.ok) return
     const data = await res.json()
     const m: LiveMatch | null = data.match
