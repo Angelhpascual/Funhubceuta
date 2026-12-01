@@ -13,9 +13,8 @@ export const EXPECTED_CRON_PATHS = [
   // Fan-out ticks: one daily and one weekly schedule publish QStash messages
   // for match-day, admin-prematch-reminder (daily) and player-stats, matches,
   // squad, standings/sync, admin-weekly-digest (weekly). See dispatchGroups.ts.
-  // Both ticks share a route, so the group query is part of the expected path.
-  '/api/cron/dispatch?group=daily',
-  '/api/cron/dispatch?group=weekly',
+  '/api/cron/dispatch/daily',
+  '/api/cron/dispatch/weekly',
   // live is driven by self-chaining messages (enqueueLiveTick), not a
   // schedule. backfill-squad-photos runs inside squad; backfill-transfer-photos
   // only from the admin button.

@@ -25,7 +25,3 @@ export const DISPATCH_GROUPS: Record<'daily' | 'weekly', DispatchJob[]> = {
 }
 
 export type DispatchGroup = keyof typeof DISPATCH_GROUPS
-
-export function isDispatchGroup(v: string | null): v is DispatchGroup {
-  return v === 'daily' || v === 'weekly'
-}

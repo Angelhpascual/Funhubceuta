@@ -16,10 +16,10 @@ import { verifyCronRequest } from '@/infrastructure/cron/auth'
 import { alertCronProblem } from '@/infrastructure/cron/runCron'
 import { getAppEnv } from '@/lib/appEnv'
 import { DISPATCH_GROUPS } from '@/infrastructure/cron/dispatchGroups'
-import { POST } from '../route'
+import { POST as POST_DAILY } from '../daily/route'
+import { POST as POST_WEEKLY } from '../weekly/route'
 
-const req = (group?: string) =>
-  new Request(`http://localhost/api/cron/dispatch${group ? `?group=${group}` : ''}`, { method: 'POST' })
+const req = () => new Request('http://localhost/api/cron/dispatch/x', { method: 'POST' })
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -32,17 +32,12 @@ beforeEach(() => {
 describe('POST /api/cron/dispatch', () => {
   it('rejects unauthenticated calls', async () => {
     vi.mocked(verifyCronRequest).mockResolvedValue(false)
-    expect((await POST(req('daily'))).status).toBe(401)
+    expect((await POST_DAILY(req())).status).toBe(401)
     expect(publishJSON).not.toHaveBeenCalled()
   })
 
-  it('rejects an unknown group', async () => {
-    expect((await POST(req('hourly'))).status).toBe(400)
-    expect((await POST(req())).status).toBe(400)
-  })
-
   it('publishes one delayed message per job in the weekly group', async () => {
-    const res = await POST(req('weekly'))
+    const res = await POST_WEEKLY(req())
     expect(res.status).toBe(200)
     expect(publishJSON).toHaveBeenCalledTimes(DISPATCH_GROUPS.weekly.length)
     for (const job of DISPATCH_GROUPS.weekly) {
@@ -52,14 +47,14 @@ describe('POST /api/cron/dispatch', () => {
 
   it('does nothing outside production', async () => {
     vi.mocked(getAppEnv).mockReturnValue('development')
-    const body = await (await POST(req('daily'))).json()
+    const body = await (await POST_DAILY(req())).json()
     expect(body.skipped).toBe('not-production')
     expect(publishJSON).not.toHaveBeenCalled()
   })
 
   it('still publishes the other jobs, alerts and answers 500 when one publish fails', async () => {
     publishJSON.mockRejectedValueOnce(new Error('429')).mockResolvedValue({ messageId: 'm' })
-    const res = await POST(req('weekly'))
+    const res = await POST_WEEKLY(req())
     expect(res.status).toBe(500)
     expect(publishJSON).toHaveBeenCalledTimes(DISPATCH_GROUPS.weekly.length)
     expect(alertCronProblem).toHaveBeenCalledWith('dispatch', 'error', expect.stringContaining(DISPATCH_GROUPS.weekly[0].path))
