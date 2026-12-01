@@ -1,22 +1,17 @@
 import { NextResponse } from 'next/server'
 import { Client } from '@upstash/qstash'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
-import { DISPATCH_GROUPS, isDispatchGroup } from '@/infrastructure/cron/dispatchGroups'
+import { DISPATCH_GROUPS } from '@/infrastructure/cron/dispatchGroups'
 import { alertCronProblem } from '@/infrastructure/cron/runCron'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { getAppEnv } from '@/lib/appEnv'
 
-export const maxDuration = 30
+import type { DispatchGroup } from '@/infrastructure/cron/dispatchGroups'
 
 // Fan-out: one schedule tick -> one QStash message per job in the group.
 // Messages are not subject to the plan's maxSchedules quota.
-export async function POST(request: Request) {
+export async function dispatchGroup(request: Request, group: DispatchGroup) {
   if (!(await verifyCronRequest(request))) return cronUnauthorized()
-
-  const group = new URL(request.url).searchParams.get('group')
-  if (!isDispatchGroup(group)) {
-    return NextResponse.json({ error: 'group must be daily or weekly' }, { status: 400 })
-  }
 
   const t0 = Date.now()
   // Preview/local have no QStash: nothing to publish.
@@ -46,6 +41,3 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true, ...details })
 }
 
-export async function GET() {
-  return NextResponse.json({ error: 'Use POST' }, { status: 405 })
-}
