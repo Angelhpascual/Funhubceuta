@@ -1,5 +1,5 @@
 // Recurring jobs that used to hold one QStash *schedule* each. The plan allows
-// only 10 schedules (the limit that silently stopped squad/tweets and broke live
+// only 10 schedules (the limit that silently stopped squad and broke live
 // mode), but one-off *messages* don't count against it. So two schedules (daily
 // and weekly) hit /api/cron/dispatch, which publishes one message per job.
 // Each job keeps its own route, signature check, retries and maxDuration.

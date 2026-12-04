@@ -6,7 +6,6 @@ import { Client } from '@upstash/qstash'
 // the admin "sync now" button (see trigger/route.ts's callDirect actions).
 export const EXPECTED_CRON_PATHS = [
   '/api/cron/news',
-  '/api/cron/tweets',
   '/api/cron/close-finished-matches',
   '/api/cron/backfill-images',
   '/api/cron/auto-activate-live',
