@@ -81,6 +81,21 @@ async function autoActivateLive() {
             next ? 'El próximo partido en la BD no tiene hora válida.' : 'No hay próximo partido en la BD; el directo solo se activará si ESPN lo muestra.'
           )
         }
+        // Regardless of the above: ESPN itself may know a kickoff that's
+        // already inside the activation window right now (e.g. its state
+        // disagrees — stuck on 'post', or the event didn't match on team —
+        // so the check above never flipped shouldActivate) and still nothing
+        // got activated. That's not "too early", it's a live miss in
+        // progress — this is the exact shape of the 29-Nov Granada–Ceuta
+        // failure, which at the time had no alert at all. Flag it
+        // immediately instead of only noticing after the fact.
+        if (espn?.kickoff && inWindow(espn.kickoff)) {
+          await alertCronProblem(
+            'auto-activate-live',
+            'error',
+            `El directo no se activó cerca del inicio del partido (kickoff ${espn.kickoff.toISOString()}, estado ESPN: ${espn.state}). Revisa manualmente.`
+          )
+        }
         const result = next
           ? { skipped: 'outside-window' as const, kickoff: dbKickoffValid ? dbKickoff!.toISOString() : null }
           : { skipped: 'no-upcoming-match' as const }
