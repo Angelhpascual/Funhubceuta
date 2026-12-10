@@ -183,5 +183,23 @@ describe('POST /api/cron/auto-activate-live', () => {
       expect(res.status).toBe(200)
       expect(activateLive).not.toHaveBeenCalled()
     })
+
+    it('alerts immediately when ESPN knows a kickoff inside the activation window but its own state never confirmed activation (regression: 29-Nov Granada–Ceuta failed silently with no alert at all)', async () => {
+      mockGetNextMatch.mockResolvedValue(null)
+      // ESPN found the event (kickoff 5 min ago, inside the window) but reports
+      // 'post' — e.g. a team-match mismatch or a corrupt status — so the
+      // activation check above never fires.
+      vi.mocked(fetchWithTimeout).mockResolvedValue(espnEvent('post', new Date(Date.now() - 5 * 60_000).toISOString()))
+
+      const body = await (await POST(makeReq())).json()
+
+      expect(activateLive).not.toHaveBeenCalled()
+      expect(alertCronProblem).toHaveBeenCalledWith(
+        'auto-activate-live',
+        'error',
+        expect.stringContaining('no se activó cerca del inicio del partido')
+      )
+      expect(body.skipped).toBe('no-upcoming-match')
+    })
   })
 })
