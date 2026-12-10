@@ -198,8 +198,8 @@ La pestaña activa: icono/etiqueta en negro + **indicador rojo centrado pegado a
 | #   | Prioridad   | Problema                                               | Fix                                                                 |
 | --- | ----------- | ------------------------------------------------------ | ------------------------------------------------------------------- |
 | 1   | ~~Alta~~ ✅ | Nombre del club inconsistente                          | Usar `AD Ceuta FC` / `AD Ceuta`                                     |
-| 2   | Alta        | Indicador rojo de la nav «flotando»                    | `position:absolute; top:0` dentro de `.nav-item{position:relative}` |
-| 3   | Alta        | Empty state «Próximos partidos» sin diseño             | Empty state real con escudo atenuado + mensaje en condensada        |
+| 2   | ~~Alta~~ ✅ | Indicador rojo de la nav «flotando»                    | Corregido: `.nav-item.active::before` ya usa `position:absolute; top:0` dentro de `.nav-item{position:relative}` (`globals.css`) |
+| 3   | ~~Alta~~ ✅ | Empty state «Próximos partidos» sin diseño             | Corregido: escudo atenuado + mensaje en condensada (`PartidosPage.tsx`) |
 | 4   | ~~Alta~~ ✅ | Forma reciente mezcla V/E/D con W/L                    | Corregido: V blanco · E negro · D rojo                              |
 | 5   | Media       | El oro tiene dos significados (logro + partido título) | Reservar oro solo para logros/ascenso                               |
 | 6   | Media       | Resalte de fila AD Ceuta vs barra de play-off          | Borde izquierdo grueso o fondo neutro en vez de rojo suave          |

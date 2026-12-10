@@ -235,9 +235,15 @@ export function PartidosPage({ upcoming = [], results = [], previousSeason = [] 
         {tab === 'proximos' && (
           <>
             {upcoming.length === 0 ? (
-              <p className="py-5 font-display text-[13px] uppercase tracking-[0.06em] text-[var(--muted)]">
-                No hay próximos partidos
-              </p>
+              <div className="flex flex-col items-center gap-3 py-16 text-center">
+                <img src="/escudo.webp" alt="" className="h-16 w-16 object-contain opacity-15 grayscale" />
+                <p className="font-display text-[13px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
+                  No hay próximos partidos
+                </p>
+                <p className="max-w-[220px] font-display text-[11px] uppercase tracking-[0.06em] text-[var(--muted-2)]">
+                  En cuanto se confirme el calendario, lo verás aquí
+                </p>
+              </div>
             ) : (
               <>
                 {/* Featured next match */}
