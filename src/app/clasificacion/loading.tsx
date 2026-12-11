@@ -1,11 +1,11 @@
-import { ClasificacionHero } from '@/features/standings/ClasificacionHero'
-import { ClasificacionContentSkeleton } from '@/features/standings/ClasificacionContentSkeleton'
+import { StandingsHero } from '@/features/standings/StandingsHero'
+import { StandingsContentSkeleton } from '@/features/standings/StandingsContentSkeleton'
 
 export default function Loading() {
   return (
     <div className="page">
-      <ClasificacionHero />
-      <ClasificacionContentSkeleton />
+      <StandingsHero />
+      <StandingsContentSkeleton />
     </div>
   )
 }

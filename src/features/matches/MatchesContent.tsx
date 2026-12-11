@@ -1,7 +1,7 @@
 import { fetchSeasonMatches, fetchPreviousSeasonMatches } from '@/lib/serverFetches'
-import { PartidosPage } from './PartidosPage'
+import { MatchesPage } from './MatchesPage'
 
-export async function PartidosContent() {
+export async function MatchesContent() {
   const [{ upcoming, results }, previousSeason] = await Promise.all([
     fetchSeasonMatches(),
     fetchPreviousSeasonMatches(),
@@ -12,7 +12,7 @@ export async function PartidosContent() {
     .sort((a, b) => b.date.localeCompare(a.date))
 
   return (
-    <PartidosPage
+    <MatchesPage
       upcoming={upcoming}
       results={results}
       previousSeason={previous}

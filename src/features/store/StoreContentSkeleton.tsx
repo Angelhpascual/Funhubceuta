@@ -1,5 +1,5 @@
-// Skeleton for the dynamic content section (grid de productos), shown while MerchanPage loads.
-// Does NOT include the hero — that is already visible via MerchanHero.
+// Skeleton for the dynamic content section (grid de productos), shown while StorePage loads.
+// Does NOT include the hero — that is already visible via StoreHero.
 
 function SkeletonProductCard() {
   return (
@@ -13,7 +13,7 @@ function SkeletonProductCard() {
   )
 }
 
-export function MerchanContentSkeleton() {
+export function StoreContentSkeleton() {
   return (
     <div className="px-4 pt-4 pb-8 grid grid-cols-2 gap-3">
       {Array.from({ length: 6 }).map((_, i) => <SkeletonProductCard key={i} />)}

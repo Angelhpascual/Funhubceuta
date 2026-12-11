@@ -181,7 +181,7 @@ interface Props {
   previousSeason?: MatchRow[]
 }
 
-export function PartidosPage({ upcoming = [], results = [], previousSeason = [] }: Props) {
+export function MatchesPage({ upcoming = [], results = [], previousSeason = [] }: Props) {
   const [tab, setTab] = useState('proximos')
 
   useEffect(() => {
@@ -189,7 +189,7 @@ export function PartidosPage({ upcoming = [], results = [], previousSeason = [] 
     if (stored) setTab(stored)
   }, [])
 
-  function changePartidosTab(t: string) {
+  function changeMatchesTab(t: string) {
     sessionStorage.setItem('partidosTab', t)
     setTab(t)
   }
@@ -224,7 +224,7 @@ export function PartidosPage({ upcoming = [], results = [], previousSeason = [] 
           <button type="button"
             key={t.id}
             className={`chip ${tab === t.id ? 'active' : ''}`}
-            onClick={() => changePartidosTab(t.id)}
+            onClick={() => changeMatchesTab(t.id)}
           >
             {t.l}
           </button>

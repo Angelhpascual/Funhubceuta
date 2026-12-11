@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
-import { shortenProductName } from './merchanUtils'
+import { shortenProductName } from './storeUtils'
 
-type MerchanProduct = {
+type StoreProduct = {
   id: number
   name: string
   price: string
@@ -30,7 +30,7 @@ const IconExt = () => (
   </svg>
 )
 
-function FeaturedCard({ product }: { product: MerchanProduct }) {
+function FeaturedCard({ product }: { product: StoreProduct }) {
   return (
     <div className="-mt-[38px] mx-3 relative z-[2] rounded-[18px] overflow-hidden shadow-[0_8px_28px_rgba(0,0,0,0.18)]">
       <div className="relative h-[260px]">
@@ -76,7 +76,7 @@ function FeaturedCard({ product }: { product: MerchanProduct }) {
 
 const TAG_LABELS: Record<string, string> = { nuevo: 'Nuevo', top: 'Más vendido' }
 
-function ProductCard({ product }: { product: MerchanProduct }) {
+function ProductCard({ product }: { product: StoreProduct }) {
   const shortName = shortenProductName(product.name)
 
   return (
@@ -122,9 +122,9 @@ const ALL_CAT = 'Todo'
 const CATS = [ALL_CAT, ...MERCHAN_CATEGORIES.map(c => c.label)]
 const CAT_MAP: Record<string, string> = Object.fromEntries(MERCHAN_CATEGORIES.map(c => [c.label, c.id]))
 
-export default function MerchanPage() {
+export default function StorePage() {
   const [activeCat, setActiveCat] = useState(ALL_CAT)
-  const [products, setProducts] = useState<MerchanProduct[]>([])
+  const [products, setProducts] = useState<StoreProduct[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {

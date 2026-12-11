@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import type { Transfer, TransferType } from '@/infrastructure/supabase/TransfersRepository'
 import { proxyImage } from '@/lib/proxyImage'
-import { TABS, TYPE_LABELS, TYPE_BADGE } from './mercadoShared'
+import { TABS, TYPE_LABELS, TYPE_BADGE } from './transfersShared'
 
 interface Props {
   transfers: Transfer[]

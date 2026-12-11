@@ -4,12 +4,12 @@ import { useState, useEffect, useCallback } from 'react'
 import { Suspense } from 'react'
 import { useRouter } from 'next/navigation'
 import { HomePage } from '@/features/home/HomePage'
-import { HimnoPage } from '@/features/himno/HimnoPage'
+import { AnthemPage } from '@/features/anthem/AnthemPage'
 import { LoadingScreen } from '@/components/ui/LoadingScreen'
 import { usePullToRefresh, PULL_THRESHOLD, PULL_MAX } from '@/hooks/usePullToRefresh'
 import { HomeBottomNav } from '@/features/home/HomeBottomNav'
 
-type Modal = 'himno' | null
+type Modal = 'anthem' | null
 
 function AppInner() {
   const router = useRouter()
@@ -45,14 +45,14 @@ function AppInner() {
       {loaderVisible && <LoadingScreen fadeOut={ready} onFadeOutDone={() => setLoaderVisible(false)} />}
 
       {/* Modal views — slide over the main content */}
-      {modal === 'himno' && (
+      {modal === 'anthem' && (
         <>
           <div className="topbar home-topbar-mobile">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/escudo.webp" alt="AD Ceuta" className="absolute left-1/2 -translate-x-1/2 w-10 h-10 object-contain" />
           </div>
           <div className="scroll-area">
-            <HimnoPage onBack={() => setModal(null)} />
+            <AnthemPage onBack={() => setModal(null)} />
           </div>
         </>
       )}
@@ -91,7 +91,7 @@ function AppInner() {
         )}
 
         <div className="scroll-area">
-          <HomePage key={refreshKey} onReady={() => setReady(true)} onOpenHimno={() => setModal('himno')} />
+          <HomePage key={refreshKey} onReady={() => setReady(true)} onOpenAnthem={() => setModal('anthem')} />
         </div>
 
         <HomeBottomNav />

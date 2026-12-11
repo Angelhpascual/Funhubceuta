@@ -14,7 +14,7 @@ type Match = {
 
 type RowState = { date: string; time: string; saving: boolean; saved: boolean }
 
-export function PartidosClient({ matches }: { matches: Match[] }) {
+export function MatchesClient({ matches }: { matches: Match[] }) {
   const [rows, setRows] = useState<Record<string, RowState>>(() =>
     Object.fromEntries(
       matches.map((m) => [

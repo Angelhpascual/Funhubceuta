@@ -1,6 +1,6 @@
 import { supabase } from './client'
 
-export type MerchanProduct = {
+export type StoreProduct = {
   id: number
   name: string
   price: string
@@ -12,7 +12,7 @@ export type MerchanProduct = {
   sort_order: number
 }
 
-export async function getMerchanProducts(): Promise<MerchanProduct[]> {
+export async function getStoreProducts(): Promise<StoreProduct[]> {
   const { data, error } = await supabase
     .from('merchan_products')
     .select('id, name, price, url, image, category, tag, featured, sort_order')

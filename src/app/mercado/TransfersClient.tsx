@@ -278,7 +278,7 @@ function EmptyState({ tab }: { tab: Tab }) {
   )
 }
 
-export default function MercadoClient({ transfers }: { transfers: Transfer[] }) {
+export default function TransfersClient({ transfers }: { transfers: Transfer[] }) {
   const [tab, setTab] = useState<Tab>('renew')
 
   const counts: Record<Tab, number> = {

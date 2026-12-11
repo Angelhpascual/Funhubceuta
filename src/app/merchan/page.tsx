@@ -1,8 +1,8 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
-import { MerchanHero } from '@/features/merchan/MerchanHero'
-import MerchanPage from '@/features/merchan/MerchanPage'
-import { MerchanContentSkeleton } from '@/features/merchan/MerchanContentSkeleton'
+import { StoreHero } from '@/features/store/StoreHero'
+import StorePage from '@/features/store/StorePage'
+import { StoreContentSkeleton } from '@/features/store/StoreContentSkeleton'
 
 export const metadata: Metadata = {
   title: 'Tienda | AD Ceuta FC Info',
@@ -13,11 +13,11 @@ export default function Page() {
   return (
     <div className="page">
       {/* Renders immediately — no await */}
-      <MerchanHero />
+      <StoreHero />
 
       {/* Client component with internal loading state; Suspense acts as boundary */}
-      <Suspense fallback={<MerchanContentSkeleton />}>
-        <MerchanPage />
+      <Suspense fallback={<StoreContentSkeleton />}>
+        <StorePage />
       </Suspense>
     </div>
   )

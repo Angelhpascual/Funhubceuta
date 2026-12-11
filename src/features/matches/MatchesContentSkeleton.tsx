@@ -1,5 +1,5 @@
-// Skeleton for the dynamic content section (chips + cards), shown while PartidosContent streams in.
-// Does NOT include the hero — that is already visible via PartidosHero.
+// Skeleton for the dynamic content section (chips + cards), shown while MatchesContent streams in.
+// Does NOT include the hero — that is already visible via MatchesHero.
 
 function SkeletonMatchCard() {
   return (
@@ -45,7 +45,7 @@ function SkeletonUpcomingRow() {
   )
 }
 
-export function PartidosContentSkeleton() {
+export function MatchesContentSkeleton() {
   return (
     <>
       {/* Chips — estáticos con texto real para evitar salto visual */}

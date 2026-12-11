@@ -1,5 +1,5 @@
-// Skeleton for the dynamic content section (chips + table), shown while ClasificacionContent streams in.
-// Does NOT include the hero — that is already visible via ClasificacionHero.
+// Skeleton for the dynamic content section (chips + table), shown while StandingsContent streams in.
+// Does NOT include the hero — that is already visible via StandingsHero.
 
 function SkeletonRow({ i }: { i: number }) {
   return (
@@ -22,7 +22,7 @@ function SkeletonRow({ i }: { i: number }) {
   )
 }
 
-export function ClasificacionContentSkeleton() {
+export function StandingsContentSkeleton() {
   return (
     <>
       {/* Chips — estáticos con texto real para evitar salto visual */}
