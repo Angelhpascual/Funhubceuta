@@ -38,7 +38,7 @@
   --bg-soft: #f4f2ee; /* = --bone — tarjetas suaves */
   --bg-mid: #eceae4; /* = --bone-2 — bordes suaves */
   --text: #0e0e0e;
-  --muted: #7a786f; /* Texto secundario */
+  --muted: #6b6960; /* Texto secundario — oscurecido para contraste en <13px */
   --muted-2: #a8a69d;
   --border: #e6e3dd;
   --border-strong: #0e0e0e;

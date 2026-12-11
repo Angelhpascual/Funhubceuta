@@ -87,7 +87,7 @@ function StandingsTable({ entries }: { entries: StandingEntry[] }) {
         return (
           <div
             key={t.id ?? t.externalId}
-            className={`relative grid grid-cols-[32px_1fr_repeat(4,28px)_34px] items-center gap-1 border-b border-ceuta-border px-[14px] py-[11px] active:bg-ceuta-bg-soft ${mine ? 'bg-gradient-to-r from-ceuta-red-soft to-transparent' : ''}`}
+            className={`relative grid grid-cols-[32px_1fr_repeat(4,28px)_34px] items-center gap-1 border-b border-ceuta-border px-[14px] py-[11px] active:bg-ceuta-bg-soft ${mine ? 'bg-ceuta-bg-soft' : ''}`}
           >
             {zone !== 'none' && (
               <div className={`absolute left-0 top-1/2 h-[22px] w-[3px] -translate-y-1/2 rounded-r-sm ${mine ? 'w-[4px] bg-ceuta-red' : ZONE_BAR[zone]}`} />
@@ -104,7 +104,7 @@ function StandingsTable({ entries }: { entries: StandingEntry[] }) {
                   {t.teamName.slice(0, 3).toUpperCase()}
                 </div>
               )}
-              <div className={`truncate font-display text-[14px] font-bold uppercase tracking-[0.02em] ${mine ? 'text-ceuta-red-dark' : 'text-ceuta-black'}`}>
+              <div className={`line-clamp-2 leading-[1.1] font-display text-[14px] font-bold uppercase tracking-[0.02em] ${mine ? 'text-ceuta-red-dark' : 'text-ceuta-black'}`}>
                 {t.teamName}
               </div>
             </div>

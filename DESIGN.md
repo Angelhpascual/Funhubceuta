@@ -202,8 +202,8 @@ La pestaña activa: icono/etiqueta en negro + **indicador rojo centrado pegado a
 | 3   | ~~Alta~~ ✅ | Empty state «Próximos partidos» sin diseño             | Corregido: escudo atenuado + mensaje en condensada (`PartidosPage.tsx`) |
 | 4   | ~~Alta~~ ✅ | Forma reciente mezcla V/E/D con W/L                    | Corregido: V blanco · E negro · D rojo                              |
 | 5   | Media       | El oro tiene dos significados (logro + partido título) | Reservar oro solo para logros/ascenso                               |
-| 6   | Media       | Resalte de fila AD Ceuta vs barra de play-off          | Borde izquierdo grueso o fondo neutro en vez de rojo suave          |
-| 7   | Media       | Truncado de nombres a mitad de palabra                 | Nombres cortos oficiales en tablas, 2 líneas con elipsis            |
-| 8   | Baja        | Contraste de metadatos                                 | Oscurecer `--muted` a ~`#6B6960` para texto <13px                   |
+| 6   | ~~Media~~ ✅ | Resalte de fila AD Ceuta vs barra de play-off          | Corregido: fondo neutro (`bg-ceuta-bg-soft`) en vez de rojo suave; la barra izquierda roja gruesa sigue marcando la fila (`ClasificacionPage.tsx`) |
+| 7   | ~~Media~~ ✅ | Truncado de nombres a mitad de palabra                 | Corregido: `line-clamp-2` en vez de `truncate` (`ClasificacionPage.tsx`) |
+| 8   | ~~Baja~~ ✅  | Contraste de metadatos                                 | Corregido: `--muted` oscurecido a `#6B6960` (`globals.css`)         |
 | 9   | Baja        | Barra superior solo muestra escudo                     | Opcional: escudo + «AD CEUTA» en condensada                         |
 | 10  | Baja        | Bordes de resultado sin leyenda                        | Decidir si son redundantes con el badge o se mantienen              |
