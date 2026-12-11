@@ -1,8 +1,8 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
-import { ClasificacionHero } from '@/features/standings/ClasificacionHero'
-import { ClasificacionContent } from '@/features/standings/ClasificacionContent'
-import { ClasificacionContentSkeleton } from '@/features/standings/ClasificacionContentSkeleton'
+import { StandingsHero } from '@/features/standings/StandingsHero'
+import { StandingsContent } from '@/features/standings/StandingsContent'
+import { StandingsContentSkeleton } from '@/features/standings/StandingsContentSkeleton'
 
 export const metadata: Metadata = {
   title: 'Clasificación | AD Ceuta FC Info',
@@ -14,9 +14,9 @@ export const revalidate = 300
 export default function ClasificacionServerPage() {
   return (
     <div className="page">
-      <ClasificacionHero />
-      <Suspense fallback={<ClasificacionContentSkeleton />}>
-        <ClasificacionContent />
+      <StandingsHero />
+      <Suspense fallback={<StandingsContentSkeleton />}>
+        <StandingsContent />
       </Suspense>
     </div>
   )

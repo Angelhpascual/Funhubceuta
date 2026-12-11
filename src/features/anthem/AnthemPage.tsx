@@ -55,7 +55,7 @@ const VERSES = [
   },
 ]
 
-export function HimnoPage({ onBack }: Props) {
+export function AnthemPage({ onBack }: Props) {
   return (
     <div className="page">
 

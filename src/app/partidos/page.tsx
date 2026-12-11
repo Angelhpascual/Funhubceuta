@@ -1,8 +1,8 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
-import { PartidosHero } from '@/features/matches/PartidosHero'
-import { PartidosContent } from '@/features/matches/PartidosContent'
-import { PartidosContentSkeleton } from '@/features/matches/PartidosContentSkeleton'
+import { MatchesHero } from '@/features/matches/MatchesHero'
+import { MatchesContent } from '@/features/matches/MatchesContent'
+import { MatchesContentSkeleton } from '@/features/matches/MatchesContentSkeleton'
 
 export const metadata: Metadata = {
   title: 'Partidos | AD Ceuta FC Info',
@@ -11,15 +11,15 @@ export const metadata: Metadata = {
 
 export const revalidate = 300
 
-export default function PartidosServerPage() {
+export default function MatchesServerPage() {
   return (
     <div className="page">
       {/* Renders immediately — no await */}
-      <PartidosHero />
+      <MatchesHero />
 
       {/* Dynamic sections stream in; skeleton shown while awaiting data */}
-      <Suspense fallback={<PartidosContentSkeleton />}>
-        <PartidosContent />
+      <Suspense fallback={<MatchesContentSkeleton />}>
+        <MatchesContent />
       </Suspense>
     </div>
   )

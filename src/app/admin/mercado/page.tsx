@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import type { Transfer, TransferType } from '@/infrastructure/supabase/TransfersRepository'
 import { PlayerPickerModal } from '@/features/admin/PlayerPickerModal'
 import { AdminHero } from '@/features/admin/AdminHero'
-import { TransferFormCard } from '@/features/admin/mercado/TransferFormCard'
-import { TransferList } from '@/features/admin/mercado/TransferList'
-import { EMPTY_FORM, type SquadPlayer } from '@/features/admin/mercado/mercadoShared'
+import { TransferFormCard } from '@/features/admin/transfers/TransferFormCard'
+import { TransferList } from '@/features/admin/transfers/TransferList'
+import { EMPTY_FORM, type SquadPlayer } from '@/features/admin/transfers/transfersShared'
 
 export default function AdminMercadoPage() {
   const [transfers, setTransfers] = useState<Transfer[]>([])

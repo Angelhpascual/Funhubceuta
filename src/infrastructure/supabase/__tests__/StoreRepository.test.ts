@@ -6,7 +6,7 @@ vi.mock('../client', () => {
 })
 
 import { supabase } from '../client'
-import { getMerchanProducts } from '../MerchanRepository'
+import { getStoreProducts } from '../StoreRepository'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockFrom: ReturnType<typeof vi.fn> = (supabase as any).__from
@@ -21,10 +21,10 @@ function mockQuery(result: { data: unknown; error: unknown }) {
   return { select, eq, order }
 }
 
-describe('getMerchanProducts', () => {
+describe('getStoreProducts', () => {
   it('queries only active products ordered by sort_order', async () => {
     const { select, eq, order } = mockQuery({ data: [], error: null })
-    await getMerchanProducts()
+    await getStoreProducts()
     expect(mockFrom).toHaveBeenCalledWith('merchan_products')
     expect(select).toHaveBeenCalledWith('id, name, price, url, image, category, tag, featured, sort_order')
     expect(eq).toHaveBeenCalledWith('active', true)
@@ -34,18 +34,18 @@ describe('getMerchanProducts', () => {
   it('returns the products on success', async () => {
     const products = [{ id: 1, name: 'Camiseta' }]
     mockQuery({ data: products, error: null })
-    const result = await getMerchanProducts()
+    const result = await getStoreProducts()
     expect(result).toEqual(products)
   })
 
   it('returns an empty array when data is null', async () => {
     mockQuery({ data: null, error: null })
-    const result = await getMerchanProducts()
+    const result = await getStoreProducts()
     expect(result).toEqual([])
   })
 
   it('throws when supabase returns an error', async () => {
     mockQuery({ data: null, error: new Error('db down') })
-    await expect(getMerchanProducts()).rejects.toThrow('db down')
+    await expect(getStoreProducts()).rejects.toThrow('db down')
   })
 })

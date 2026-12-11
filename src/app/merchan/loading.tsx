@@ -1,11 +1,11 @@
-import { MerchanHero } from '@/features/merchan/MerchanHero'
-import { MerchanContentSkeleton } from '@/features/merchan/MerchanContentSkeleton'
+import { StoreHero } from '@/features/store/StoreHero'
+import { StoreContentSkeleton } from '@/features/store/StoreContentSkeleton'
 
 export default function Loading() {
   return (
     <div className="page">
-      <MerchanHero />
-      <MerchanContentSkeleton />
+      <StoreHero />
+      <StoreContentSkeleton />
     </div>
   )
 }

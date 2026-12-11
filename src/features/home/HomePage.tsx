@@ -15,10 +15,10 @@ import { NewsCarouselCard } from './NewsCarouselCard'
 
 export function HomePage({
   onReady,
-  onOpenHimno,
+  onOpenAnthem,
 }: {
   onReady?: () => void
-  onOpenHimno?: () => void
+  onOpenAnthem?: () => void
 }) {
   const { news, loading, featuredImage, setFeaturedImageReady, reportFeaturedImageLoad } = useHomeNews()
   const [olderRef] = useNearViewport<HTMLDivElement>()
@@ -142,7 +142,7 @@ export function HomePage({
       {/* ── HIMNO ── */}
       <div className="px-3 pt-2">
         <button type="button"
-          onClick={onOpenHimno}
+          onClick={onOpenAnthem}
           className="w-full cursor-pointer bg-transparent p-0 text-left"
         >
           <div className="relative flex items-center gap-[14px] overflow-hidden rounded-[14px] bg-ceuta-black px-[18px] py-4">

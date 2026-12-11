@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-// Logic mirrored from PartidosPage and LiveMatchCard:
+// Logic mirrored from MatchesPage and LiveMatchCard:
 // m.time || 'Por confirmar'  →  now hardcoded to 'Por confirmar' always
 function displayTime(time: string | null | undefined): string {
   return 'Por confirmar'

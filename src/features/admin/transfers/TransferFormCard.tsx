@@ -4,7 +4,7 @@ import type React from 'react'
 import Image from 'next/image'
 import type { TransferType } from '@/infrastructure/supabase/TransfersRepository'
 import { proxyImage } from '@/lib/proxyImage'
-import { POSITIONS, INPUT_CLS, LABEL_CLS, CARD_CLS, type TransferForm } from './mercadoShared'
+import { POSITIONS, INPUT_CLS, LABEL_CLS, CARD_CLS, type TransferForm } from './transfersShared'
 
 interface Props {
   formRef: React.RefObject<HTMLFormElement | null>

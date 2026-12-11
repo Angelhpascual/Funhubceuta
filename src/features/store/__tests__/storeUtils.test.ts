@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { shortenProductName } from '../merchanUtils'
+import { shortenProductName } from '../storeUtils'
 
 describe('shortenProductName', () => {
   it('strips the club+season suffix in short format (26/27)', () => {

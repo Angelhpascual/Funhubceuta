@@ -1,8 +1,7 @@
 // Static server component — no data fetching, renders instantly
-export function ClasificacionHero() {
+export function MatchesHero() {
   return (
     <div className="page-hero-full relative mt-2 overflow-hidden bg-ceuta-black px-[18px] pb-[52px] pt-[22px] text-white">
-      {/* diagonal stripes */}
       <div
         className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px]"
         style={{
@@ -15,9 +14,9 @@ export function ClasificacionHero() {
         Temporada 2026–27 · Liga Hypermotion
       </div>
       <div className="mt-2 font-display text-[38px] font-black uppercase leading-[0.95]">
-        CLASIFI<em className="not-italic text-ceuta-gold">CACIÓN</em>
+        PARTIDOS <em className="not-italic text-ceuta-gold">Y</em>
         <br />
-        LIGA HYPERMOTION
+        <em className="not-italic text-ceuta-gold">RESULTADOS</em>
       </div>
     </div>
   )

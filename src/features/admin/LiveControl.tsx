@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { invalidateNavSlotCache } from '@/hooks/useNavSlot'
 import { MatchManagementCard } from './live/MatchManagementCard'
-import { TiendaMercadoToggle } from './live/TiendaMercadoToggle'
+import { StoreTransfersToggle } from './live/StoreTransfersToggle'
 import { LiveScenarioSimulator, SCENARIOS } from './live/LiveScenarioSimulator'
 
 type Status = 'idle' | 'loading' | 'active' | 'error'
@@ -25,8 +25,8 @@ export function LiveControl({ isProduction }: { isProduction: boolean }) {
   const [mockActive, setMockActive] = useState<string | null>(null)
   const [lastResult, setLastResult] = useState<LastResult | null>(null)
   const [clearingResult, setClearingResult] = useState(false)
-  const [tiendaActive, setTiendaActive] = useState<boolean | null>(null)
-  const [savingTienda, setSavingTienda] = useState(false)
+  const [storeActive, setStoreActive] = useState<boolean | null>(null)
+  const [savingStore, setSavingStore] = useState(false)
   const [disallowedSending, setDisallowedSending] = useState<'ceuta' | 'rival' | null>(null)
 
   async function sendGoalDisallowed(team: 'ceuta' | 'rival') {
@@ -80,21 +80,21 @@ export function LiveControl({ isProduction }: { isProduction: boolean }) {
     load()
     fetch('/api/admin/merchan-toggle')
       .then(r => r.json())
-      .then(d => setTiendaActive(d.mercadoActive === false))
+      .then(d => setStoreActive(d.mercadoActive === false))
       .catch(() => {})
   }, [])
 
-  async function toggleTienda() {
-    if (tiendaActive === null) return
-    setSavingTienda(true)
-    const next = !tiendaActive
+  async function toggleStore() {
+    if (storeActive === null) return
+    setSavingStore(true)
+    const next = !storeActive
     await fetch('/api/admin/merchan-toggle', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mercadoActive: !next }),
     })
-    setTiendaActive(next)
-    setSavingTienda(false)
+    setStoreActive(next)
+    setSavingStore(false)
     invalidateNavSlotCache()
   }
 
@@ -308,10 +308,10 @@ export function LiveControl({ isProduction }: { isProduction: boolean }) {
       />
 
       {/* ── Slot nav: Tienda / Mercado ── */}
-      <TiendaMercadoToggle
-        tiendaActive={tiendaActive}
-        savingTienda={savingTienda}
-        onToggle={toggleTienda}
+      <StoreTransfersToggle
+        storeActive={storeActive}
+        savingStore={savingStore}
+        onToggle={toggleStore}
       />
 
       {/* ── Simulador de escenarios individuales ── */}

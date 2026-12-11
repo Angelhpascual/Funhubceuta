@@ -1,11 +1,11 @@
-import { PartidosHero } from '@/features/matches/PartidosHero'
-import { PartidosContentSkeleton } from '@/features/matches/PartidosContentSkeleton'
+import { MatchesHero } from '@/features/matches/MatchesHero'
+import { MatchesContentSkeleton } from '@/features/matches/MatchesContentSkeleton'
 
 export default function Loading() {
   return (
     <div className="page">
-      <PartidosHero />
-      <PartidosContentSkeleton />
+      <MatchesHero />
+      <MatchesContentSkeleton />
     </div>
   )
 }

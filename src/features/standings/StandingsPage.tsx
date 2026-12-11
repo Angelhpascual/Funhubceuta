@@ -177,7 +177,7 @@ function CeutaCard({ entry, form, total }: { entry: StandingEntry; form?: string
   )
 }
 
-export function ClasificacionPage({ entries = [], previousEntries = [], form = [] }: Props) {
+export function StandingsPage({ entries = [], previousEntries = [], form = [] }: Props) {
   const [tab, setTab] = useState('actual')
   const me = entries.find(isCeuta)
   const prevMe = previousEntries.find(isCeuta)
