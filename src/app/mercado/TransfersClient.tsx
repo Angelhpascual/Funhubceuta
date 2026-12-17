@@ -326,7 +326,7 @@ export default function TransfersClient({ transfers }: { transfers: Transfer[] }
             rumor: 'var(--gold)',
           }
           const color = COLOR[t.id]
-          const isLight = t.id === 'rumor' || t.id === 'renew'
+          const isLight = t.id === 'rumor'
 
           return (
             <button type="button"
