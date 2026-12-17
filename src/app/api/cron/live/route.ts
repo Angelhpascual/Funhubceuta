@@ -5,8 +5,7 @@ import { getConfig, setConfig, deleteConfig } from '@/infrastructure/supabase/Ap
 import { sendPush as sendPushProd, sendPushAdminOnly } from '@/infrastructure/push/sendPush'
 import { ESPN_BASE as ESPN } from '@/lib/constants'
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
-import { findCeutaEvent, parseMatchCore, guardMatchState, parseLiveEvents } from '@/infrastructure/espn/parseLiveMatch'
-import { madridDateTimeToUtc } from '@/lib/madridTime'
+import { findCeutaEvent, parseMatchCore, resolveMatchState, parseLiveEvents } from '@/infrastructure/espn/parseLiveMatch'
 import { MSG } from './messages'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { notifyAdmin } from '@/infrastructure/push/notifyAdmin'
@@ -49,8 +48,7 @@ async function fetchLiveMatch(): Promise<FetchedMatch | null> {
   // when it happens (regression: this is what let the Castellón-Ceuta corrupt
   // 'post' slip through even after the guardMatchState fix landed).
   const dbMatch = await matchesRepo.fetchByEspnId(core.espnId)
-  const kickoffIso = dbMatch ? madridDateTimeToUtc(String(dbMatch.date).slice(0, 10), dbMatch.time).toISOString() : null
-  const state = guardMatchState(core.state, kickoffIso)
+  const state = resolveMatchState(core, dbMatch)
 
   let events: LiveMatch['events'] = []
   let eventsOk = true

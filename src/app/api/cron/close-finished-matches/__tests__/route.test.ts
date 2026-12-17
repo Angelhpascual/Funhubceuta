@@ -42,10 +42,11 @@ describe('cron/close-finished-matches GET', () => {
 
   it('closes a match that is scheduled today once ESPN reports it post (regression: cron/matches alone used to wait up to a week for the same result)', async () => {
     fetchUnfinishedPast.mockResolvedValue([
-      { espnEventId: '401883179', homeTeam: 'Ceuta', awayTeam: 'Real Oviedo' },
+      { espnEventId: '401883179', homeTeam: 'Ceuta', awayTeam: 'Real Oviedo', date: '2026-10-18', time: '18:30' },
     ])
     vi.mocked(fetchEspnMatchResult).mockResolvedValue({
       state: 'post', homeTeam: 'Ceuta', awayTeam: 'Real Oviedo', homeScore: 1, awayScore: 2,
+      completed: true, startDate: '2026-10-18T16:30Z',
     })
 
     const res = await GET(new NextRequest('http://localhost/api/cron/close-finished-matches'))

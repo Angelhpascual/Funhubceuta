@@ -33,6 +33,52 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
+// Shared install button
+function InstallButton({ label, installing, onInstall }: { label: string; installing: boolean; onInstall: () => void }) {
+  return (
+    <button type="button"
+      onClick={onInstall}
+      disabled={installing}
+      className="flex w-full items-center justify-center gap-2 rounded-[14px] py-4 font-display text-[15px] font-black uppercase tracking-[0.08em] text-white disabled:opacity-60 !bg-[var(--red)] shadow-[0_4px_20px_rgba(218,26,34,0.4)]"
+    >
+      <span>{installing ? '...' : label}</span>
+    </button>
+  )
+}
+
+// Shared copy column
+function CopyColumn() {
+  return (
+    <div>
+      <div className="mb-5 flex items-center gap-3">
+        <Image src="/icon-192.png" alt="AD Ceuta Info" width={44} height={44} className="rounded-[10px]" unoptimized />
+        <div>
+          <div className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-ceuta-red">La app Caballa</div>
+          <div className="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-white/70">AD CEUTA INFO</div>
+        </div>
+      </div>
+      <div className="font-display text-[44px] font-black uppercase leading-[0.92] tracking-[-0.01em] text-white">
+        CADA GOL.<br />EN TU <em className="not-italic text-ceuta-red">BOLSILLO.</em>
+      </div>
+      <p className="mt-3 font-body text-[14px] leading-[1.5] text-white/60">
+        Todo sobre nuestra AD Ceuta. <strong className="text-white">Tú te enteras primero.</strong>
+      </p>
+      <div className="mt-4 flex flex-col gap-2.5">
+        {[
+          { icon: '⚽', text: 'Goles y resultado en vivo' },
+          { icon: '🔔', text: 'Noticias y mercado al instante' },
+          { icon: '🏆', text: 'Plantilla, fichajes y clasificación' },
+        ].map(({ icon, text }) => (
+          <div key={text} className="flex items-center gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-white/[0.08] text-[18px]">{icon}</div>
+            <span className="font-display text-[12px] font-bold uppercase tracking-[0.06em] text-white/80">{text}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function InstallModal() {
   const [visible, setVisible] = useState(false)
   const [platform, setPlatform] = useState<Platform>('desktop')
@@ -82,48 +128,6 @@ export function InstallModal() {
 
   if (!visible) return null
 
-  // Shared install button
-  const InstallButton = ({ label }: { label: string }) => (
-    <button type="button"
-      onClick={handleAndroidInstall}
-      disabled={installing}
-      className="flex w-full items-center justify-center gap-2 rounded-[14px] py-4 font-display text-[15px] font-black uppercase tracking-[0.08em] text-white disabled:opacity-60 !bg-[var(--red)] shadow-[0_4px_20px_rgba(218,26,34,0.4)]"
-    >
-      <span>{installing ? '...' : label}</span>
-    </button>
-  )
-
-  // Shared copy column
-  const CopyColumn = () => (
-    <div>
-      <div className="mb-5 flex items-center gap-3">
-        <Image src="/icon-192.png" alt="AD Ceuta Info" width={44} height={44} className="rounded-[10px]" unoptimized />
-        <div>
-          <div className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-ceuta-red">La app Caballa</div>
-          <div className="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-white/70">AD CEUTA INFO</div>
-        </div>
-      </div>
-      <div className="font-display text-[44px] font-black uppercase leading-[0.92] tracking-[-0.01em] text-white">
-        CADA GOL.<br />EN TU <em className="not-italic text-ceuta-red">BOLSILLO.</em>
-      </div>
-      <p className="mt-3 font-body text-[14px] leading-[1.5] text-white/60">
-        Todo sobre nuestra AD Ceuta. <strong className="text-white">Tú te enteras primero.</strong>
-      </p>
-      <div className="mt-4 flex flex-col gap-2.5">
-        {[
-          { icon: '⚽', text: 'Goles y resultado en vivo' },
-          { icon: '🔔', text: 'Noticias y mercado al instante' },
-          { icon: '🏆', text: 'Plantilla, fichajes y clasificación' },
-        ].map(({ icon, text }) => (
-          <div key={text} className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-white/[0.08] text-[18px]">{icon}</div>
-            <span className="font-display text-[12px] font-bold uppercase tracking-[0.06em] text-white/80">{text}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-
   if (platform === 'desktop') {
     return (
       <>
@@ -159,7 +163,7 @@ export function InstallModal() {
 
               {deferredPrompt ? (
                 <>
-                  <InstallButton label="⬇ Instalar app" />
+                  <InstallButton label="⬇ Instalar app" installing={installing} onInstall={handleAndroidInstall} />
                   <p onClick={snooze} className="mt-4 cursor-pointer text-center font-display text-[12px] font-bold uppercase tracking-[0.1em] text-white underline">Ahora no</p>
                 </>
               ) : (
@@ -291,7 +295,7 @@ export function InstallModal() {
                 </span>
               </div>
               {deferredPrompt ? (
-                <InstallButton label="⬇ Añadir a pantalla de inicio" />
+                <InstallButton label="⬇ Añadir a pantalla de inicio" installing={installing} onInstall={handleAndroidInstall} />
               ) : (
                 <div className="flex flex-col gap-3 rounded-[16px] bg-white/8 p-4">
                   <div className="flex items-start gap-3">

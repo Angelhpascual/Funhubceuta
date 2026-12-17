@@ -5,9 +5,41 @@ import { CURRENT_MATCH_SEASON, COMPETITION } from '@/lib/constants'
 import { deduplicateMatches } from '@/lib/deduplicateMatches'
 import { madridDateString } from '@/lib/madridTime'
 
+type MatchKeyFields = { date: string; homeTeam: string; awayTeam: string; espnEventId: string | null }
+
+function buildExternalId(m: MatchKeyFields): string {
+  return `${m.date}-${m.homeTeam}-${m.awayTeam}`.toLowerCase().replace(/\s+/g, '-')
+}
+
+// external_id contains the date, so a rescheduled match would get a new key and
+// be inserted as a second row (e.g. Córdoba-Ceuta, stored on both 7 and 8 Nov
+// 2026). The ESPN event id survives a date change: when a row already has it,
+// keep that row's external_id so the upsert updates it.
+async function createExternalIdResolver(matches: MatchKeyFields[]): Promise<(m: MatchKeyFields) => string> {
+  const espnIds = matches.map((m) => m.espnEventId).filter((id): id is string => Boolean(id))
+  if (espnIds.length === 0) return buildExternalId
+
+  const { data, error } = await supabaseAdmin
+    .from('matches')
+    .select('external_id, espn_event_id')
+    .in('espn_event_id', espnIds)
+  // Writing without knowing what is stored could insert duplicates.
+  if (error) throw new Error(`Failed to look up stored matches: ${error.message}`)
+
+  const stored = data ?? []
+  return (m) => {
+    const externalId = buildExternalId(m)
+    if (!m.espnEventId) return externalId
+    const sameMatch = stored.filter((row) => row.espn_event_id === m.espnEventId)
+    if (sameMatch.some((row) => row.external_id === externalId)) return externalId
+    return sameMatch[0]?.external_id ?? externalId
+  }
+}
+
 export class MatchesSupabaseRepository {
   async upsertResults(results: ScrapedResult[]): Promise<void> {
     if (results.length === 0) return
+    const externalIdFor = await createExternalIdResolver(results)
     const { error } = await supabaseAdmin.from('matches').upsert(
       results.map((r) => ({
         // Same external_id scheme as upsertMatches() — a result for a match that
@@ -16,11 +48,11 @@ export class MatchesSupabaseRepository {
         // ('result-' prefix here) until this fix, producing a stuck duplicate
         // pair (one 'scheduled', one 'finished') every time a match's result
         // synced after its schedule entry (e.g. Burgos-Ceuta, FC Andorra-Ceuta).
-        external_id: `${r.date}-${r.homeTeam}-${r.awayTeam}`.toLowerCase().replace(/\s+/g, '-'),
+        external_id: externalIdFor(r),
         home_team: r.homeTeam,
         away_team: r.awayTeam,
         date: r.date,
-        time: '',
+        time: r.time,
         weekday: r.weekday,
         is_home: r.isHome,
         tickets_url: null,
@@ -40,8 +72,7 @@ export class MatchesSupabaseRepository {
   async upsertMatches(matches: ScrapedMatch[]): Promise<void> {
     if (matches.length === 0) return
 
-    const externalIdFor = (m: { date: string; homeTeam: string; awayTeam: string }) =>
-      `${m.date}-${m.homeTeam}-${m.awayTeam}`.toLowerCase().replace(/\s+/g, '-')
+    const externalIdFor = await createExternalIdResolver(matches)
 
     // Used to decide whether this scrape looks complete enough to prune
     // stale fixtures below, and (if not) to leave existing rows alone.
@@ -175,11 +206,13 @@ export class MatchesSupabaseRepository {
 
   // Scheduled matches whose kickoff has already passed — candidates to close
   // out with the real result from ESPN (see fetchEspnMatchResult).
-  async fetchUnfinishedPast(): Promise<Array<{ espnEventId: string; homeTeam: string; awayTeam: string }>> {
+  async fetchUnfinishedPast(): Promise<
+    Array<{ espnEventId: string; homeTeam: string; awayTeam: string; date: string; time: string }>
+  > {
     const today = new Date().toISOString().split('T')[0]
     const { data } = await supabaseAdmin
       .from('matches')
-      .select('home_team, away_team, date, espn_event_id')
+      .select('home_team, away_team, date, time, espn_event_id')
       .eq('status', 'scheduled')
       // lte, not lt: a match played *today* can already be finished by the
       // time this cron runs later the same day (e.g. an evening kickoff
@@ -196,6 +229,8 @@ export class MatchesSupabaseRepository {
       espnEventId: m.espn_event_id as string,
       homeTeam: m.home_team,
       awayTeam: m.away_team,
+      date: String(m.date).slice(0, 10),
+      time: m.time ?? '',
     }))
   }
 

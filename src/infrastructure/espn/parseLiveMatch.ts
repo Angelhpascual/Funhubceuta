@@ -1,4 +1,5 @@
 import type { LiveEvent } from '@/domain/match/LiveMatch'
+import { madridDateTimeToUtc } from '@/lib/madridTime'
 
 // Shared between /api/live (page data, with lineups/stats/caching on top)
 // and /api/cron/live (push-notification trigger) — both used to carry their
@@ -7,6 +8,9 @@ import type { LiveEvent } from '@/domain/match/LiveMatch'
 export interface EspnMatchCore {
   espnId: string
   state: 'pre' | 'in' | 'post'
+  // false for a postponed or abandoned match, which ESPN reports as 'post' 0-0.
+  completed: boolean
+  calledOff: boolean
   status: string
   clock: string
   homeTeamId: string
@@ -46,6 +50,8 @@ export function parseMatchCore(ceutaEvent: Record<string, unknown>): EspnMatchCo
   return {
     espnId: String(ceutaEvent.id ?? ''),
     state: ((statusType?.state as string) ?? 'pre') as 'pre' | 'in' | 'post',
+    completed: statusType?.completed !== false,
+    calledOff: /POSTPONED|CANCELED|ABANDONED/.test(String(statusType?.name ?? '')),
     status: (statusType?.description as string) ?? '',
     clock: (status?.displayClock as string) ?? '',
     homeTeamId: String(homeTeamData?.id ?? ''),
@@ -73,6 +79,22 @@ export function guardMatchState(
   if (diffHours < 0) return 'pre'
   if (state === 'in' && diffHours > 4) return 'pre'
   return state
+}
+
+function toIso(date: Date): string | null {
+  return Number.isFinite(date.getTime()) ? date.toISOString() : null
+}
+
+// The match state to trust: ESPN's, corrected with the real kickoff and with
+// whether the match was actually played to the end. The stored kickoff wins; a
+// match stored without a time falls back to ESPN's own kickoff.
+export function resolveMatchState(
+  core: Pick<EspnMatchCore, 'state' | 'completed' | 'startDate'>,
+  dbMatch: { date: string; time: string } | null
+): 'pre' | 'in' | 'post' {
+  const dbKickoff = dbMatch ? toIso(madridDateTimeToUtc(String(dbMatch.date).slice(0, 10), dbMatch.time)) : null
+  const state = guardMatchState(core.state, dbKickoff ?? toIso(new Date(core.startDate)))
+  return state === 'post' && !core.completed ? 'pre' : state
 }
 
 // Goal/card events from ESPN's play-by-play. Substitutions are intentionally

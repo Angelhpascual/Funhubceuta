@@ -164,8 +164,8 @@ export function LiveSimulator() {
         <button type="button"
           onClick={start}
           disabled={running}
-          className={`flex-1 py-[10px] rounded-[10px] border-none font-display text-[12px] font-extrabold uppercase tracking-[0.08em] text-white transition-opacity ${
-            running ? 'bg-[var(--border)] opacity-50 cursor-not-allowed' : 'bg-[var(--black)] cursor-pointer'
+          className={`flex-1 py-[10px] rounded-[10px] border-none font-display text-[12px] font-extrabold uppercase tracking-[0.08em] transition-opacity ${
+            running ? 'bg-[var(--border)] text-[var(--black)] cursor-not-allowed' : 'bg-[var(--black)] text-white cursor-pointer'
           }`}
         >
           {running ? 'En curso…' : '▶ Iniciar simulación'}

@@ -14,7 +14,10 @@ vi.mock('@upstash/qstash', () => {
   const verify = vi.fn()
   return { Receiver: class { verify = verify; static __verify = verify } }
 })
-const { fetchByEspnId } = vi.hoisted(() => ({ fetchByEspnId: vi.fn().mockResolvedValue(null) }))
+const { fetchByEspnId, madridDateString } = vi.hoisted(() => ({
+  fetchByEspnId: vi.fn().mockResolvedValue(null),
+  madridDateString: vi.fn(),
+}))
 vi.mock('@/infrastructure/supabase/MatchesSupabaseRepository', () => ({
   MatchesSupabaseRepository: function () { return { fetchByEspnId } },
 }))
@@ -23,7 +26,7 @@ vi.mock('@/infrastructure/supabase/MatchesSupabaseRepository', () => ({
 // field as the full kickoff instant directly.
 vi.mock('@/lib/madridTime', () => ({
   madridDateTimeToUtc: (_date: string, time: string) => new Date(time),
-  madridDateString: () => '2026-09-20',
+  madridDateString,
 }))
 vi.mock('@/infrastructure/supabase/AppConfigRepository', () => ({ getConfig: vi.fn(), setConfig: vi.fn() }))
 
@@ -39,13 +42,13 @@ const mockVerify: ReturnType<typeof vi.fn> = (Receiver as any).__verify
 
 const sub = { endpoint: 'https://push.example.com/1', p256dh: 'k', auth: 'a' }
 
-function makeScoreboard(state = 'pre') {
+function makeScoreboard(state = 'pre', { hoursAhead = 2, type = {} }: { hoursAhead?: number; type?: Record<string, unknown> } = {}) {
   return {
     events: [{
       id: 'evt1',
-      date: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+      date: new Date(Date.now() + hoursAhead * 60 * 60 * 1000).toISOString(),
       competitions: [{
-        status: { type: { state } },
+        status: { type: { state, ...type } },
         competitors: [
           { homeAway: 'home', team: { displayName: 'AD Ceuta' } },
           { homeAway: 'away', team: { displayName: 'Rival FC' } },
@@ -66,6 +69,7 @@ beforeEach(() => {
   vi.mocked(deleteSubscription).mockResolvedValue(undefined)
   vi.mocked(webpush.sendNotification).mockResolvedValue({ statusCode: 201 } as never)
   fetchByEspnId.mockResolvedValue(null)
+  madridDateString.mockReturnValue('2026-09-20')
 })
 
 describe('cron/match-day GET', () => {
@@ -123,7 +127,7 @@ describe('cron/match-day GET', () => {
 
   it('skips push when event is already in progress', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify(makeScoreboard('in')), { status: 200 })
+      new Response(JSON.stringify(makeScoreboard('in', { hoursAhead: -1 })), { status: 200 })
     )
     const res = await GET(new NextRequest('http://localhost'))
     const body = await res.json()
@@ -144,6 +148,38 @@ describe('cron/match-day GET', () => {
     const body = await res.json()
     expect(body.match).toBe('found')
     expect(webpush.sendNotification).toHaveBeenCalled()
+  })
+
+  it('does not push when the next match is on another day (regression: ESPN lists the upcoming matchday in advance, so fans got "match day" pushes on 16 and 17 Dec 2026 for a match on the 19th)', async () => {
+    madridDateString.mockImplementation((d: Date) => d.toISOString().slice(0, 10))
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(makeScoreboard('pre', { hoursAhead: 48 })), { status: 200 })
+    )
+    vi.mocked(getAllSubscriptions).mockResolvedValue([sub])
+    const res = await GET(new NextRequest('http://localhost'))
+    const body = await res.json()
+    expect(body.match).toBe('none')
+    expect(webpush.sendNotification).not.toHaveBeenCalled()
+    expect(setConfig).not.toHaveBeenCalled()
+  })
+
+  it('does not push for a postponed match', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(makeScoreboard('post', { type: { name: 'STATUS_POSTPONED', completed: false } })), { status: 200 })
+    )
+    fetchByEspnId.mockResolvedValue({ date: 'unused', time: new Date(Date.now() + 2 * 3_600_000).toISOString() })
+    vi.mocked(getAllSubscriptions).mockResolvedValue([sub])
+    const res = await GET(new NextRequest('http://localhost'))
+    expect((await res.json()).match).toBe('none')
+    expect(webpush.sendNotification).not.toHaveBeenCalled()
+  })
+
+  it('still pushes when the stored match has no kickoff time', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 }))
+    fetchByEspnId.mockResolvedValue({ date: '2026-09-20', time: '' })
+    vi.mocked(getAllSubscriptions).mockResolvedValue([sub])
+    const res = await GET(new NextRequest('http://localhost'))
+    expect((await res.json()).match).toBe('found')
   })
 
   it('logs error and rethrows on ESPN failure', async () => {

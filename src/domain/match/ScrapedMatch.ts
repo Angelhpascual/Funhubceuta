@@ -15,6 +15,7 @@ export interface ScrapedResult {
   homeScore: number
   awayScore: number
   date: string // YYYY-MM-DD
+  time: string // HH:MM
   weekday: string
   result: 'W' | 'D' | 'L'
   isHome: boolean

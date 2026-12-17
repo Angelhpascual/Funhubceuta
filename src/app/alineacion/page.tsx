@@ -49,7 +49,7 @@ function LineupContent() {
           <div className="relative z-10">
             <button type="button"
               onClick={() => router.back()}
-              className="mb-3 flex items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-ceuta-red"
+              className="mb-3 flex items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-white"
             >
               <svg
                 width="14"

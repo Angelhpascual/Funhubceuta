@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { scrapeNextMatches } from '../adceutaScraper'
+import { scrapeNextMatches, scrapeRecentResults } from '../adceutaScraper'
 
 const CEUTA_ID = '5404'
 
@@ -107,5 +107,45 @@ describe('scrapeNextMatches', () => {
 
     expect(matches).toHaveLength(1)
     expect(matches[0].awayTeam).toBe('Real Valladolid')
+  })
+})
+
+describe('scrapeRecentResults', () => {
+  function event(id: string, date: string, type: Record<string, unknown>) {
+    return {
+      id,
+      date,
+      competitions: [{
+        status: { type },
+        competitors: [
+          { homeAway: 'home', score: '2', team: { id: '5404', displayName: 'Ceuta' } },
+          { homeAway: 'away', score: '1', team: { id: '3752', displayName: 'Eibar' } },
+        ],
+      }],
+    }
+  }
+
+  function mockSchedule(events: unknown[]) {
+    const upcoming = event('next', '2999-01-01T15:00Z', { state: 'pre', completed: false })
+    vi.spyOn(global, 'fetch').mockImplementation(async () =>
+      new Response(JSON.stringify({ events: [...events, upcoming] }), { status: 200 })
+    )
+  }
+
+  afterEach(() => { vi.restoreAllMocks() })
+
+  it('includes the Madrid kickoff time of each result', async () => {
+    mockSchedule([event('a', '2026-01-10T15:15Z', { state: 'post', completed: true })])
+    expect(await scrapeRecentResults()).toEqual([
+      expect.objectContaining({ espnEventId: 'a', time: '16:15', result: 'W' }),
+    ])
+  })
+
+  it('ignores postponed matches and matches that have not kicked off', async () => {
+    mockSchedule([
+      event('postponed', '2026-01-10T15:15Z', { state: 'post', completed: false, name: 'STATUS_POSTPONED' }),
+      event('future', '2999-01-01T15:15Z', { state: 'post', completed: true }),
+    ])
+    expect(await scrapeRecentResults()).toEqual([])
   })
 })

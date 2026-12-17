@@ -49,6 +49,6 @@ describe('GET /api/calendar.ics', () => {
     const res = await GET()
     expect(res.status).toBe(500)
     const body = await res.json()
-    expect(body.error).toContain('db unreachable')
+    expect(body.error).toBe('Error interno. Inténtalo de nuevo.')
   })
 })

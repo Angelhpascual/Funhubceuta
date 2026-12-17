@@ -113,12 +113,15 @@ body {
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
 }
 
-button {
-  cursor: pointer;
-  border: none;
-  background: none;
-  font-family: inherit;
-  color: inherit;
+/* In the base layer so Tailwind utilities on a button can override it. */
+@layer base {
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: inherit;
+    color: inherit;
+  }
 }
 a {
   color: inherit;
