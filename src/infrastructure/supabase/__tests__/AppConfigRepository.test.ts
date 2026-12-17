@@ -14,6 +14,7 @@ const mockFrom: ReturnType<typeof vi.fn> = (supabaseAdmin as any).__from
 beforeEach(() => {
   vi.resetAllMocks()
   vi.stubEnv('VERCEL_ENV', 'production')
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co')
 })
 afterEach(() => { vi.unstubAllEnvs() })
 
@@ -61,6 +62,25 @@ describe('AppConfigRepository', () => {
       expect(mockFrom).toHaveBeenCalledWith('app_config')
       expect(chain.delete).toHaveBeenCalled()
       expect(chain.eq).toHaveBeenCalledWith('key', 'old_key')
+    })
+  })
+
+  describe('without a database', () => {
+    it('outside production answers "not set" and never connects', async () => {
+      vi.stubEnv('VERCEL_ENV', 'preview')
+      vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '')
+      expect(await getConfig('live_active')).toBeNull()
+      expect(mockFrom).not.toHaveBeenCalled()
+    })
+
+    it('in production still surfaces the error', async () => {
+      vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '')
+      mockFrom.mockReturnValue({
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        maybeSingle: vi.fn().mockResolvedValue({ data: null, error: { message: 'fetch failed' } }),
+      })
+      await expect(getConfig('live_active')).rejects.toThrow('fetch failed')
     })
   })
 
