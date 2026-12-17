@@ -1,15 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-vi.mock('@/infrastructure/admin/auth', () => ({
-  deriveToken: vi.fn((pw: string) => `token-${pw}`),
+vi.mock('@/infrastructure/security/rateLimit', () => ({
+  allowRequest: vi.fn(),
+  tooManyRequests: () => new Response('{}', { status: 429 }),
 }))
 
+import { allowRequest } from '@/infrastructure/security/rateLimit'
+import { readSessionToken } from '@/infrastructure/admin/sessionToken'
 import { POST } from '../route'
 
 const ADMIN_PASSWORD = 'supersecret'
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.mocked(allowRequest).mockResolvedValue(true)
   process.env.ADMIN_PASSWORD = ADMIN_PASSWORD
 })
 
@@ -45,9 +49,20 @@ describe('POST /api/admin/auth', () => {
     expect(res.status).toBe(401)
   })
 
-  it('sets cookie with correct token value', async () => {
+  it('issues a different valid session on each login', async () => {
+    const login = async () => {
+      const res = await POST(makeRequest({ password: ADMIN_PASSWORD }))
+      return /admin_session=([^;]+)/.exec(res.headers.get('Set-Cookie') ?? '')![1]
+    }
+    const [first, second] = [await login(), await login()]
+    expect(first).not.toBe(second)
+    expect(await readSessionToken(first, ADMIN_PASSWORD)).toBeTypeOf('number')
+  })
+
+  it('stops password guessing, even with the right password', async () => {
+    vi.mocked(allowRequest).mockResolvedValue(false)
     const res = await POST(makeRequest({ password: ADMIN_PASSWORD }))
-    const cookie = res.headers.get('Set-Cookie') ?? ''
-    expect(cookie).toContain(`token-${ADMIN_PASSWORD}`)
+    expect(res.status).toBe(429)
+    expect(res.headers.get('Set-Cookie')).toBeNull()
   })
 })

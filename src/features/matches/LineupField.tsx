@@ -76,7 +76,7 @@ function SectionHeader({ title }: { title: string }) {
       <div
         className="pointer-events-none absolute bottom-0 right-0 top-0 w-[60px]"
         style={{
-          background: 'repeating-linear-gradient(-45deg, white 0 7px, #0A0A0A 7px 14px)',
+          background: 'repeating-linear-gradient(-45deg, white 0 7px, var(--black) 7px 14px)',
           clipPath: 'polygon(20px 0, 100% 0, 100% 100%, 0 100%)',
         }}
       />

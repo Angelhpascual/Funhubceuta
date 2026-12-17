@@ -38,7 +38,7 @@ export function HomePage({
         <div
           className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px]"
           style={{
-            background: 'repeating-linear-gradient(-45deg, white 0 14px, #0A0A0A 14px 28px)',
+            background: 'repeating-linear-gradient(-45deg, white 0 14px, var(--black) 14px 28px)',
             clipPath: 'polygon(60px 0, 100% 0, 100% 100%, 0 100%)',
           }}
         />
@@ -49,7 +49,7 @@ export function HomePage({
           <img src="/liga-hypermotion.webp" alt="Liga Hypermotion" className="h-[10px] w-auto" />
         </div>
         <div className="mt-2 font-display text-[38px] font-black uppercase leading-[0.95]">
-          AD CEUTA,<br /><em className="not-italic text-ceuta-gold">AL DÍA</em>
+          AD CEUTA,<br /><em className="not-italic text-ceuta-red">AL DÍA</em>
         </div>
       </div>
 

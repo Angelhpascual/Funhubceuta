@@ -1,5 +1,6 @@
 export const maxDuration = 60
 
+import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { runCron, alertCronProblem } from '@/infrastructure/cron/runCron'
 import { logCron } from '@/infrastructure/supabase/logCron'
@@ -19,7 +20,11 @@ const repo = new MatchesSupabaseRepository()
 // the weekly fixture refresh, since it's cheap and idempotent.
 async function syncMatches() {
   const t0 = Date.now()
-  const closed = await closeFinishedMatchesFromEspn(repo)
+  // A failure here is no reason to skip the fixture sync
+  const closed = await closeFinishedMatchesFromEspn(repo).catch(async (err) => {
+    await logCron('matches', 'error', Date.now() - t0, { stage: 'closeFinishedMatches', error: String(err) })
+    return [] as string[]
+  })
 
   const [matches, scrapedForm, results] = await Promise.all([
     scrapeNextMatches(),
@@ -38,6 +43,7 @@ async function syncMatches() {
   const dbForm = await repo.fetchRecentForm(5)
   const form = dbForm.length > 0 ? dbForm : scrapedForm
   await persistCeutaForm(form)
+  revalidatePath('/partidos')
 
   const result = { matches: matches.length, form, closedViaEspn: closed }
   await logCron('matches', 'success', Date.now() - t0, result)

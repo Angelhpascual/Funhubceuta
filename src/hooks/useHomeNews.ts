@@ -4,21 +4,27 @@ import { useEffect, useRef, useState } from 'react'
 import { NewsItem } from '@/domain/news/News'
 import { proxyImage } from '@/lib/proxyImage'
 
+// The intro only plays in full the first time the home page opens.
+let introShown = false
+
 export function useHomeNews() {
   const [news, setNews] = useState<NewsItem[]>([])
   const [newsFetched, setNewsFetched] = useState(false)
   const [featuredImageReady, setFeaturedImageReady] = useState(false)
   const [timedOut, setTimedOut] = useState(false)
-  const [minTimePassed, setMinTimePassed] = useState(false)
+  const [minTimePassed, setMinTimePassed] = useState(introShown)
 
   const mountedAtRef = useRef(0)
   const imagePerfEnabledRef = useRef(false)
   const newsFetchStartedAtRef = useRef(0)
   const newsRequestedRef = useRef(false)
 
-  // Minimum time so TrueFocus animation gets at least 3 full cycles
+  // Just enough for the intro not to flash by
   useEffect(() => {
-    const t = setTimeout(() => setMinTimePassed(true), 3600)
+    const t = setTimeout(() => {
+      introShown = true
+      setMinTimePassed(true)
+    }, 800)
     return () => clearTimeout(t)
   }, [])
 

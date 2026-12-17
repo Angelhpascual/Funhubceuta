@@ -27,7 +27,7 @@ function makeReq(secret?: string) {
 
 function mockSubs(subs: typeof SUBS | null) {
   vi.mocked(supabaseAdmin.from).mockReturnValue({
-    select: vi.fn().mockResolvedValue({ data: subs }),
+    select: () => ({ eq: vi.fn().mockResolvedValue({ data: subs }) }),
   } as never)
 }
 

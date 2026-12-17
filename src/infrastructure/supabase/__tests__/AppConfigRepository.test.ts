@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 vi.mock('../adminClient', () => {
   const from = vi.fn()
@@ -11,7 +11,11 @@ import { getConfig, setConfig, deleteConfig } from '../AppConfigRepository'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockFrom: ReturnType<typeof vi.fn> = (supabaseAdmin as any).__from
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+  vi.stubEnv('VERCEL_ENV', 'production')
+})
+afterEach(() => { vi.unstubAllEnvs() })
 
 describe('AppConfigRepository', () => {
   describe('getConfig', () => {
@@ -57,6 +61,45 @@ describe('AppConfigRepository', () => {
       expect(mockFrom).toHaveBeenCalledWith('app_config')
       expect(chain.delete).toHaveBeenCalled()
       expect(chain.eq).toHaveBeenCalledWith('key', 'old_key')
+    })
+  })
+
+  describe('when the database fails', () => {
+    it('throws instead of answering "not set" (the live cron would resend the kickoff push)', async () => {
+      const error = { message: 'timeout' }
+      mockFrom.mockReturnValue({
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        maybeSingle: vi.fn().mockResolvedValue({ data: null, error }),
+        upsert: vi.fn().mockResolvedValue({ error }),
+      })
+      await expect(getConfig('live_match_state')).rejects.toThrow('timeout')
+      await expect(setConfig('live_match_state', 'x')).rejects.toThrow('timeout')
+    })
+  })
+
+  describe('outside production', () => {
+    const maybeSingle = vi.fn()
+    const eq = vi.fn()
+    const upsert = vi.fn()
+    beforeEach(() => {
+      vi.stubEnv('VERCEL_ENV', 'preview')
+      maybeSingle.mockResolvedValue({ data: null, error: null })
+      eq.mockReturnValue({ maybeSingle })
+      upsert.mockResolvedValue({})
+      mockFrom.mockReturnValue({ select: () => ({ eq }), upsert })
+    })
+
+    it('never touches the live switch that real fans see', async () => {
+      await setConfig('live_active', 'true')
+      expect(upsert.mock.calls[0][0].key).toBe('dev:live_active')
+      await getConfig('live_active')
+      expect(eq.mock.calls.map((c) => c[1])).toEqual(['dev:live_active'])
+    })
+
+    it('falls back to the shared value for plain data', async () => {
+      await getConfig('ceuta_form')
+      expect(eq.mock.calls.map((c) => c[1])).toEqual(['dev:ceuta_form', 'ceuta_form'])
     })
   })
 })

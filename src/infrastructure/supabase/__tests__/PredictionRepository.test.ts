@@ -158,6 +158,8 @@ describe('getPredictionSeasonRanking', () => {
     expect(ranking[0].points).toBe(65)
     expect(ranking[0].exactos).toBe(1)
     expect(ranking[1].nickname).toBe('Ana')
+    // Public list: the fingerprint would let anyone change that prediction.
+    expect(JSON.stringify(ranking)).not.toMatch(/fp1|fp2/)
   })
 
   it('returns empty array when no data', async () => {

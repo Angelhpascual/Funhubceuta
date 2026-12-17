@@ -9,7 +9,7 @@ import './globals.css'
 const barlow = Barlow({
   variable: '--font-barlow',
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
 })
 
 const barlowCondensed = Barlow_Condensed({
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#D62027',
+  themeColor: '#DA1A22',
   viewportFit: 'cover',
 }
 

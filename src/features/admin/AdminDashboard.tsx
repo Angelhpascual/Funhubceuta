@@ -73,16 +73,16 @@ export function AdminDashboard({ stats, isProduction }: { stats: AdminStats; isP
               Panel de control
             </div>
             <h1 className="font-display font-black text-[32px] md:text-[46px] leading-[0.95] uppercase mt-2">
-              Buenos días, <em className="not-italic text-ceuta-gold">míster.</em>
+              Buenos días, <em className="not-italic text-ceuta-red">míster.</em>
             </h1>
           </div>
           <div className="flex gap-2 md:gap-2.5 flex-wrap">
             <span className="flex items-center gap-1.5 bg-white/7 border border-white/14 rounded-full px-3 py-1.5 font-display text-[11px] md:text-[12.5px] font-semibold tracking-[0.06em] uppercase text-white/75">
-              <span className={`w-[6px] h-[6px] rounded-full shrink-0 ${newsOk ? 'bg-[#1E9E4B]' : 'bg-ceuta-red'}`} />
+              <span className={`w-[6px] h-[6px] rounded-full shrink-0 ${newsOk ? 'bg-ceuta-green' : 'bg-ceuta-red'}`} />
               Noticias · <b className="text-white">{timeAgo(stats.lastNewsRun?.created_at ?? null)}</b>
             </span>
             <span className="flex items-center gap-1.5 bg-white/7 border border-white/14 rounded-full px-3 py-1.5 font-display text-[11px] md:text-[12.5px] font-semibold tracking-[0.06em] uppercase text-white/75">
-              <span className={`w-[6px] h-[6px] rounded-full shrink-0 ${matchOk ? 'bg-[#1E9E4B]' : 'bg-ceuta-gold'}`} />
+              <span className={`w-[6px] h-[6px] rounded-full shrink-0 ${matchOk ? 'bg-ceuta-green' : 'bg-ceuta-gold'}`} />
               Partidos · <b className="text-white">{timeAgo(stats.lastMatchRun?.created_at ?? null)}</b>
             </span>
           </div>
@@ -111,7 +111,7 @@ export function AdminDashboard({ stats, isProduction }: { stats: AdminStats; isP
               {stats.deliveryRate !== null ? `${stats.deliveryRate}` : '—'}<span className="text-[22px] md:text-[26px]">%</span>
             </div>
             <div className="font-display text-[11px] font-bold tracking-[0.12em] uppercase text-ceuta-muted mt-1.5">Entrega notif.</div>
-            <div className="text-[11px] text-[#1E9E4B] font-semibold mt-1">Estable</div>
+            <div className="text-[11px] text-ceuta-green font-semibold mt-1">Estable</div>
           </div>
           <div className="bg-white border border-ceuta-border rounded-[14px] p-4 md:p-5">
             <div className="font-display font-black text-[34px] md:text-[42px] leading-none text-ceuta-black">MVP</div>
@@ -124,7 +124,7 @@ export function AdminDashboard({ stats, isProduction }: { stats: AdminStats; isP
             </div>
             <div className="text-[12px] font-semibold mt-1.5 truncate" title={stats.mvpSession?.match_label}>
               {stats.mvpSession
-                ? <span className={stats.mvpSession.status === 'open' ? 'text-[#1E9E4B]' : 'text-ceuta-muted'}>{stats.mvpSession.match_label}</span>
+                ? <span className={stats.mvpSession.status === 'open' ? 'text-ceuta-green' : 'text-ceuta-muted'}>{stats.mvpSession.match_label}</span>
                 : <span className="text-ceuta-muted">ver módulo →</span>}
             </div>
           </div>

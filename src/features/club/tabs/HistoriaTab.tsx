@@ -1,5 +1,6 @@
 'use client'
 
+import { proxyImage } from '@/lib/proxyImage'
 import {
   CalendarDays,
   Flag,
@@ -90,9 +91,8 @@ const TAGS = [
   { label: 'Blanquinegros', red: false, dark: true },
 ]
 
-// static.elpueblodeceuta.es is already an allowed Next/Image remote
-// pattern (next.config), so the proxy added an extra hop with no benefit.
-const MURUBE_PHOTO = 'https://static.elpueblodeceuta.es/clip/f2461653-947e-4115-b9e3-e53a34fc5db7_16-9-aspect-ratio_1600w_0.webp'
+// Through the proxy, which resizes it: the original is 1600 px wide.
+const MURUBE_PHOTO = `${proxyImage('https://static.elpueblodeceuta.es/clip/f2461653-947e-4115-b9e3-e53a34fc5db7_16-9-aspect-ratio_1600w_0.webp')}&w=860`
 
 function MLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -156,7 +156,7 @@ function StadiumCard() {
     <div className="border border-[var(--border)] rounded-[14px] overflow-hidden bg-white">
       <div className="hist-stadium-photo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={MURUBE_PHOTO} alt="Estadio Alfonso Murube" className="absolute inset-0 w-full h-full object-cover" />
+        <img src={MURUBE_PHOTO} alt="Estadio Alfonso Murube" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
         <div
           className="absolute inset-0"
           style={{ background: 'linear-gradient(to bottom, transparent 40%, rgba(14,14,14,0.5) 100%)' }}
@@ -590,7 +590,7 @@ export function HistoriaTab() {
             Orgullo caballa
           </div>
           <div className="hist-hero-title">
-            70 años de <em className="not-italic text-[var(--gold)]">fútbol</em> en Ceuta
+            70 años de <em className="not-italic text-ceuta-red">fútbol</em> en Ceuta
           </div>
           <div className="hist-hero-sub">
             Del primer balón que rodó frente al Estrecho al debut en el fútbol profesional. Esta es la historia de la AD Ceuta.

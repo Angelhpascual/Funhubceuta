@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
 import { NAV_ITEMS } from '@/components/layout/nav.config'
 import { TIENDA_ICON, LIVE_ICON } from '@/components/icons/navIcons'
@@ -13,20 +14,17 @@ export function Topbar() {
   return (
     <div className="topbar">
       {/* Desktop: escudo + título a la izquierda */}
-      <div className="topbar-logo cursor-pointer desktop-only" onClick={() => router.push('/')}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/escudo.webp" alt="AD Ceuta" className="w-10 h-10 object-contain" />
+      <Link href="/" className="topbar-logo desktop-only">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/escudo.webp" alt="" className="w-10 h-10 object-contain" />
         <span className="topbar-title">AD CEUTA <b>INFO</b></span>
-      </div>
+      </Link>
       {/* Móvil: escudo centrado absolutamente — immune a justify-content del padre */}
-      <div
-        className="absolute left-1/2 -translate-x-1/2 cursor-pointer mobile-only"
-        onClick={() => router.push('/')}
-      >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/escudo.webp" alt="AD Ceuta" className="w-10 h-10 object-contain" />
-      </div>
-      <nav className="top-nav desktop-only">
+      <Link href="/" aria-label="AD Ceuta, inicio" className="absolute left-1/2 -translate-x-1/2 mobile-only">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/escudo.webp" alt="" className="w-10 h-10 object-contain" />
+      </Link>
+      <nav aria-label="Principal" className="top-nav desktop-only">
         {NAV_ITEMS.map((n) => {
           const isDynamicSlot = n.id === '/mercado'
           const isLiveTab = isDynamicSlot && liveActive
@@ -37,6 +35,7 @@ export function Topbar() {
             <button type="button"
               key={n.id}
               className={`top-nav-item ${pathname === href ? 'active' : ''} ${isLiveTab ? 'text-[var(--red)]' : ''}`}
+              aria-current={pathname === href ? 'page' : undefined}
               onClick={() => router.push(href)}
             >
               {icon}

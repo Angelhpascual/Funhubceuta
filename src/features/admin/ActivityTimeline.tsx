@@ -35,7 +35,7 @@ const CRON_META: Record<string, { label: string }> = {
 function dotColor(log: LogEntry) {
   const hasError = log.status !== 'success' || !!log.details.error || (log.details.imageErrors?.length ?? 0) > 0
   if (hasError) return 'bg-ceuta-red'
-  if ((log.details.newArticles ?? 0) > 0) return 'bg-[#1E9E4B]'
+  if ((log.details.newArticles ?? 0) > 0) return 'bg-ceuta-green'
   return 'bg-ceuta-border'
 }
 
@@ -115,7 +115,7 @@ export function ActivityTimeline() {
                           {meta.label}
                         </span>
                         {hasNew && (
-                          <span className="font-display text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#E7F6EC] text-[#1E9E4B]">
+                          <span className="font-display text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-ceuta-green-soft text-ceuta-green">
                             +{log.details.newArticles} nuevas
                           </span>
                         )}
@@ -170,7 +170,7 @@ export function ActivityTimeline() {
                           {log.details.summary
                             .filter(s => (s.new ?? 0) > 0 || s.error)
                             .map((s, i) => (
-                              <span key={i} className={`font-display text-[9px] font-bold px-1.5 py-0.5 rounded-full ${s.error ? 'bg-red-100 text-ceuta-red' : 'bg-[#E7F6EC] text-[#1E9E4B]'}`}>
+                              <span key={i} className={`font-display text-[9px] font-bold px-1.5 py-0.5 rounded-full ${s.error ? 'bg-red-100 text-ceuta-red' : 'bg-ceuta-green-soft text-ceuta-green'}`}>
                                 {s.source} {s.error ? '✗' : `+${s.new}`}
                               </span>
                             ))}

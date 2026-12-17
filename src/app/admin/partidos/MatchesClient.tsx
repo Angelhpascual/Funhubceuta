@@ -12,7 +12,7 @@ type Match = {
   is_home: boolean
 }
 
-type RowState = { date: string; time: string; saving: boolean; saved: boolean }
+type RowState = { date: string; time: string; saving: boolean; saved: boolean; failed?: boolean }
 
 export function MatchesClient({ matches }: { matches: Match[] }) {
   const [rows, setRows] = useState<Record<string, RowState>>(() =>
@@ -25,16 +25,17 @@ export function MatchesClient({ matches }: { matches: Match[] }) {
   )
 
   const update = (id: string, field: 'date' | 'time', value: string) =>
-    setRows((r) => ({ ...r, [id]: { ...r[id], [field]: value, saved: false } }))
+    setRows((r) => ({ ...r, [id]: { ...r[id], [field]: value, saved: false, failed: false } }))
 
   const save = async (id: string) => {
     setRows((r) => ({ ...r, [id]: { ...r[id], saving: true } }))
-    await fetch('/api/admin/matches', {
+    const res = await fetch('/api/admin/matches', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, date: rows[id].date, time: rows[id].time }),
-    })
-    setRows((r) => ({ ...r, [id]: { ...r[id], saving: false, saved: true } }))
+    }).catch(() => null)
+    const saved = !!res?.ok
+    setRows((r) => ({ ...r, [id]: { ...r[id], saving: false, saved, failed: !saved } }))
   }
 
   const rival = (m: Match) => m.is_home ? m.away_team : m.home_team
@@ -44,7 +45,7 @@ export function MatchesClient({ matches }: { matches: Match[] }) {
       <div className="mb-6">
         <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-ceuta-red">Admin</div>
         <div className="font-display text-[24px] font-black uppercase text-white">Calendario</div>
-        <div className="mt-1 text-[13px] text-white/40">
+        <div className="mt-1 text-[13px] text-white/60">
           Actualiza el día y hora de cada partido conforme se confirmen
         </div>
       </div>
@@ -69,7 +70,7 @@ export function MatchesClient({ matches }: { matches: Match[] }) {
                     Confirmado
                   </span>
                 ) : (
-                  <span className="rounded-full bg-white/10 px-2 py-0.5 font-display text-[10px] font-bold uppercase text-white/40">
+                  <span className="rounded-full bg-white/10 px-2 py-0.5 font-display text-[10px] font-bold uppercase text-white/60">
                     Por confirmar
                   </span>
                 )}
@@ -78,12 +79,14 @@ export function MatchesClient({ matches }: { matches: Match[] }) {
               <div className="flex gap-2">
                 <input
                   type="date"
+                  aria-label={`Fecha del partido contra ${rival(m)}`}
                   value={row.date}
                   onChange={(e) => update(m.id, 'date', e.target.value)}
                   className="flex-1 rounded-[8px] border border-white/10 bg-white/10 px-3 py-2 text-[13px] text-white outline-none focus:ring-1 focus:ring-ceuta-red [color-scheme:dark]"
                 />
                 <input
                   type="time"
+                  aria-label={`Hora del partido contra ${rival(m)}`}
                   value={row.time}
                   onChange={(e) => update(m.id, 'time', e.target.value)}
                   className="w-[90px] rounded-[8px] border border-white/10 bg-white/10 px-3 py-2 text-[13px] text-white outline-none focus:ring-1 focus:ring-ceuta-red [color-scheme:dark]"
@@ -96,6 +99,11 @@ export function MatchesClient({ matches }: { matches: Match[] }) {
                   {row.saving ? '...' : row.saved ? '✓' : 'Guardar'}
                 </button>
               </div>
+              {row.failed && (
+                <p role="alert" className="mt-2 text-[12px] font-semibold text-white">
+                  No se ha guardado. Vuelve a intentarlo.
+                </p>
+              )}
             </div>
           )
         })}

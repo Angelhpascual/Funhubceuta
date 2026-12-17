@@ -5,7 +5,7 @@ self.addEventListener('push', (event) => {
   const options = {
     body: data.body ?? '',
     icon: '/icon-512.png',
-    badge: '/escudo.png',
+    badge: '/icon-192.png',
     tag: data.tag ?? 'adceuta',
     renotify: true,
     data: { url: data.url ?? '/' },

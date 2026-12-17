@@ -1,10 +1,10 @@
 import { ESPN_BASE as ESPN, ESPN_CEUTA_ID as CEUTA_ID } from '@/lib/constants'
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
+import { madridDateString } from '@/lib/madridTime'
+import { weekdayOf } from '@/lib/weekday'
 
 export type { ScrapedMatch, ScrapedResult } from '@/domain/match/ScrapedMatch'
 import type { ScrapedMatch, ScrapedResult } from '@/domain/match/ScrapedMatch'
-
-const WEEKDAYS_ES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 
 function parseScore(raw: unknown): number {
   if (typeof raw === 'number') return raw
@@ -106,14 +106,14 @@ function mapEventToMatch(e: Record<string, unknown>): ScrapedMatch {
   const competitors = comp.competitors as Record<string, unknown>[]
   const home = competitors.find((c) => c.homeAway === 'home')!
   const away = competitors.find((c) => c.homeAway === 'away')!
-  const dateStr = (e.date as string).slice(0, 10)
   const dateObj = new Date(e.date as string)
+  const dateStr = madridDateString(dateObj)
   return {
     homeTeam: (home.team as Record<string, unknown>).displayName as string,
     awayTeam: (away.team as Record<string, unknown>).displayName as string,
     date: dateStr,
     time: dateObj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }),
-    weekday: WEEKDAYS_ES[dateObj.getDay()],
+    weekday: weekdayOf(dateStr),
     isHome: ((home.team as Record<string, unknown>).id as string) === CEUTA_ID,
     ticketsUrl: null,
     espnEventId: String(e.id ?? ''),
@@ -182,8 +182,8 @@ export async function scrapeRecentResults(limit = 10): Promise<ScrapedResult[]> 
       const oppGoals = isHome ? awayScore : homeScore
       const result: 'W' | 'D' | 'L' =
         ceutaGoals > oppGoals ? 'W' : ceutaGoals === oppGoals ? 'D' : 'L'
-      const dateStr = (e.date as string).slice(0, 10)
       const dateObj = new Date(e.date as string)
+      const dateStr = madridDateString(dateObj)
       return {
         homeTeam: (home.team as Record<string, unknown>).displayName as string,
         awayTeam: (away.team as Record<string, unknown>).displayName as string,
@@ -191,7 +191,7 @@ export async function scrapeRecentResults(limit = 10): Promise<ScrapedResult[]> 
         awayScore,
         date: dateStr,
         time: dateObj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }),
-        weekday: WEEKDAYS_ES[dateObj.getDay()],
+        weekday: weekdayOf(dateStr),
         result,
         isHome,
         espnEventId: String(e.id ?? ''),

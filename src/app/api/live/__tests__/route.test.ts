@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
+vi.mock('next/server', async (original) => ({
+  ...(await original<typeof import('next/server')>()),
+  after: (task: () => unknown) => void task(),
+}))
 vi.mock('@/lib/constants', () => ({
   ESPN_SCOREBOARD: 'https://espn.com/scoreboard',
   ESPN_SUMMARY: 'https://espn.com/summary',
@@ -56,6 +60,17 @@ beforeEach(() => {
 describe('GET /api/live (production — no mock)', () => {
   beforeEach(() => { vi.stubEnv('VERCEL_ENV', 'production') })
   afterEach(() => { vi.unstubAllEnvs() })
+
+  it('keeps working when the cached copy cannot be read', async () => {
+    vi.mocked(getConfig).mockImplementation(async (key) => {
+      if (key === 'live_espn_cache') throw new Error('db down')
+      return null
+    })
+    vi.spyOn(global, 'fetch').mockImplementation(async () => new Response(JSON.stringify(makeScoreboard('pre'))))
+    const res = await GET()
+    expect(res.status).toBe(200)
+    expect((await res.json()).match).not.toBeNull()
+  })
 
   it('returns match:null when ESPN scoreboard fails', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(new Response('', { status: 503 }))

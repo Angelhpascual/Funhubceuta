@@ -96,7 +96,7 @@ function UpcomingRow({ m }: { m: MatchRow }) {
         {m.time && m.time !== '' ? (
           <div className="font-display font-black text-[17px] text-[var(--red)] leading-tight mt-0.5">{m.time}</div>
         ) : (
-          <div className="mt-1 inline-block font-display text-[7.5px] font-bold uppercase tracking-[0.08em] bg-[#FFF6CC] text-[#8A6D00] rounded-[3px] px-[5px] py-[2px]">
+          <div className="mt-1 inline-block font-display text-[7.5px] font-bold uppercase tracking-[0.08em] bg-ceuta-gold-soft text-ceuta-gold-dark rounded-[3px] px-[5px] py-[2px]">
             Por confirmar
           </div>
         )}
@@ -223,7 +223,7 @@ export function MatchesPage({ upcoming = [], results = [], previousSeason = [] }
         {tabs.map(t => (
           <button type="button"
             key={t.id}
-            className={`chip ${tab === t.id ? 'active' : ''}`}
+            className={`chip ${tab === t.id ? 'active' : ''}`} aria-pressed={tab === t.id}
             onClick={() => changeMatchesTab(t.id)}
           >
             {t.l}
@@ -240,7 +240,7 @@ export function MatchesPage({ upcoming = [], results = [], previousSeason = [] }
                 <p className="font-display text-[13px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
                   No hay próximos partidos
                 </p>
-                <p className="max-w-[220px] font-display text-[11px] uppercase tracking-[0.06em] text-[var(--muted-2)]">
+                <p className="max-w-[220px] font-display text-[11px] uppercase tracking-[0.06em] text-[var(--muted)]">
                   En cuanto se confirme el calendario, lo verás aquí
                 </p>
               </div>

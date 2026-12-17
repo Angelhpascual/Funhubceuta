@@ -35,6 +35,8 @@ export function FeaturedNewsCard({ item, image, loading, onImageLoad, onImageRea
             onImageLoad(e.currentTarget)
             onImageReady()
           }}
+          // A broken photo must not keep the loading screen up
+          onError={onImageReady}
         />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
@@ -66,7 +68,7 @@ export function FeaturedNewsCard({ item, image, loading, onImageLoad, onImageRea
 export function FeaturedNewsPlaceholder({ loading }: { loading: boolean }) {
   return (
     <div className="relative mx-3 mt-3 aspect-[16/10] overflow-hidden rounded-[14px] bg-ceuta-black">
-      <div className="flex size-full items-center justify-center font-display text-[13px] font-bold uppercase tracking-[0.1em] text-white/40">
+      <div className="flex size-full items-center justify-center font-display text-[13px] font-bold uppercase tracking-[0.1em] text-white/60">
         {loading ? 'CARGANDO…' : 'AD CEUTA'}
       </div>
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />

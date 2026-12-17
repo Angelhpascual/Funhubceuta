@@ -49,7 +49,7 @@ export function MvpAdmin() {
   async function load() {
     try {
       const [activeRes, histRes, analyticsRes] = await Promise.all([
-        fetch('/api/mvp/active'),
+        fetch(`/api/mvp/active?t=${Date.now()}`),
         fetch('/api/admin/mvp/history'),
         fetch('/api/admin/mvp/analytics'),
       ])
@@ -134,7 +134,7 @@ export function MvpAdmin() {
       )}
 
       {msg && (
-        <div className={`text-[12px] font-semibold px-3 py-2 rounded-xl ${msg.startsWith('✓') ? 'bg-[#E7F6EC] text-[#1E9E4B]' : 'bg-red-50 text-ceuta-red'}`}>
+        <div className={`text-[12px] font-semibold px-3 py-2 rounded-xl ${msg.startsWith('✓') ? 'bg-ceuta-green-soft text-ceuta-green' : 'bg-red-50 text-ceuta-red'}`}>
           {msg}
         </div>
       )}

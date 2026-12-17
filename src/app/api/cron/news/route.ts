@@ -133,6 +133,10 @@ async function syncNews() {
     return { error: (r.reason as Error)?.message }
   })
 
+  if (results.every((r) => r.status === 'rejected')) {
+    throw new Error(`Ninguna fuente de noticias respondió: ${String((results[0] as PromiseRejectedResult).reason)}`)
+  }
+
   // Enrich new articles without images by fetching og:image
   await Promise.all(
     allNew

@@ -11,7 +11,7 @@ beforeEach(() => { vi.resetAllMocks() })
 
 describe('GET /api/predictions/season', () => {
   it('returns ranking list', async () => {
-    const ranking = [{ fingerprint: 'fp1', points: 65, exactos: 1, nickname: 'Tito' }]
+    const ranking = [{ id: 'abc', points: 65, exactos: 1, nickname: 'Tito' }]
     vi.mocked(getPredictionSeasonRanking).mockResolvedValue(ranking)
 
     const res = await GET()

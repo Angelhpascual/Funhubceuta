@@ -67,4 +67,29 @@ describe('GET /api/proxy/image', () => {
     const res = await GET(req)
     expect(res.headers.get('Content-Type')).toBe('image/png')
   })
+
+  it('does not follow a redirect to another site', async () => {
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(null, { status: 302, headers: { Location: 'http://169.254.169.254/latest' } })
+    )
+    const res = await GET(makeRequest('https://a.espncdn.com/photo.jpg'))
+    expect(res.status).toBe(502)
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('follows a redirect within the allowed sites', async () => {
+    vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 301, headers: { Location: '/new.jpg' } }))
+      .mockResolvedValueOnce(new Response(Buffer.from('img'), { headers: { 'Content-Type': 'image/jpeg' } }))
+    expect((await GET(makeRequest('https://a.espncdn.com/photo.jpg'))).status).toBe(200)
+  })
+
+  it('refuses web pages and oversized files', async () => {
+    mockFetch(true, 'text/html')
+    expect((await GET(makeRequest('https://a.espncdn.com/page'))).status).toBe(415)
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      new Response('x', { headers: { 'Content-Type': 'image/png', 'Content-Length': String(50 * 1024 * 1024) } })
+    )
+    expect((await GET(makeRequest('https://a.espncdn.com/big.png'))).status).toBe(413)
+  })
 })

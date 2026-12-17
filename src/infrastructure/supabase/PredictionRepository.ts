@@ -1,3 +1,4 @@
+import { createHash } from 'crypto'
 import { supabaseAdmin } from './adminClient'
 import { getAppEnv } from '@/lib/appEnv'
 
@@ -143,28 +144,34 @@ export async function getPredictionHistory() {
   return result
 }
 
+// Public list. The fingerprint is what proves a prediction is yours, so it
+// never leaves the server: each row carries a one-way id instead.
 export async function getPredictionSeasonRanking() {
   const { data } = await supabaseAdmin
     .from('prediction_votes')
-    .select('fingerprint, points, home_score, away_score, nickname')
+    .select('fingerprint, points, nickname')
     .eq('environment', getAppEnv())
     .not('points', 'is', null)
+    .order('created_at', { ascending: true })
 
   if (!data) return []
 
-  const totals: Record<string, { points: number; exactos: number; nickname: string | null }> = {}
+  // Grouped by person, not by nickname: two fans may pick the same one.
+  const totals = new Map<string, { points: number; exactos: number; nickname: string | null }>()
   for (const row of data) {
-    const key = row.nickname?.trim() || row.fingerprint
-    const prev = totals[key] ?? { points: 0, exactos: 0, nickname: null }
-    totals[key] = {
+    const prev = totals.get(row.fingerprint) ?? { points: 0, exactos: 0, nickname: null }
+    totals.set(row.fingerprint, {
       points: prev.points + (row.points ?? 0),
       exactos: prev.exactos + (row.points === 50 ? 1 : 0),
-      nickname: row.nickname ?? prev.nickname,
-    }
+      nickname: row.nickname?.trim() || prev.nickname,
+    })
   }
 
-  return Object.entries(totals)
-    .map(([key, stats]) => ({ fingerprint: key, ...stats }))
+  return [...totals]
+    .map(([fingerprint, stats]) => ({
+      id: createHash('sha256').update(`ranking:${fingerprint}`).digest('hex').slice(0, 16),
+      ...stats,
+    }))
     .sort((a, b) => b.points - a.points || b.exactos - a.exactos)
     .slice(0, 20)
 }

@@ -40,7 +40,7 @@ function LineupContent() {
           <div
             className="pointer-events-none absolute bottom-0 right-0 top-0 w-[120px]"
             style={{
-              background: 'repeating-linear-gradient(-45deg, white 0 14px, #0A0A0A 14px 28px)',
+              background: 'repeating-linear-gradient(-45deg, white 0 14px, var(--black) 14px 28px)',
               clipPath: 'polygon(60px 0, 100% 0, 100% 100%, 0 100%)',
             }}
           />
@@ -67,14 +67,14 @@ function LineupContent() {
             </button>
             <div className="flex items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.16em] text-ceuta-red">
               <div className="h-0.5 w-[18px] bg-ceuta-red" />
-              Once inicial{score && <span className="text-ceuta-gold"> · {score.replace('-', '–')}</span>}
+              Once inicial{score && <span className="text-ceuta-red"> · {score.replace('-', '–')}</span>}
             </div>
 
             <div className="mt-2 pr-[70px] font-display text-[32px] font-black uppercase leading-[0.95]">
               {matchLabel.includes(' vs ') ? (
                 <>
                   {matchLabel.split(' vs ')[0]}
-                  <em className="not-italic text-ceuta-gold"> vs </em>
+                  <em className="not-italic text-ceuta-red"> vs </em>
                   {matchLabel.split(' vs ')[1]}
                 </>
               ) : (

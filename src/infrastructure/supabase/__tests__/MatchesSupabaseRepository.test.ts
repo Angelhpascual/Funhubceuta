@@ -124,7 +124,7 @@ function makeScrapedMatch(overrides = {}) {
 // rows by ESPN id, SELECT existing scheduled rows, upsert the scrape, maybe DELETE stale ones) — the
 // mock routes each by which method gets called on it.
 function mockMatchesFrom(opts: {
-  existingRows?: Array<{ id: string; external_id: string }>
+  existingRows?: Array<{ id: string; external_id: string; date?: string }>
   storedByEspnId?: Array<{ external_id: string; espn_event_id: string }>
 }) {
   const { existingRows = [], storedByEspnId = [] } = opts
@@ -166,8 +166,9 @@ describe('upsertMatches', () => {
   it('prunes scheduled rows missing from a complete-looking scrape', async () => {
     const { inMock } = mockMatchesFrom({
       existingRows: [
-        { id: 'row-1', external_id: '2026-10-10-ceuta-rival' }, // still present
-        { id: 'row-2', external_id: '2026-10-18-ceuta-oviedo' }, // gone → stale
+        { id: 'row-1', external_id: '2026-10-10-ceuta-rival', date: '2026-10-10' }, // still present
+        { id: 'row-2', external_id: '2026-10-09-ceuta-oviedo', date: '2026-10-09' }, // gone → stale
+        { id: 'row-3', external_id: '2027-02-01-ceuta-eibar', date: '2027-02-01' }, // beyond the scrape: not its business
       ],
     })
 
@@ -190,7 +191,7 @@ describe('upsertMatches', () => {
 
   it('does NOT prune anything when the scrape looks partial (regression: a delete-then-reinsert used to wipe every upcoming fixture on a bad scrape)', async () => {
     // 10 fixtures already stored, scrape only returned 1 — nowhere near half.
-    const existingRows = Array.from({ length: 10 }, (_, i) => ({ id: `row-${i}`, external_id: `ext-${i}` }))
+    const existingRows = Array.from({ length: 10 }, (_, i) => ({ id: `row-${i}`, external_id: `ext-${i}`, date: '2026-10-01' }))
     const { deleteMock } = mockMatchesFrom({ existingRows })
 
     await repo.upsertMatches([makeScrapedMatch()])
@@ -199,7 +200,7 @@ describe('upsertMatches', () => {
   })
 
   it('still upserts the fixtures it did get even when the scrape looks partial', async () => {
-    const existingRows = Array.from({ length: 10 }, (_, i) => ({ id: `row-${i}`, external_id: `ext-${i}` }))
+    const existingRows = Array.from({ length: 10 }, (_, i) => ({ id: `row-${i}`, external_id: `ext-${i}`, date: '2026-10-01' }))
     const { upsertMock } = mockMatchesFrom({ existingRows })
 
     await repo.upsertMatches([makeScrapedMatch()])
@@ -280,7 +281,8 @@ describe('fetchScheduled', () => {
 
 describe('fetchByEspnId', () => {
   it('returns match date and time when found', async () => {
-    const chain = { maybeSingle: vi.fn().mockResolvedValue({ data: { date: '2026-05-10', time: '20:00' } }) }
+    const row = { maybeSingle: vi.fn().mockResolvedValue({ data: { date: '2026-05-10', time: '20:00' } }) }
+    const chain = { order: () => ({ limit: () => row }) }
     vi.mocked(supabase.from).mockReturnValue({
       select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue(chain) }),
     } as never)
@@ -290,7 +292,8 @@ describe('fetchByEspnId', () => {
   })
 
   it('returns null when not found', async () => {
-    const chain = { maybeSingle: vi.fn().mockResolvedValue({ data: null }) }
+    const row = { maybeSingle: vi.fn().mockResolvedValue({ data: null }) }
+    const chain = { order: () => ({ limit: () => row }) }
     vi.mocked(supabase.from).mockReturnValue({
       select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue(chain) }),
     } as never)

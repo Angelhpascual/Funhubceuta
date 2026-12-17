@@ -89,7 +89,7 @@ export function CaballatiTab() {
           />
           <div
             className="absolute inset-0"
-            style={{ background: 'linear-gradient(0deg, #0A0A0A 4%, rgba(10,10,10,.25) 55%, rgba(10,10,10,.15))' }}
+            style={{ background: 'linear-gradient(0deg, var(--black) 4%, rgba(10,10,10,.25) 55%, rgba(10,10,10,.15))' }}
           />
         </div>
         <div className="relative -mt-[46px] px-5 pb-6">
@@ -98,7 +98,7 @@ export function CaballatiTab() {
             La mascota
           </div>
           <h1 className="mt-2 font-display text-[44px] font-black uppercase leading-[0.92]">
-            Caballati, <em className="not-italic text-[var(--gold)]">el alma</em> del Ceuta
+            Caballati, <em className="not-italic text-ceuta-red">el alma</em> del Ceuta
           </h1>
           <p className="mt-[10px] text-[14px] leading-[1.5] text-white/75">
             De una broma en Facebook a fenómeno viral en medio mundo. La primera mascota oficial de la historia del club.
@@ -148,7 +148,7 @@ export function CaballatiTab() {
                 e.tone === 'key'
                   ? 'text-[var(--red)]'
                   : e.tone === 'gold'
-                  ? 'text-[#B8930A]'
+                  ? 'text-ceuta-gold-dark'
                   : 'text-[var(--black)]'
               }`}
             >
@@ -204,7 +204,7 @@ export function CaballatiTab() {
       <SectionLabel>La cita</SectionLabel>
       <div className="mx-4 mt-1 bg-[var(--bg-soft)] rounded-[14px] p-4 flex gap-3">
         <div className="font-display font-black text-[36px] text-[var(--red)] leading-[0.8] flex-shrink-0">&quot;</div>
-        <p className="text-[13px] leading-[1.5] text-[#444]">
+        <p className="text-[13px] leading-[1.5] text-[var(--muted)]">
           <strong className="text-[var(--black)]">«Es algo más que el disfraz».</strong> Para Juanmi Armuña, su creador, Caballati representa los valores de deportividad y respeto al rival. Su sueño, decía en broma: «celebrar el ascenso y una Champions… lo primero ya lo hemos conseguido, lo segundo nunca se sabe».
         </p>
       </div>
@@ -220,7 +220,7 @@ export function CaballatiTab() {
         ].map((c, i) => (
           <div key={i} className="flex gap-[13px] border border-[var(--border)] rounded-[14px] p-[13px_15px] items-center">
             <div className="font-display font-black text-[20px] text-[var(--red)] flex-shrink-0 min-w-[22px]">{c.n}</div>
-            <p className="text-[13px] leading-[1.45] text-[#444]">{c.text}</p>
+            <p className="text-[13px] leading-[1.45] text-[var(--muted)]">{c.text}</p>
           </div>
         ))}
       </div>

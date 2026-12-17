@@ -1,5 +1,6 @@
 'use client'
 
+import { proxyImage } from '@/lib/proxyImage'
 import Image from 'next/image'
 
 const STATS = [
@@ -135,7 +136,7 @@ export function EstadioTab() {
         <div
           className="pointer-events-none absolute bottom-0 right-[-30px] top-0 w-[230px] opacity-[0.07]"
           style={{
-            background: 'repeating-linear-gradient(-45deg, white 0 12px, #0A0A0A 12px 24px)',
+            background: 'repeating-linear-gradient(-45deg, white 0 12px, var(--black) 12px 24px)',
             clipPath: 'polygon(70px 0, 100% 0, 100% 100%, 0 100%)',
           }}
         />
@@ -146,7 +147,7 @@ export function EstadioTab() {
         </div>
         <h2 className="relative mt-[10px] font-display text-[40px] font-black uppercase leading-[0.95]">
           Alfonso Murube,{' '}
-          <em className="not-italic text-[var(--gold)]">90 años</em>{' '}
+          <em className="not-italic text-ceuta-red">90 años</em>{' '}
           de historia
         </h2>
         <p className="relative mt-3 text-[14px] leading-[1.5] text-white/70">
@@ -186,7 +187,7 @@ export function EstadioTab() {
             />
             <div className={`font-display text-[22px] font-black leading-none ${
               e.tone === 'key' ? 'text-[var(--red)]' :
-              e.tone === 'gold' ? 'text-[#B8930A]' :
+              e.tone === 'gold' ? 'text-ceuta-gold-dark' :
               'text-[var(--black)]'
             }`}>{e.year}</div>
             <div className="mt-[3px] font-display text-[15px] font-bold uppercase tracking-[0.02em]">{e.title}</div>
@@ -205,7 +206,7 @@ export function EstadioTab() {
         <figure className="overflow-hidden rounded-[8px] border border-[var(--border)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="https://elfarodeceuta.es/wp-content/uploads/2023/08/colaboracion-paco-sanchez-aniversario-murube-3.jpg"
+            src={`${proxyImage('https://elfarodeceuta.es/wp-content/uploads/2023/08/colaboracion-paco-sanchez-aniversario-murube-3.jpg')}&w=860`}
             alt="Ricardo Zamora en su visita a Ceuta, 1933"
             className="h-[220px] w-full object-cover object-[center_8%]"
             loading="lazy"
@@ -217,7 +218,7 @@ export function EstadioTab() {
       </div>
       <div className="mx-4 mt-2 flex gap-3 rounded-[14px] bg-[var(--bg-soft)] p-4">
         <div className="flex-shrink-0 font-display text-[36px] font-black leading-[0.8] text-[var(--red)]">&quot;</div>
-        <p className="text-[13px] leading-[1.5] text-[#444]">
+        <p className="text-[13px] leading-[1.5] text-[var(--muted)]">
           <b>Zamora, padre en Ceuta.</b> El gran Ricardo Zamora forzó para jugar la inauguración de 1933 pese a que su mujer estaba a punto de dar a luz — y su hijo nació durante su estancia en la ciudad. En un partido posterior, la afición caballa le desplegó una pancarta para felicitarlo.
         </p>
       </div>
@@ -228,7 +229,7 @@ export function EstadioTab() {
         {CURIOSIDADES.map((c, i) => (
           <div key={i} className="flex items-baseline gap-[13px] rounded-[14px] border border-[var(--border)] px-[15px] py-[13px]">
             <div className="min-w-[22px] flex-shrink-0 font-display text-[20px] font-black text-[var(--red)]">{c.n}</div>
-            <p className="text-[13px] leading-[1.45] text-[#444]">{c.text}</p>
+            <p className="text-[13px] leading-[1.45] text-[var(--muted)]">{c.text}</p>
           </div>
         ))}
       </div>
@@ -239,7 +240,7 @@ export function EstadioTab() {
         <div className="relative h-[200px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="https://static.elpueblodeceuta.es/clip/f2461653-947e-4115-b9e3-e53a34fc5db7_16-9-aspect-ratio_1600w_0.webp"
+            src={`${proxyImage('https://static.elpueblodeceuta.es/clip/f2461653-947e-4115-b9e3-e53a34fc5db7_16-9-aspect-ratio_1600w_0.webp')}&w=860`}
             alt="Estadio Alfonso Murube"
             className="h-full w-full object-cover"
             loading="lazy"

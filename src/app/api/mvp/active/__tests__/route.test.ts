@@ -18,7 +18,7 @@ describe('GET /api/mvp/active', () => {
   })
 
   it('returns session with tallies when open', async () => {
-    const session = { id: 's1', status: 'open', candidates: [] } as never
+    const session = { id: 's1', status: 'open', candidates: [{ id: 'c1' }] } as never
     const tallies = [{ candidate_id: 'c1', count: 3 }]
     vi.mocked(getActiveMvpSession).mockResolvedValue(session)
     vi.mocked(getMvpVoteTallies).mockResolvedValue(tallies)
@@ -26,7 +26,7 @@ describe('GET /api/mvp/active', () => {
     const body = await (await GET()).json()
     expect(body.session).toEqual(session)
     expect(body.tallies).toEqual(tallies)
-    expect(getMvpVoteTallies).toHaveBeenCalledWith('s1')
+    expect(getMvpVoteTallies).toHaveBeenCalledWith('s1', ['c1'])
   })
 
   it('returns session with tallies when closed', async () => {
@@ -35,7 +35,7 @@ describe('GET /api/mvp/active', () => {
     vi.mocked(getMvpVoteTallies).mockResolvedValue([])
 
     const body = await (await GET()).json()
-    expect(getMvpVoteTallies).toHaveBeenCalledWith('s1')
+    expect(getMvpVoteTallies).toHaveBeenCalledWith('s1', [])
     expect(body.tallies).toEqual([])
   })
 

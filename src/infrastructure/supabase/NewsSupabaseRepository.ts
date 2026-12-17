@@ -162,7 +162,7 @@ export class NewsSupabaseRepository {
   async getLatest(limit = 10, offset = 0): Promise<NewsItem[]> {
     const { data, error } = await supabase
       .from('news')
-      .select('*')
+      .select('id, title, description, url, source, image_url, published_at, created_at')
       .eq('published', true)
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1)

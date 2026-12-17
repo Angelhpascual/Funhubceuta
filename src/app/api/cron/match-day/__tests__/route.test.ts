@@ -3,13 +3,7 @@ import { NextRequest } from 'next/server'
 
 vi.mock('@/lib/constants', () => ({ ESPN_BASE: 'https://espn.com' }))
 vi.mock('@/infrastructure/supabase/logCron', () => ({ logCron: vi.fn() }))
-vi.mock('@/infrastructure/supabase/PushSubscriptionsRepository', () => ({
-  getAllSubscriptions: vi.fn(),
-  deleteSubscription: vi.fn(),
-}))
-vi.mock('web-push', () => ({
-  default: { setVapidDetails: vi.fn(), sendNotification: vi.fn() },
-}))
+vi.mock('@/infrastructure/push/sendPush', () => ({ sendPush: vi.fn() }))
 vi.mock('@upstash/qstash', () => {
   const verify = vi.fn()
   return { Receiver: class { verify = verify; static __verify = verify } }
@@ -31,16 +25,13 @@ vi.mock('@/lib/madridTime', () => ({
 vi.mock('@/infrastructure/supabase/AppConfigRepository', () => ({ getConfig: vi.fn(), setConfig: vi.fn() }))
 
 import { logCron } from '@/infrastructure/supabase/logCron'
-import { getAllSubscriptions, deleteSubscription } from '@/infrastructure/supabase/PushSubscriptionsRepository'
-import webpush from 'web-push'
+import { sendPush } from '@/infrastructure/push/sendPush'
 import { Receiver } from '@upstash/qstash'
 import { getConfig, setConfig } from '@/infrastructure/supabase/AppConfigRepository'
 import { GET, POST } from '../route'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockVerify: ReturnType<typeof vi.fn> = (Receiver as any).__verify
-
-const sub = { endpoint: 'https://push.example.com/1', p256dh: 'k', auth: 'a' }
 
 function makeScoreboard(state = 'pre', { hoursAhead = 2, type = {} }: { hoursAhead?: number; type?: Record<string, unknown> } = {}) {
   return {
@@ -65,9 +56,7 @@ beforeEach(() => {
   process.env.QSTASH_NEXT_SIGNING_KEY = 'k2'
   vi.mocked(logCron).mockResolvedValue(undefined)
   vi.mocked(getConfig).mockResolvedValue(null)
-  vi.mocked(getAllSubscriptions).mockResolvedValue([])
-  vi.mocked(deleteSubscription).mockResolvedValue(undefined)
-  vi.mocked(webpush.sendNotification).mockResolvedValue({ statusCode: 201 } as never)
+  vi.mocked(sendPush).mockResolvedValue({ sent: 1, total: 1 })
   fetchByEspnId.mockResolvedValue(null)
   madridDateString.mockReturnValue('2026-09-20')
 })
@@ -94,17 +83,15 @@ describe('cron/match-day GET', () => {
 
   it('does not push twice on the same day (QStash retry)', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 }))
-    vi.mocked(getAllSubscriptions).mockResolvedValue([sub])
     vi.mocked(getConfig).mockResolvedValue('2026-09-20T08:00:00Z')
     const res = await GET(new NextRequest('http://localhost'))
     const body = await res.json()
     expect(body.skipped).toBe('already-sent')
-    expect(webpush.sendNotification).not.toHaveBeenCalled()
+    expect(sendPush).not.toHaveBeenCalled()
   })
 
   it('records the daily send so a retry is skipped', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 }))
-    vi.mocked(getAllSubscriptions).mockResolvedValue([sub])
     await GET(new NextRequest('http://localhost'))
     expect(setConfig).toHaveBeenCalledWith('match_day_sent:2026-09-20', expect.any(String))
   })
@@ -113,16 +100,14 @@ describe('cron/match-day GET', () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(
       new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 })
     )
-    vi.mocked(getAllSubscriptions).mockResolvedValue([sub])
     const res = await GET(new NextRequest('http://localhost'))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.match).toBe('found')
     expect(body.sent).toBe(1)
-    expect(webpush.sendNotification).toHaveBeenCalledWith(
-      { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-      expect.stringContaining('Rival FC')
-    )
+    const payload = vi.mocked(sendPush).mock.calls[0][0]
+    expect(payload.tag).toBe('match-day')
+    expect(`${payload.title} ${payload.body}`).toContain('Rival FC')
   })
 
   it('skips push when event is already in progress', async () => {
@@ -132,7 +117,7 @@ describe('cron/match-day GET', () => {
     const res = await GET(new NextRequest('http://localhost'))
     const body = await res.json()
     expect(body.match).toBe('none') // state !== 'pre' → getTodayMatch returns null
-    expect(webpush.sendNotification).not.toHaveBeenCalled()
+    expect(sendPush).not.toHaveBeenCalled()
   })
 
   it('still sends the match-day push when ESPN corrupts the state to "post" before real kickoff (regression: this file used to hand-roll its own ESPN parsing with no corrupt-state guard, unlike cron/live and /api/live)', async () => {
@@ -142,12 +127,11 @@ describe('cron/match-day GET', () => {
     // DB says kickoff is still 2 hours away — guardMatchState should downgrade
     // the corrupt 'post' back to 'pre' so the reminder still fires.
     fetchByEspnId.mockResolvedValue({ date: 'unused', time: new Date(Date.now() + 2 * 3_600_000).toISOString() })
-    vi.mocked(getAllSubscriptions).mockResolvedValue([sub])
 
     const res = await GET(new NextRequest('http://localhost'))
     const body = await res.json()
     expect(body.match).toBe('found')
-    expect(webpush.sendNotification).toHaveBeenCalled()
+    expect(sendPush).toHaveBeenCalled()
   })
 
   it('does not push when the next match is on another day (regression: ESPN lists the upcoming matchday in advance, so fans got "match day" pushes on 16 and 17 Dec 2026 for a match on the 19th)', async () => {
@@ -155,11 +139,10 @@ describe('cron/match-day GET', () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(
       new Response(JSON.stringify(makeScoreboard('pre', { hoursAhead: 48 })), { status: 200 })
     )
-    vi.mocked(getAllSubscriptions).mockResolvedValue([sub])
     const res = await GET(new NextRequest('http://localhost'))
     const body = await res.json()
     expect(body.match).toBe('none')
-    expect(webpush.sendNotification).not.toHaveBeenCalled()
+    expect(sendPush).not.toHaveBeenCalled()
     expect(setConfig).not.toHaveBeenCalled()
   })
 
@@ -168,16 +151,14 @@ describe('cron/match-day GET', () => {
       new Response(JSON.stringify(makeScoreboard('post', { type: { name: 'STATUS_POSTPONED', completed: false } })), { status: 200 })
     )
     fetchByEspnId.mockResolvedValue({ date: 'unused', time: new Date(Date.now() + 2 * 3_600_000).toISOString() })
-    vi.mocked(getAllSubscriptions).mockResolvedValue([sub])
     const res = await GET(new NextRequest('http://localhost'))
     expect((await res.json()).match).toBe('none')
-    expect(webpush.sendNotification).not.toHaveBeenCalled()
+    expect(sendPush).not.toHaveBeenCalled()
   })
 
   it('still pushes when the stored match has no kickoff time', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 }))
     fetchByEspnId.mockResolvedValue({ date: '2026-09-20', time: '' })
-    vi.mocked(getAllSubscriptions).mockResolvedValue([sub])
     const res = await GET(new NextRequest('http://localhost'))
     expect((await res.json()).match).toBe('found')
   })

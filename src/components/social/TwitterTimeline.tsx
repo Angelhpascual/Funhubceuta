@@ -43,7 +43,7 @@ export function SocialLinks() {
         <div
           className="pointer-events-none absolute bottom-0 right-0 top-0 w-[80px]"
           style={{
-            background: 'repeating-linear-gradient(-45deg, white 0 8px, #0A0A0A 8px 16px)',
+            background: 'repeating-linear-gradient(-45deg, white 0 8px, var(--black) 8px 16px)',
             clipPath: 'polygon(30px 0, 100% 0, 100% 100%, 0 100%)',
           }}
         />

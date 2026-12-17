@@ -1,13 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
-import webpush from 'web-push'
 import { ESPN_BASE as ESPN } from '@/lib/constants'
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
 import { logCron } from '@/infrastructure/supabase/logCron'
-import {
-  getAllSubscriptions,
-  deleteSubscription,
-} from '@/infrastructure/supabase/PushSubscriptionsRepository'
+import { sendPush } from '@/infrastructure/push/sendPush'
 import { MSG } from '../live/messages'
 import { findCeutaEvent, parseMatchCore, resolveMatchState } from '@/infrastructure/espn/parseLiveMatch'
 import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupabaseRepository'
@@ -66,41 +62,14 @@ async function getTodayMatch() {
 async function sendMatchDayPush(match: Awaited<ReturnType<typeof getTodayMatch>>) {
   if (!match) return 0
 
-  webpush.setVapidDetails(
-    'mailto:angelhpascual@gmail.com',
-    process.env.VAPID_PUBLIC_KEY!,
-    process.env.VAPID_PRIVATE_KEY!
-  )
-
-  const subs = await getAllSubscriptions()
-  if (!subs.length) return 0
-
   const ceutaIsHome = match.homeTeam.toLowerCase().includes('ceuta')
   const rival = ceutaIsHome ? match.awayTeam : match.homeTeam
-  const msg = MSG.matchDay(rival, match.kickoffTime, ceutaIsHome)
-
-  const payload = JSON.stringify({
-    ...msg,
+  // sendPush() only sends from production: a preview must never reach real fans.
+  const { sent } = await sendPush({
+    ...MSG.matchDay(rival, match.kickoffTime, ceutaIsHome),
     tag: 'match-day',
     url: '/partidos',
   })
-
-  let sent = 0
-  await Promise.allSettled(
-    subs.map(async (sub) => {
-      try {
-        await webpush.sendNotification(
-          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-          payload
-        )
-        sent++
-      } catch (err: unknown) {
-        const status = (err as Record<string, unknown>)?.statusCode
-        if (status === 410 || status === 404) await deleteSubscription(sub.endpoint)
-      }
-    })
-  )
-
   return sent
 }
 

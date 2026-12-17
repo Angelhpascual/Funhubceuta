@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { useState, useEffect } from 'react'
+import { useDialog } from '@/hooks/useDialog'
 import type { MvpSession, MvpVoteTally } from '@/infrastructure/supabase/MvpRepository'
 import { FifaCard } from './FifaCard'
 
@@ -45,6 +46,7 @@ function pct(votes: number, total: number) {
 }
 
 export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, onClose, onVoted, onRefresh, onOpen, startInChangeMode }: Props) {
+  const dialogRef = useDialog<HTMLDivElement>(onClose)
   const [tab, setTab] = useState<Tab>('partido')
   const [pickedId, setPickedId] = useState<string | null>(startInChangeMode ? votedId : null)
   const [submitting, setSubmitting] = useState(false)
@@ -118,7 +120,7 @@ export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, 
 
   return (
     <div className="mvp-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="mvp-sheet">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="MVP del partido" tabIndex={-1} className="mvp-sheet outline-none">
         <div className="mvp-sheet-grab" />
 
         <div className="mvp-sheet-head">
@@ -143,11 +145,11 @@ export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, 
               ) : session.match_label}
             </div>
             </div>
-            <button type="button" className="mvp-close" onClick={onClose}><IconClose /></button>
+            <button type="button" className="mvp-close" aria-label="Cerrar" onClick={onClose}><IconClose /></button>
           </div>
           <div className="mvp-tabs">
-            <button type="button" className={`mvp-tab${tab === 'partido' ? ' active' : ''}`} onClick={() => setTab('partido')}>Este partido</button>
-            <button type="button" className={`mvp-tab${tab === 'temporada' ? ' active' : ''}`} onClick={() => setTab('temporada')}>Temporada</button>
+            <button type="button" className={`mvp-tab${tab === 'partido' ? ' active' : ''}`} aria-pressed={tab === 'partido'} onClick={() => setTab('partido')}>Este partido</button>
+            <button type="button" className={`mvp-tab${tab === 'temporada' ? ' active' : ''}`} aria-pressed={tab === 'temporada'} onClick={() => setTab('temporada')}>Temporada</button>
           </div>
         </div>
 
@@ -191,9 +193,9 @@ export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, 
                   <IconCheck /> {submitting ? 'Enviando...' : changingVote ? 'Confirmar cambio' : 'Confirmar mi voto'}
                 </button>
                 {changingVote ? (
-                  <p onClick={() => { setChangingVote(false); setError(null) }} className="mvp-cta-note mvp-cta-note-link">
+                  <button type="button" onClick={() => { setChangingVote(false); setError(null) }} className="mvp-cta-note mvp-cta-note-link w-full">
                     Cancelar cambio
-                  </p>
+                  </button>
                 ) : (
                   <div className="mvp-cta-note">Un voto por aficionado · se cierra a medianoche</div>
                 )}
@@ -290,6 +292,7 @@ function PlayerCard({
       className={`mvp-row${picked ? ' picked' : ''}`}
       onClick={onClick}
       disabled={!votable}
+      aria-pressed={votable ? picked : undefined}
     >
       {/* foto integrada con fondo oscuro + gradiente */}
       <div className="mvp-row-photo relative">

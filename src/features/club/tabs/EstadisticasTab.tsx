@@ -104,7 +104,7 @@ function Leaderboard({ leaders, seasonLabel }: { leaders: LeadersMap; seasonLabe
         <div className="flex flex-col">
           {rest.map((r, i) => (
             <div key={i} className="flex items-center gap-3 border-b border-[var(--border)] py-3 last:border-0">
-              <span className="w-5 shrink-0 text-center font-display text-[13px] font-black text-[var(--muted-2)]">
+              <span className="w-5 shrink-0 text-center font-display text-[13px] font-black text-[var(--muted)]">
                 {i + 2}
               </span>
               <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg-mid)]">
@@ -161,8 +161,8 @@ export function EstadisticasTab({
       <div className="pb-8">
         {/* Season chips */}
         <div className="chips chips-center mb-4 mt-1 px-3">
-          <button type="button" className={`chip ${season === '2627' ? 'active' : ''}`} onClick={() => setSeason('2627')}>Temp. 26/27</button>
-          <button type="button" className={`chip ${season === '2526' ? 'active' : ''}`} onClick={() => setSeason('2526')}>Temp. 25/26</button>
+          <button type="button" className={`chip ${season === '2627' ? 'active' : ''}`} aria-pressed={season === '2627'} onClick={() => setSeason('2627')}>Temp. 26/27</button>
+          <button type="button" className={`chip ${season === '2526' ? 'active' : ''}`} aria-pressed={season === '2526'} onClick={() => setSeason('2526')}>Temp. 25/26</button>
         </div>
 
         {/* Pre-season hero */}
@@ -174,7 +174,7 @@ export function EstadisticasTab({
               Temporada {season === '2627' ? '2026–27' : '2025–26'}
             </p>
             <h2 className="mt-2 font-display text-[36px] font-black uppercase leading-[0.92] text-white">
-              LA NUEVA<br /><span className="text-[var(--gold)]">TEMPORADA</span><br />ESTÁ A PUNTO.
+              LA NUEVA<br /><span className="text-ceuta-red">TEMPORADA</span><br />ESTÁ A PUNTO.
             </h2>
             <p className="mt-3 text-[13px] leading-relaxed text-white/70">
               Todavía no se ha disputado ningún partido oficial. En cuanto ruede el balón verás el balance jornada a jornada.
@@ -219,8 +219,8 @@ export function EstadisticasTab({
     <div className="pb-8">
       {/* ── Season chips ── */}
       <div className="chips chips-center mb-4 mt-1 px-3">
-        <button type="button" className={`chip ${season === '2627' ? 'active' : ''}`} onClick={() => setSeason('2627')}>Temp. 26/27</button>
-        <button type="button" className={`chip ${season === '2526' ? 'active' : ''}`} onClick={() => setSeason('2526')}>Temp. 25/26</button>
+        <button type="button" className={`chip ${season === '2627' ? 'active' : ''}`} aria-pressed={season === '2627'} onClick={() => setSeason('2627')}>Temp. 26/27</button>
+        <button type="button" className={`chip ${season === '2526' ? 'active' : ''}`} aria-pressed={season === '2526'} onClick={() => setSeason('2526')}>Temp. 25/26</button>
       </div>
 
       <div className="flex flex-col gap-3 px-3">
@@ -386,7 +386,7 @@ export function EstadisticasTab({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className={`font-display text-[10px] font-bold uppercase tracking-[0.14em] ${gold ? 'text-[#7A6100]' : 'text-[var(--red)]'}`}>
+                    <p className={`font-display text-[10px] font-bold uppercase tracking-[0.14em] ${gold ? 'text-ceuta-gold-dark' : 'text-[var(--red)]'}`}>
                       {label}
                     </p>
                     <p className="truncate font-display text-[19px] font-black uppercase leading-tight text-[var(--black)]">

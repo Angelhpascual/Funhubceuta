@@ -1,5 +1,6 @@
 export const maxDuration = 30
 
+import { revalidatePath } from 'next/cache'
 import { NextResponse } from 'next/server'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import { logCron } from '@/infrastructure/supabase/logCron'
@@ -20,6 +21,7 @@ async function runSafe() {
     const closed = await closeFinishedMatchesFromEspn(repo)
     const form = await repo.fetchRecentForm(5)
     await persistCeutaForm(form)
+    if (closed.length > 0) revalidatePath('/partidos')
     const result = { closedViaEspn: closed, form }
     await logCron('close-finished-matches', 'success', Date.now() - t0, result)
     return result

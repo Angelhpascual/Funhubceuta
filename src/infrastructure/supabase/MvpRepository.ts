@@ -42,18 +42,22 @@ export async function getActiveMvpSession(): Promise<MvpSession | null> {
   return data as MvpSession | null
 }
 
-export async function getMvpVoteTallies(sessionId: string): Promise<MvpVoteTally[]> {
-  const { data } = await supabaseAdmin
-    .from('mvp_votes')
-    .select('candidate_id')
-    .eq('session_id', sessionId)
-    .eq('environment', getAppEnv())
-  if (!data) return []
-  const counts: Record<string, number> = {}
-  for (const row of data) {
-    counts[row.candidate_id] = (counts[row.candidate_id] ?? 0) + 1
-  }
-  return Object.entries(counts).map(([candidate_id, count]) => ({ candidate_id, count }))
+// Counted by the database: reading the votes themselves would stop at
+// Supabase's 1000-row limit and download one row per voter on every poll.
+export async function getMvpVoteTallies(sessionId: string, candidateIds: string[]): Promise<MvpVoteTally[]> {
+  const tallies = await Promise.all(
+    candidateIds.map(async (candidate_id) => {
+      const { count, error } = await supabaseAdmin
+        .from('mvp_votes')
+        .select('id', { count: 'exact', head: true })
+        .eq('session_id', sessionId)
+        .eq('candidate_id', candidate_id)
+        .eq('environment', getAppEnv())
+      if (error) throw new Error(`Failed to count votes: ${error.message}`)
+      return { candidate_id, count: count ?? 0 }
+    })
+  )
+  return tallies.filter((t) => t.count > 0)
 }
 
 export async function castMvpVote(sessionId: string, candidateId: string, fingerprint: string) {
@@ -85,12 +89,13 @@ export async function openMvpSession(sessionId: string) {
 }
 
 export async function closeMvpSession(sessionId: string) {
-  const tallies = await getMvpVoteTallies(sessionId)
   const { data: session } = await supabaseAdmin
     .from('mvp_sessions')
     .select('candidates')
     .eq('id', sessionId)
     .maybeSingle()
+  const candidates = (session?.candidates ?? []) as MvpCandidate[]
+  const tallies = await getMvpVoteTallies(sessionId, candidates.map((c) => c.id))
 
   let winnerId: string | null = null
   let winnerName: string | null = null
@@ -100,7 +105,6 @@ export async function closeMvpSession(sessionId: string) {
     const top = tallies.sort((a, b) => b.count - a.count)[0]
     winnerId = top.candidate_id
     winnerVotes = top.count
-    const candidates = (session?.candidates ?? []) as MvpCandidate[]
     winnerName = candidates.find((c) => c.id === winnerId)?.name ?? null
   }
 

@@ -35,7 +35,7 @@ export function MvpActiveSession({ session, tallies, totalVotes, busy, onAction 
           </div>
         </div>
         <span className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full font-display text-[10px] font-bold tracking-[0.1em] uppercase ${
-          session.status === 'open' ? 'bg-[#1E9E4B] text-white' :
+          session.status === 'open' ? 'bg-ceuta-green text-white' :
           session.status === 'closed' ? 'bg-white/10 text-white/70' :
           'bg-ceuta-bg-mid text-ceuta-muted'
         }`}>
@@ -80,7 +80,7 @@ export function MvpActiveSession({ session, tallies, totalVotes, busy, onAction 
               </div>
             )
           })}
-          <div className="font-display text-[10px] text-white/40 text-right pt-1">{totalVotes} votos totales</div>
+          <div className="font-display text-[10px] text-white/60 text-right pt-1">{totalVotes} votos totales</div>
         </div>
       )}
 
@@ -101,7 +101,7 @@ export function MvpActiveSession({ session, tallies, totalVotes, busy, onAction 
           <button type="button"
             disabled={busy}
             onClick={() => onAction('/api/admin/mvp/session', 'PATCH', { sessionId: session.id, action: 'open' })}
-            className="flex-1 py-2.5 rounded-xl font-display text-[12px] font-bold tracking-[0.08em] uppercase bg-[#1E9E4B] text-white disabled:opacity-40 transition-opacity"
+            className="flex-1 py-2.5 rounded-xl font-display text-[12px] font-bold tracking-[0.08em] uppercase bg-ceuta-green text-white disabled:opacity-40 transition-opacity"
           >
             {busy ? '⏳' : '▶ Abrir votación'}
           </button>

@@ -133,8 +133,8 @@ export default function AdminMercadoPage() {
     <div className="font-display min-h-screen">
       <AdminHero
         label="Gestión de contenido"
-        title={<>Mercado de <em className="not-italic text-ceuta-gold">fichajes.</em></>}
-        badges={[{ color: '#1E9E4B', label: 'Movimientos publicados', value: transfers.length }]}
+        title={<>Mercado de <em className="not-italic text-ceuta-red">fichajes.</em></>}
+        badges={[{ color: 'var(--green)', label: 'Movimientos publicados', value: transfers.length }]}
       />
 
       <div className="max-w-[1240px] mx-auto px-4 md:px-8">

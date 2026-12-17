@@ -13,7 +13,7 @@ beforeEach(() => { vi.resetAllMocks() })
 describe('GET /api/predictions/active', () => {
   it('returns null session when no active session', async () => {
     vi.mocked(getActivePredictionSession).mockResolvedValue(null)
-    const req = new Request('http://localhost/api/predictions/active?fp=abc')
+    const req = new Request('http://localhost/api/predictions/active')
     const res = await GET(req)
     const body = await res.json()
     expect(body).toEqual({ session: null, mine: null })
@@ -23,7 +23,7 @@ describe('GET /api/predictions/active', () => {
     vi.mocked(getActivePredictionSession).mockResolvedValue(null)
     const req = new Request('http://localhost/api/predictions/active')
     const res = await GET(req)
-    expect(res.headers.get('Cache-Control')).toBeNull()
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
   })
 
   it('returns session and user prediction when fingerprint provided', async () => {
@@ -32,12 +32,12 @@ describe('GET /api/predictions/active', () => {
     vi.mocked(getActivePredictionSession).mockResolvedValue(session)
     vi.mocked(getUserPrediction).mockResolvedValue(mine)
 
-    const req = new Request('http://localhost/api/predictions/active?fp=fp1')
+    const req = new Request('http://localhost/api/predictions/active', { headers: { 'x-fingerprint': 'fingerprint1' } })
     const res = await GET(req)
     const body = await res.json()
     expect(body.session).toEqual(session)
     expect(body.mine).toEqual(mine)
-    expect(getUserPrediction).toHaveBeenCalledWith('s1', 'fp1')
+    expect(getUserPrediction).toHaveBeenCalledWith('s1', 'fingerprint1')
   })
 
   it('returns mine null when no fingerprint', async () => {

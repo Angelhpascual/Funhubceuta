@@ -10,14 +10,16 @@ export async function getAllSubscriptions(options: { adminOnly?: boolean; enviro
   let query = supabaseAdmin.from('push_subscriptions').select('endpoint, p256dh, auth')
     .eq('environment', options.environment ?? 'production')
   if (options.adminOnly) query = query.eq('is_admin', true)
-  const { data } = await query
+  const { data, error } = await query
+  // An unreadable list must not look like "nobody subscribed".
+  if (error) throw new Error(`Failed to read push subscriptions: ${error.message}`)
   return data ?? []
 }
 
 export async function upsertSubscription(
   sub: PushSubscription & { user_agent?: string | null; environment?: string }
 ): Promise<void> {
-  await supabaseAdmin
+  const { error } = await supabaseAdmin
     .from('push_subscriptions')
     .upsert(
       {
@@ -29,6 +31,7 @@ export async function upsertSubscription(
       },
       { onConflict: 'endpoint' }
     )
+  if (error) throw new Error(`Failed to save push subscription: ${error.message}`)
 }
 
 export async function deleteSubscription(endpoint: string): Promise<void> {

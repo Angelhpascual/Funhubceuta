@@ -73,10 +73,10 @@ function NewsRow({
             {sourceLabels[n.source] ?? n.source}
           </span>
           {isQueued && (
-            <span className="font-display text-[10px] font-extrabold tracking-[0.1em] uppercase px-2 py-0.5 rounded bg-ceuta-gold-soft text-[#8A6D00]">En cola</span>
+            <span className="font-display text-[10px] font-extrabold tracking-[0.1em] uppercase px-2 py-0.5 rounded bg-ceuta-gold-soft text-ceuta-gold-dark">En cola</span>
           )}
           {!isQueued && n.published && (
-            <span className="font-display text-[10px] font-extrabold tracking-[0.1em] uppercase px-2 py-0.5 rounded bg-[#E7F6EC] text-[#1E9E4B]">Publicada</span>
+            <span className="font-display text-[10px] font-extrabold tracking-[0.1em] uppercase px-2 py-0.5 rounded bg-ceuta-green-soft text-ceuta-green">Publicada</span>
           )}
           {!isQueued && !n.published && (
             <span className="font-display text-[10px] font-extrabold tracking-[0.1em] uppercase px-2 py-0.5 rounded bg-ceuta-bg-mid text-ceuta-muted">Sin publicar</span>
@@ -244,13 +244,14 @@ export function NoticiasClient({
           </svg>
           <input
             type="text"
+            aria-label="Buscar por título"
             placeholder="Buscar por título…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="border-none outline-none bg-transparent font-body text-[14px] text-ceuta-black w-full placeholder:text-[#A9A69E]"
+            className="border-none outline-none bg-transparent font-body text-[14px] text-ceuta-black w-full placeholder:text-ceuta-muted"
           />
           {search && (
-            <button type="button" onClick={() => setSearch('')} className="text-ceuta-muted hover:text-ceuta-black text-[16px] leading-none">×</button>
+            <button type="button" aria-label="Borrar búsqueda" onClick={() => setSearch('')} className="text-ceuta-muted hover:text-ceuta-black text-[16px] leading-none">×</button>
           )}
         </div>
 

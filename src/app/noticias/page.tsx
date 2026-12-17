@@ -187,7 +187,7 @@ export default function NoticiasPage() {
         />
         <Link
           href="/"
-          className="mb-3 flex w-fit items-center gap-1.5 text-ceuta-muted no-underline"
+          className="relative z-10 mb-3 flex w-fit items-center gap-1.5 text-white/70"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5M12 5l-7 7 7 7" />
@@ -201,7 +201,7 @@ export default function NoticiasPage() {
         <div className="mt-2 font-display text-[38px] font-black uppercase leading-[0.95]">
           TODAS LAS
           <br />
-          <em className="not-italic text-ceuta-gold">NOTICIAS</em>
+          <em className="not-italic text-ceuta-red">NOTICIAS</em>
         </div>
       </div>
 

@@ -1,10 +1,11 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { useDialog } from '@/hooks/useDialog'
 import type { PredictionSession, UserPrediction } from '@/domain/predictions/PredictionSession'
 
 type Tab = 'partido' | 'ranking'
-type SeasonEntry = { fingerprint: string; nickname: string | null; points: number; exactos: number }
+type SeasonEntry = { id: string; nickname: string | null; points: number; exactos: number }
 
 function getNickname(): string | null {
   return typeof window !== 'undefined' ? localStorage.getItem('pred_nickname') : null
@@ -75,9 +76,9 @@ function ScorePicker({ home, setHome, away, setAway, session }: {
               : <div className="pred-picker-badge pred-picker-badge-empty" />}
           </div>
           <span className="pred-picker-name">{meta?.home.name ?? 'Local'}</span>
-          <button type="button" className="pred-step-btn" onClick={() => setHome(Math.min(9, home + 1))}><IconPlus /></button>
+          <button type="button" className="pred-step-btn" aria-label={`Sumar un gol a ${meta?.home.name ?? 'local'}`} onClick={() => setHome(Math.min(9, home + 1))}><IconPlus /></button>
           <div className="pred-step-value">{home}</div>
-          <button type="button" className="pred-step-btn" onClick={() => setHome(Math.max(0, home - 1))}><IconMinus /></button>
+          <button type="button" className="pred-step-btn" aria-label={`Quitar un gol a ${meta?.home.name ?? 'local'}`} onClick={() => setHome(Math.max(0, home - 1))}><IconMinus /></button>
         </div>
 
         <div className="pred-picker-colon">:</div>
@@ -91,9 +92,9 @@ function ScorePicker({ home, setHome, away, setAway, session }: {
               : <div className="pred-picker-badge pred-picker-badge-empty" />}
           </div>
           <span className="pred-picker-name">{meta?.away.name ?? 'Visitante'}</span>
-          <button type="button" className="pred-step-btn" onClick={() => setAway(Math.min(9, away + 1))}><IconPlus /></button>
+          <button type="button" className="pred-step-btn" aria-label={`Sumar un gol a ${meta?.away.name ?? 'visitante'}`} onClick={() => setAway(Math.min(9, away + 1))}><IconPlus /></button>
           <div className="pred-step-value">{away}</div>
-          <button type="button" className="pred-step-btn" onClick={() => setAway(Math.max(0, away - 1))}><IconMinus /></button>
+          <button type="button" className="pred-step-btn" aria-label={`Quitar un gol a ${meta?.away.name ?? 'visitante'}`} onClick={() => setAway(Math.max(0, away - 1))}><IconMinus /></button>
         </div>
       </div>
     </div>
@@ -150,7 +151,7 @@ function SeasonRanking({ ranking }: { ranking: SeasonEntry[] }) {
   return (
     <div className="pred-season">
       {ranking.map((entry, i) => (
-        <div key={entry.fingerprint} className={`pred-srow${i === 0 ? ' top1' : i === 1 ? ' top2' : i === 2 ? ' top3' : ''}`}>
+        <div key={entry.id} className={`pred-srow${i === 0 ? ' top1' : i === 1 ? ' top2' : i === 2 ? ' top3' : ''}`}>
           <div className="pred-sr-pos">{i + 1}</div>
           <div className="pred-sr-main">
             <div className="pred-sr-name">@{entry.nickname ?? `aficionado${i + 1}`}</div>
@@ -164,6 +165,7 @@ function SeasonRanking({ ranking }: { ranking: SeasonEntry[] }) {
 }
 
 export function PredictionSheet({ session, mine, fingerprint, onClose, onPredicted }: Props) {
+  const dialogRef = useDialog<HTMLDivElement>(onClose)
   const [tab, setTab] = useState<Tab>('partido')
   const [pickerHome, setPickerHome] = useState(mine?.home_score ?? 0)
   const [pickerAway, setPickerAway] = useState(mine?.away_score ?? 0)
@@ -238,7 +240,7 @@ export function PredictionSheet({ session, mine, fingerprint, onClose, onPredict
 
   return (
     <div className="pred-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="pred-sheet">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Tu quiniela" tabIndex={-1} className="pred-sheet outline-none">
         <div className="pred-sheet-grab" />
 
         <div className="pred-sheet-head">
@@ -264,11 +266,11 @@ export function PredictionSheet({ session, mine, fingerprint, onClose, onPredict
                 {session.jornada && <span className="pred-jornada">{session.jornada}</span>}
               </div>
             </div>
-            <button type="button" className="pred-close" onClick={onClose}><IconClose /></button>
+            <button type="button" className="pred-close" aria-label="Cerrar" onClick={onClose}><IconClose /></button>
           </div>
           <div className="pred-tabs">
-            <button type="button" className={`pred-tab${tab === 'partido' ? ' active' : ''}`} onClick={() => setTab('partido')}>Este partido</button>
-            <button type="button" className={`pred-tab${tab === 'ranking' ? ' active' : ''}`} onClick={() => setTab('ranking')}>Ranking</button>
+            <button type="button" className={`pred-tab${tab === 'partido' ? ' active' : ''}`} aria-pressed={tab === 'partido'} onClick={() => setTab('partido')}>Este partido</button>
+            <button type="button" className={`pred-tab${tab === 'ranking' ? ' active' : ''}`} aria-pressed={tab === 'ranking'} onClick={() => setTab('ranking')}>Ranking</button>
           </div>
         </div>
 
@@ -319,6 +321,7 @@ export function PredictionSheet({ session, mine, fingerprint, onClose, onPredict
               <p className="pred-nickname-sub">Tu apodo aparecerá en el ranking de la temporada</p>
               <input
                 className="pred-nickname-input"
+                aria-label="Tu apodo"
                 placeholder="Tu apodo…"
                 maxLength={24}
                 value={nicknameInput}

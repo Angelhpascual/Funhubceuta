@@ -2,12 +2,15 @@
 
 import Image from 'next/image'
 import { useState, useEffect, useCallback } from 'react'
-import { MvpSheet, type BannerState as SheetState } from './MvpSheet'
+import dynamic from 'next/dynamic'
+import type { BannerState as SheetState } from './MvpSheet'
 import { FifaCard } from './FifaCard'
 import type { MvpSession, MvpVoteTally } from '@/infrastructure/supabase/MvpRepository'
-import { supabase } from '@/infrastructure/supabase/client'
+import { poll } from '@/lib/poll'
 import { getLocalLogo } from '@/data/teamLogos'
 import { getFingerprint } from '@/lib/fingerprint'
+
+const MvpSheet = dynamic(() => import('./MvpSheet').then((m) => m.MvpSheet))
 
 type BannerState = 'none' | SheetState
 
@@ -71,7 +74,7 @@ function CardHeader({ label, matchLabel, children }: { label: string; matchLabel
         </div>
         {SHOW_MVP_SPONSOR && (
           <div className="flex shrink-0 items-center gap-1.5">
-            <span className="font-display text-[10px] font-bold uppercase tracking-[0.08em] text-white/40">Con</span>
+            <span className="font-display text-[10px] font-bold uppercase tracking-[0.08em] text-white/60">Con</span>
             <span className="rounded-full bg-white/10 px-3 py-1 font-display text-[10px] font-bold uppercase tracking-[0.06em] text-white/70">
               Patrocinador
             </span>
@@ -137,24 +140,9 @@ export function MvpBanner() {
     } catch { /* ignore */ }
   }, [computeState])
 
-  useEffect(() => { load() }, [load])
-
-  useEffect(() => {
-    if (!session) return
-
-    const channel = supabase
-      .channel('mvp_sessions_status')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'mvp_sessions' }, () => { load() })
-      .subscribe()
-
-    const interval = session.status === 'closed' ? 120_000 : 60_000
-    const id = setInterval(load, interval)
-
-    return () => {
-      supabase.removeChannel(channel)
-      clearInterval(id)
-    }
-  }, [load, session?.id, session?.status])
+  // Often while there is a vote going on, rarely otherwise
+  const active = !!session && session.status !== 'closed'
+  useEffect(() => poll(load, active ? 60_000 : 300_000), [load, active])
 
   function trackEvent(sessionId: string, event: string) {
     fetch('/api/mvp/event', {
@@ -220,7 +208,7 @@ export function MvpBanner() {
             {bannerState === 'abierta' && meta ? (
               <div className="mt-[7px] flex items-center gap-2">
                 <TeamChip name={meta.home.name} logo={meta.home.logo} />
-                <span className="font-display text-[10px] font-bold uppercase text-white/30">vs</span>
+                <span className="font-display text-[10px] font-bold uppercase text-white/60">vs</span>
                 <TeamChip name={meta.away.name} logo={meta.away.logo} />
               </div>
             ) : undefined}
@@ -284,7 +272,7 @@ export function MvpBanner() {
                       className={`relative w-[100px] shrink-0 overflow-hidden rounded-[14px] border ${isLeader ? 'border-[var(--gold)]' : 'border-white/10'} bg-[radial-gradient(120%_80%_at_50%_0%,#2A2724,#0C0B0A)] pb-2`}
                     >
                       {isLeader && (
-                        <span className="absolute left-2 top-2 z-[1] rounded-full bg-[var(--gold)] px-2 py-[3px] font-display text-[8.5px] font-black uppercase tracking-[0.04em] text-[#4A3600]">
+                        <span className="absolute left-2 top-2 z-[1] rounded-full bg-[var(--gold)] px-2 py-[3px] font-display text-[8.5px] font-black uppercase tracking-[0.04em] text-ceuta-black">
                           Líder
                         </span>
                       )}
@@ -326,22 +314,22 @@ export function MvpBanner() {
           {bannerState === 'votado' && votedPlayer && (
             <>
               <div className="mt-4 flex items-center gap-[13px]">
-                <div className="relative flex size-14 shrink-0 items-end justify-center overflow-hidden rounded-full bg-[radial-gradient(120%_80%_at_50%_0%,#2A2724,#0C0B0A)] shadow-[0_0_0_2px_#1E7F47]">
+                <div className="relative flex size-14 shrink-0 items-end justify-center overflow-hidden rounded-full bg-[radial-gradient(120%_80%_at_50%_0%,#2A2724,#0C0B0A)] shadow-[0_0_0_2px_var(--green)]">
                   {votedPlayer.photo_url
                     ? <Image src={votedPlayer.photo_url} alt={votedPlayer.name} fill sizes="56px" className="object-cover object-top" />
                     : <Bust />}
-                  <span className="absolute bottom-0 right-0 flex size-[18px] items-center justify-center rounded-full bg-[#1E7F47] text-white">
+                  <span className="absolute bottom-0 right-0 flex size-[18px] items-center justify-center rounded-full bg-ceuta-green text-white">
                     <IconCheck />
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="font-display text-[10px] font-bold uppercase tracking-[0.1em] text-white/50">Has votado a</div>
                   <div className="truncate font-display text-[17px] font-black uppercase leading-[1.1] text-white">{votedPlayer.name}</div>
-                  <div className="mt-0.5 text-[12px] text-white/40">{votedPlayer.position}</div>
+                  <div className="mt-0.5 text-[12px] text-white/60">{votedPlayer.position}</div>
                 </div>
                 <div className="shrink-0 text-right leading-none">
                   <span className="font-display text-[26px] font-black text-[var(--gold)]">{votedPct}%</span>
-                  <span className="mt-0.5 block font-display text-[8.5px] font-bold uppercase tracking-[0.08em] text-white/40">
+                  <span className="mt-0.5 block font-display text-[8.5px] font-bold uppercase tracking-[0.08em] text-white/60">
                     {votedRank === 0 ? 'va líder' : `${votedRank + 1}º lugar`}
                   </span>
                 </div>
@@ -363,7 +351,7 @@ export function MvpBanner() {
                   const isVoted = c.id === votedId
                   return (
                     <div key={c.id} className="flex items-center gap-2.5">
-                      <span className="w-4 shrink-0 text-center font-display text-[10px] font-bold text-white/30">{i + 1}</span>
+                      <span className="w-4 shrink-0 text-center font-display text-[10px] font-bold text-white/60">{i + 1}</span>
                       <span className={`w-[74px] shrink-0 truncate font-display text-[11px] font-bold uppercase ${isVoted ? 'text-white' : 'text-white/60'}`}>
                         {c.name}
                       </span>
@@ -373,7 +361,7 @@ export function MvpBanner() {
                           style={{ width: `${p}%` }}
                         />
                       </div>
-                      <span className={`w-8 shrink-0 text-right font-display text-[11px] font-black ${isVoted ? 'text-[var(--gold)]' : 'text-white/40'}`}>
+                      <span className={`w-8 shrink-0 text-right font-display text-[11px] font-black ${isVoted ? 'text-[var(--gold)]' : 'text-white/60'}`}>
                         {p}%
                       </span>
                     </div>
@@ -401,18 +389,18 @@ export function MvpBanner() {
                   {winner.photo_url
                     ? <Image src={winner.photo_url} alt={winner.name} fill sizes="56px" className="object-cover object-top" />
                     : <Bust />}
-                  <span className="absolute bottom-0 right-0 flex size-[18px] items-center justify-center rounded-full bg-[var(--gold)] text-[#7A6100]">
+                  <span className="absolute bottom-0 right-0 flex size-[18px] items-center justify-center rounded-full bg-[var(--gold)] text-ceuta-black">
                     <IconTrophy />
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="font-display text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--gold)]">Ganador</div>
                   <div className="truncate font-display text-[17px] font-black uppercase leading-[1.1] text-white">{winner.name}</div>
-                  <div className="mt-0.5 text-[12px] text-white/40">Elegido por la afición</div>
+                  <div className="mt-0.5 text-[12px] text-white/60">Elegido por la afición</div>
                 </div>
                 <div className="shrink-0 text-right leading-none">
                   <span className="font-display text-[26px] font-black text-[var(--gold)]">{winnerPct}%</span>
-                  <span className="mt-0.5 block font-display text-[8.5px] font-bold uppercase tracking-[0.08em] text-white/40">de los votos</span>
+                  <span className="mt-0.5 block font-display text-[8.5px] font-bold uppercase tracking-[0.08em] text-white/60">de los votos</span>
                 </div>
               </div>
               <CardDivider />
@@ -421,7 +409,7 @@ export function MvpBanner() {
                   <b className="block font-display text-[15px] font-black uppercase text-white">Resultado final</b>
                   <span className="text-[12.5px] text-white/50">Ver clasificación completa</span>
                 </div>
-                <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--gold)] px-5 py-3 font-display text-[13px] font-black uppercase tracking-[0.05em] text-[#4A3600]">
+                <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--gold)] px-5 py-3 font-display text-[13px] font-black uppercase tracking-[0.05em] text-ceuta-black">
                   Ver resultados <IconChevron />
                 </div>
               </div>

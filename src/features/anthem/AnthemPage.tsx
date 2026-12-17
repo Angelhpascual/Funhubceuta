@@ -64,7 +64,7 @@ export function AnthemPage({ onBack }: Props) {
         <div
           className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px]"
           style={{
-            background: 'repeating-linear-gradient(-45deg, white 0 14px, #0A0A0A 14px 28px)',
+            background: 'repeating-linear-gradient(-45deg, white 0 14px, var(--black) 14px 28px)',
             clipPath: 'polygon(60px 0, 100% 0, 100% 100%, 0 100%)',
           }}
         />
@@ -84,9 +84,9 @@ export function AnthemPage({ onBack }: Props) {
             AD Ceuta FC
           </div>
           <h1 className="mt-2 font-display text-[38px] font-black uppercase leading-[0.95]">
-            HIMNO <em className="not-italic text-ceuta-gold">OFICIAL</em>
+            HIMNO <em className="not-italic text-ceuta-red">OFICIAL</em>
           </h1>
-          <p className="mt-3 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-white/40">
+          <p className="mt-3 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-white/60">
             Letra y música · Fran Amado &amp; Sarayma
           </p>
         </div>

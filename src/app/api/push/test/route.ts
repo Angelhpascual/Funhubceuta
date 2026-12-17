@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import webpush from 'web-push'
 import { supabaseAdmin } from '@/infrastructure/supabase/adminClient'
+import { getAppEnv } from '@/lib/appEnv'
 import { deleteSubscription } from '@/infrastructure/supabase/PushSubscriptionsRepository'
 
 // GET /api/push/test?secret=xxx
-// Sends a test notification to every subscription and returns per-device results.
+// Sends a test notification to every subscription of this environment and returns per-device results.
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const secret = searchParams.get('secret')
@@ -22,6 +23,7 @@ export async function GET(request: Request) {
   const { data: subs } = await supabaseAdmin
     .from('push_subscriptions')
     .select('id, endpoint, p256dh, auth, user_agent, created_at')
+    .eq('environment', getAppEnv())
 
   if (!subs || subs.length === 0) {
     return NextResponse.json({ ok: true, message: 'No subscriptions', results: [] })
