@@ -1,9 +1,11 @@
 import 'server-only'
 import { NextResponse } from 'next/server'
 
+// The real error goes to the server log only: it can describe tables, columns
+// or internal services, and these responses are public.
 export function apiError(err: unknown, status = 500): NextResponse {
-  const message = err instanceof Error ? err.message : String(err)
-  return NextResponse.json({ error: message }, { status })
+  console.error('[api]', err)
+  return NextResponse.json({ error: 'Error interno. Inténtalo de nuevo.' }, { status })
 }
 
 export function withApi<T extends unknown[]>(

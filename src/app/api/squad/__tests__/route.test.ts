@@ -40,6 +40,6 @@ describe('GET /api/squad', () => {
     const res = await GET()
     expect(res.status).toBe(500)
     const body = await res.json()
-    expect(body.error).toBe('Supabase error')
+    expect(body.error).toBe('Error interno. Inténtalo de nuevo.')
   })
 })

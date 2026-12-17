@@ -1,5 +1,6 @@
 import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupabaseRepository'
 import { setConfig } from '@/infrastructure/supabase/AppConfigRepository'
+import { resolveMatchState } from '@/infrastructure/espn/parseLiveMatch'
 import { fetchEspnMatchResult } from '@/infrastructure/espn/fetchMatchResult'
 
 // The club's own site is the only source for upcoming fixtures/ticket links,
@@ -23,7 +24,7 @@ export async function closeFinishedMatchesFromEspn(
 
   for (const match of pending) {
     const espnResult = await fetchEspnMatchResult(match.espnEventId)
-    if (!espnResult || espnResult.state !== 'post') continue
+    if (!espnResult || resolveMatchState(espnResult, match) !== 'post') continue
 
     const ceutaIsHome = match.homeTeam.toLowerCase().includes('ceuta')
     const ceutaScore = ceutaIsHome ? espnResult.homeScore : espnResult.awayScore

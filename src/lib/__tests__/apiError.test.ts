@@ -1,24 +1,31 @@
-import { describe, it, expect } from 'vitest'
-import { apiError } from '../apiError'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { apiError, withApi } from '../apiError'
+
+const GENERIC = 'Error interno. Inténtalo de nuevo.'
+let errorLog: ReturnType<typeof vi.spyOn>
+
+beforeEach(() => { errorLog = vi.spyOn(console, 'error').mockImplementation(() => {}) })
+afterEach(() => { errorLog.mockRestore() })
 
 describe('apiError', () => {
-  it('returns 500 by default', async () => {
-    const res = apiError(new Error('something broke'))
+  it('returns 500 with a generic message, so internal details never reach the client', async () => {
+    const err = new Error('relation "matches" does not exist')
+    const res = apiError(err)
     expect(res.status).toBe(500)
-    const body = await res.json()
-    expect(body.error).toBe('something broke')
+    expect((await res.json()).error).toBe(GENERIC)
+    expect(errorLog).toHaveBeenCalledWith('[api]', err)
   })
 
-  it('uses custom status code', async () => {
-    const res = apiError('not found', 404)
-    expect(res.status).toBe(404)
-    const body = await res.json()
-    expect(body.error).toBe('not found')
+  it('hides and logs Supabase error objects too', async () => {
+    const err = { message: 'permission denied', code: '42501', details: null, hint: null }
+    const res = apiError(err)
+    expect((await res.json()).error).toBe(GENERIC)
+    expect(errorLog).toHaveBeenCalledWith('[api]', err)
   })
 
-  it('handles non-Error thrown values', async () => {
-    const res = apiError('plain string error')
-    const body = await res.json()
-    expect(body.error).toBe('plain string error')
+  it('withApi turns a thrown error into the same response', async () => {
+    const res = await withApi(async () => { throw new Error('secret detail') })()
+    expect(res.status).toBe(500)
+    expect((await res.json()).error).toBe(GENERIC)
   })
 })

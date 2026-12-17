@@ -216,7 +216,7 @@ export function EstadioTab() {
         </figure>
       </div>
       <div className="mx-4 mt-2 flex gap-3 rounded-[14px] bg-[var(--bg-soft)] p-4">
-        <div className="flex-shrink-0 font-display text-[36px] font-black leading-[0.8] text-[var(--red)]">"</div>
+        <div className="flex-shrink-0 font-display text-[36px] font-black leading-[0.8] text-[var(--red)]">&quot;</div>
         <p className="text-[13px] leading-[1.5] text-[#444]">
           <b>Zamora, padre en Ceuta.</b> El gran Ricardo Zamora forzó para jugar la inauguración de 1933 pese a que su mujer estaba a punto de dar a luz — y su hijo nació durante su estancia en la ciudad. En un partido posterior, la afición caballa le desplegó una pancarta para felicitarlo.
         </p>

@@ -52,6 +52,6 @@ describe('GET /api/news', () => {
     const res = await GET(makeRequest())
     expect(res.status).toBe(500)
     const body = await res.json()
-    expect(body.error).toBe('DB down')
+    expect(body.error).toBe('Error interno. Inténtalo de nuevo.')
   })
 })

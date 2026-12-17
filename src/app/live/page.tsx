@@ -5,6 +5,7 @@ import type { LiveMatch, LineupPlayer as LiveLineupPlayer } from '@/domain/match
 import type { MatchLineup, LineupPlayer } from '@/domain/match/Lineup'
 import { LineupField } from '@/features/matches/LineupField'
 import { MatchBoard } from '@/components/ui/MatchBoard'
+import { getKickoffPhase, formatKickoff } from '@/lib/kickoffPhase'
 
 // Convierte la alineación live (posiciones simples) al formato que espera LineupField
 function toMatchLineup(players: LiveLineupPlayer[]): MatchLineup {
@@ -91,6 +92,12 @@ function LiveLineupPanel({ lineup }: { lineup: MatchLineup }) {
 
 const POLL_MS = 60_000
 const PTR_THRESHOLD = 70
+
+const PRE_MATCH_TITLE = {
+  upcoming: 'Próximo partido del Ceuta',
+  matchday: 'Hoy juega el Ceuta',
+  imminent: 'El partido está a punto de comenzar',
+}
 
 export default function LivePage() {
   const [match, setMatch] = useState<LiveMatch | null>(null)
@@ -194,7 +201,10 @@ export default function LivePage() {
         {match?.state === 'pre' && (
           <div className="mx-4 mt-4 rounded-[14px] bg-[var(--bg-soft)] p-5">
             <div className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--red)]">Próximamente</div>
-            <div className="font-display text-[20px] font-black uppercase leading-[1.1]">El partido está a punto de comenzar</div>
+            <div className="font-display text-[20px] font-black uppercase leading-[1.1]">{PRE_MATCH_TITLE[getKickoffPhase(match.startDate)]}</div>
+            {formatKickoff(match.startDate) && (
+              <div className="mt-1 font-display text-[14px] font-bold uppercase tracking-[0.04em]">{formatKickoff(match.startDate)}</div>
+            )}
             <p className="mt-2 text-[13px] text-[var(--muted)]">Las alineaciones y actualizaciones aparecerán aquí en cuanto empiece.</p>
           </div>
         )}

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/lib/constants', () => ({
   ESPN_STANDINGS: 'https://espn.com/standings',
   CURRENT_SEASON: '2025-2026',
@@ -40,6 +41,7 @@ vi.mock('@/infrastructure/supabase/TeamsSupabaseRepository', () => ({
   },
 }))
 
+import { revalidatePath } from 'next/cache'
 import { setConfig } from '@/infrastructure/supabase/AppConfigRepository'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { GET, POST } from '../route'
@@ -84,6 +86,18 @@ describe('standings/sync GET', () => {
     const res = await GET(new Request('http://localhost/api/standings/sync'))
     expect(res.status).toBe(405)
     vi.unstubAllEnvs()
+  })
+
+  it('refreshes the pages that show the standings', async () => {
+    mockEspnFetch(true)
+    await GET(new Request('http://localhost/api/standings/sync'))
+    expect(vi.mocked(revalidatePath).mock.calls.flat()).toEqual(['/clasificacion', '/club'])
+  })
+
+  it('does not refresh any page when ESPN fails', async () => {
+    mockEspnFetch(false)
+    await GET(new Request('http://localhost/api/standings/sync'))
+    expect(revalidatePath).not.toHaveBeenCalled()
   })
 
   it('syncs standings from ESPN', async () => {

@@ -30,7 +30,10 @@ describe('fetchEspnMatchResult', () => {
     } as Response)
 
     const result = await fetchEspnMatchResult('401883162')
-    expect(result).toEqual({ state: 'post', homeTeam: 'Castellón', awayTeam: 'Ceuta', homeScore: 1, awayScore: 1 })
+    expect(result).toEqual({
+      state: 'post', homeTeam: 'Castellón', awayTeam: 'Ceuta', homeScore: 1, awayScore: 1,
+      completed: true, startDate: '2026-10-04T16:30Z',
+    })
   })
 
   it('returns null when ESPN responds with a non-ok status', async () => {

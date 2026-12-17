@@ -17,7 +17,7 @@ beforeEach(() => { vi.resetAllMocks() })
 function makeResult(overrides = {}) {
   return {
     homeTeam: 'AD Ceuta FC', awayTeam: 'Real Madrid',
-    homeScore: 1, awayScore: 0, date: '2026-05-01',
+    homeScore: 1, awayScore: 0, date: '2026-05-01', time: '18:30',
     weekday: 'Jueves', result: 'W' as const, isHome: true, espnEventId: null,
     ...overrides,
   }
@@ -44,6 +44,8 @@ describe('upsertResults', () => {
           result: 'W',
           home_score: 1,
           away_score: 0,
+          // Regression: results used to overwrite the kickoff time with ''.
+          time: '18:30',
         }),
       ]),
       { onConflict: 'external_id', ignoreDuplicates: false }
@@ -67,6 +69,49 @@ describe('upsertResults', () => {
   })
 })
 
+// Routes the espn_event_id lookup (`select().in()`) and the upsert of upsertResults.
+function mockResultsFrom(storedByEspnId: Array<{ external_id: string; espn_event_id: string }>, lookupError: { message: string } | null = null) {
+  const upsertMock = vi.fn().mockResolvedValue({ error: null })
+  const inMock = vi.fn().mockResolvedValue({ data: lookupError ? null : storedByEspnId, error: lookupError })
+  vi.mocked(supabaseAdmin.from).mockImplementation(() => ({
+    select: vi.fn().mockReturnValue({ in: inMock }),
+    upsert: upsertMock,
+  }) as never)
+  return { upsertMock, inMock }
+}
+
+describe('upsertResults with a rescheduled match', () => {
+  const result = makeResult({ date: '2026-11-07', homeTeam: 'Córdoba', awayTeam: 'Ceuta', espnEventId: '401883143' })
+
+  it('updates the stored row when the date changed (regression: Córdoba-Ceuta was stored on both 7 and 8 Nov)', async () => {
+    const { upsertMock } = mockResultsFrom([{ external_id: '2026-11-08-córdoba-ceuta', espn_event_id: '401883143' }])
+
+    await repo.upsertResults([result])
+
+    const [rows] = upsertMock.mock.calls[0]
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ external_id: '2026-11-08-córdoba-ceuta', date: '2026-11-07', status: 'finished' })
+  })
+
+  it('prefers the row already keyed by the current date when a duplicate pair is stored', async () => {
+    const { upsertMock } = mockResultsFrom([
+      { external_id: '2026-11-07-córdoba-ceuta', espn_event_id: '401883143' },
+      { external_id: '2026-11-08-córdoba-ceuta', espn_event_id: '401883143' },
+    ])
+
+    await repo.upsertResults([result])
+
+    expect(upsertMock.mock.calls[0][0][0].external_id).toBe('2026-11-07-córdoba-ceuta')
+  })
+
+  it('throws without writing when the lookup fails, so it cannot insert a duplicate', async () => {
+    const { upsertMock } = mockResultsFrom([], { message: 'timeout' })
+
+    await expect(repo.upsertResults([result])).rejects.toThrow('timeout')
+    expect(upsertMock).not.toHaveBeenCalled()
+  })
+})
+
 function makeScrapedMatch(overrides = {}) {
   return {
     homeTeam: 'Ceuta', awayTeam: 'Rival', date: '2026-10-10', time: '18:00',
@@ -75,13 +120,19 @@ function makeScrapedMatch(overrides = {}) {
   }
 }
 
-// upsertMatches makes up to 3 separate `.from('matches')` calls (SELECT
-// existing scheduled rows, upsert the scrape, maybe DELETE stale ones) — the
+// upsertMatches makes up to 4 separate `.from('matches')` calls (SELECT
+// rows by ESPN id, SELECT existing scheduled rows, upsert the scrape, maybe DELETE stale ones) — the
 // mock routes each by which method gets called on it.
-function mockMatchesFrom(opts: { existingRows?: Array<{ id: string; external_id: string }> }) {
-  const { existingRows = [] } = opts
+function mockMatchesFrom(opts: {
+  existingRows?: Array<{ id: string; external_id: string }>
+  storedByEspnId?: Array<{ external_id: string; espn_event_id: string }>
+}) {
+  const { existingRows = [], storedByEspnId = [] } = opts
   const eqForSelect = vi.fn().mockResolvedValue({ data: existingRows })
-  const selectMock = vi.fn().mockReturnValue({ eq: eqForSelect })
+  const selectMock = vi.fn().mockReturnValue({
+    eq: eqForSelect,
+    in: vi.fn().mockResolvedValue({ data: storedByEspnId, error: null }),
+  })
   const upsertMock = vi.fn().mockResolvedValue({ error: null })
   const inMock = vi.fn().mockResolvedValue({ error: null })
   const deleteMock = vi.fn().mockReturnValue({ in: inMock })
@@ -123,6 +174,18 @@ describe('upsertMatches', () => {
     await repo.upsertMatches([makeScrapedMatch()])
 
     expect(inMock).toHaveBeenCalledWith('id', ['row-2'])
+  })
+
+  it('moves a rescheduled fixture in place instead of inserting a new row and pruning the old one', async () => {
+    const { upsertMock, deleteMock } = mockMatchesFrom({
+      existingRows: [{ id: 'row-1', external_id: '2026-10-11-ceuta-rival' }],
+      storedByEspnId: [{ external_id: '2026-10-11-ceuta-rival', espn_event_id: 'espn-1' }],
+    })
+
+    await repo.upsertMatches([makeScrapedMatch()])
+
+    expect(upsertMock.mock.calls[0][0][0]).toMatchObject({ external_id: '2026-10-11-ceuta-rival', date: '2026-10-10' })
+    expect(deleteMock).not.toHaveBeenCalled()
   })
 
   it('does NOT prune anything when the scrape looks partial (regression: a delete-then-reinsert used to wipe every upcoming fixture on a bad scrape)', async () => {
@@ -281,7 +344,7 @@ describe('fetchRecentForm', () => {
 describe('fetchUnfinishedPast', () => {
   it('maps rows to the shape closeFinishedMatchesFromEspn expects', async () => {
     const data = [
-      { home_team: 'Castellón', away_team: 'Ceuta', date: '2026-10-04', espn_event_id: '401883162' },
+      { home_team: 'Castellón', away_team: 'Ceuta', date: '2026-10-04T00:00:00+00:00', time: '18:30', espn_event_id: '401883162' },
     ]
     vi.mocked(supabaseAdmin.from).mockReturnValue({
       select: vi.fn().mockReturnValue({
@@ -294,12 +357,13 @@ describe('fetchUnfinishedPast', () => {
     } as never)
 
     const result = await repo.fetchUnfinishedPast()
-    expect(result).toEqual([{ espnEventId: '401883162', homeTeam: 'Castellón', awayTeam: 'Ceuta' }])
+    expect(result).toEqual([{ espnEventId: '401883162', homeTeam: 'Castellón', awayTeam: 'Ceuta', date: '2026-10-04', time: '18:30' }])
   })
 
   it('includes a match scheduled for today (regression: lt() excluded same-day matches, so one finished by a late-evening cron run stayed "scheduled" for a week — Ceuta-Oviedo 2026-10-18)', async () => {
+    const today = new Date().toISOString().split('T')[0]
     const data = [
-      { home_team: 'Ceuta', away_team: 'Real Oviedo', date: new Date().toISOString().split('T')[0], espn_event_id: '401883179' },
+      { home_team: 'Ceuta', away_team: 'Real Oviedo', date: today, time: '18:30', espn_event_id: '401883179' },
     ]
     const lteMock = vi.fn().mockReturnValue({ not: vi.fn().mockResolvedValue({ data }) })
     vi.mocked(supabaseAdmin.from).mockReturnValue({
@@ -309,7 +373,7 @@ describe('fetchUnfinishedPast', () => {
     } as never)
 
     const result = await repo.fetchUnfinishedPast()
-    expect(result).toEqual([{ espnEventId: '401883179', homeTeam: 'Ceuta', awayTeam: 'Real Oviedo' }])
+    expect(result).toEqual([{ espnEventId: '401883179', homeTeam: 'Ceuta', awayTeam: 'Real Oviedo', date: today, time: '18:30' }])
   })
 
   it('returns empty array when nothing is pending', async () => {

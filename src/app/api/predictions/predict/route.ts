@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     }
 
     const { error } = await upsertPrediction(sessionId, fingerprint, home, away, nickname)
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (error) return apiError(error)
 
     return NextResponse.json({ ok: true })
   } catch (err) {

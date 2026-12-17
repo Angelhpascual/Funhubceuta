@@ -46,13 +46,13 @@ import { sendPush, sendPushAdminOnly } from '@/infrastructure/push/sendPush'
 import { verifyCronRequest } from '@/infrastructure/cron/auth'
 import { GET } from '../route'
 
-function scoreboardResponse(state: 'pre' | 'in' | 'post') {
+function scoreboardResponse(state: 'pre' | 'in' | 'post', type: Record<string, unknown> = {}, date = '2026-09-20T18:30Z') {
   return new Response(JSON.stringify({
     events: [{
       id: 'evt1',
-      date: '2026-09-20T18:30Z',
+      date,
       competitions: [{
-        status: { type: { state, description: state } },
+        status: { type: { state, description: state, ...type } },
         venue: { fullName: 'Alfonso Murube' },
         competitors: [
           { homeAway: 'home', team: { id: '5404', displayName: 'Ceuta' }, score: '2' },
@@ -194,6 +194,36 @@ describe('GET /api/cron/live — corrupt-state guard (regression: cron/live neve
     const res = await GET(makeReq())
     const body = await res.json()
     expect(body.match.state).toBe('in')
+  })
+})
+
+describe('GET /api/cron/live — incomplete match data', () => {
+  function mockEspn(response: () => Response) {
+    vi.mocked(fetchWithTimeout).mockImplementation(async (url: string | URL) =>
+      String(url).includes('/summary') ? summaryResponse() : response()
+    )
+  }
+
+  it('keeps tracking a match stored without a kickoff time (regression: an empty time threw on every tick)', async () => {
+    fetchByEspnId.mockResolvedValue({ date: '2026-12-19', time: '' })
+    mockEspn(() => scoreboardResponse('in', {}, new Date(Date.now() - 3_600_000).toISOString()))
+    const body = await (await GET(makeReq(false))).json()
+    expect(body.match).toEqual({ state: 'in', score: '2-1' })
+  })
+
+  it('uses the ESPN kickoff to reject a corrupt "post" when the stored time is empty', async () => {
+    fetchByEspnId.mockResolvedValue({ date: '2026-12-19', time: '' })
+    mockEspn(() => scoreboardResponse('post', { completed: true }, new Date(Date.now() + 600_000).toISOString()))
+    await GET(makeReq(false))
+    expect(markMatchFinished).not.toHaveBeenCalled()
+    expect(sendPush).not.toHaveBeenCalled()
+  })
+
+  it('does not announce or store a result for a postponed match', async () => {
+    mockEspn(() => scoreboardResponse('post', { name: 'STATUS_POSTPONED', completed: false }))
+    await GET(makeReq(false))
+    expect(markMatchFinished).not.toHaveBeenCalled()
+    expect(sendPush).not.toHaveBeenCalled()
   })
 })
 

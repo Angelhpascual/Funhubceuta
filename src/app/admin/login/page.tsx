@@ -55,8 +55,8 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading || !password}
-            className={`w-full py-[13px] rounded-[12px] border-none text-white text-[14px] font-bold uppercase tracking-[0.05em] ${
-              loading ? 'bg-ceuta-bg-mid cursor-default' : 'bg-ceuta-black cursor-pointer'
+            className={`w-full py-[13px] rounded-[12px] border-none text-[14px] font-bold uppercase tracking-[0.05em] ${
+              loading ? 'bg-ceuta-bg-mid text-ceuta-black cursor-default' : 'bg-ceuta-black text-white cursor-pointer'
             }`}
           >
             {loading ? 'Entrando...' : 'Entrar'}

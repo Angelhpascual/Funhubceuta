@@ -159,7 +159,13 @@ export async function scrapeRecentResults(limit = 10): Promise<ScrapedResult[]> 
     .filter((e) => {
       const comp = (e.competitions as Record<string, unknown>[])?.[0]
       const state = (comp?.status as Record<string, unknown>)?.type as Record<string, unknown>
-      return (state?.state as string) === 'post'
+      // A postponed match is also 'post' (0-0, completed=false), and ESPN has
+      // sent 'post' before kickoff: neither is a result.
+      return (
+        (state?.state as string) === 'post' &&
+        state?.completed !== false &&
+        new Date(e.date as string).getTime() <= Date.now()
+      )
     })
     .filter(hasHomeAndAway)
     .slice(-limit)
@@ -184,6 +190,7 @@ export async function scrapeRecentResults(limit = 10): Promise<ScrapedResult[]> 
         homeScore,
         awayScore,
         date: dateStr,
+        time: dateObj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }),
         weekday: WEEKDAYS_ES[dateObj.getDay()],
         result,
         isHome,

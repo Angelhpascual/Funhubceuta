@@ -9,9 +9,9 @@ import {
   deleteSubscription,
 } from '@/infrastructure/supabase/PushSubscriptionsRepository'
 import { MSG } from '../live/messages'
-import { findCeutaEvent, parseMatchCore, guardMatchState } from '@/infrastructure/espn/parseLiveMatch'
+import { findCeutaEvent, parseMatchCore, resolveMatchState } from '@/infrastructure/espn/parseLiveMatch'
 import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupabaseRepository'
-import { madridDateTimeToUtc, madridDateString } from '@/lib/madridTime'
+import { madridDateString } from '@/lib/madridTime'
 import { getConfig, setConfig } from '@/infrastructure/supabase/AppConfigRepository'
 
 const matchesRepo = new MatchesSupabaseRepository()
@@ -33,8 +33,16 @@ async function getTodayMatch() {
   if (!core) return null
 
   const dbMatch = await matchesRepo.fetchByEspnId(core.espnId)
-  const kickoffIso = dbMatch ? madridDateTimeToUtc(String(dbMatch.date).slice(0, 10), dbMatch.time).toISOString() : null
-  const state = guardMatchState(core.state, kickoffIso)
+  const state = resolveMatchState(core, dbMatch)
+  if (core.calledOff) return null
+
+  // ESPN's scoreboard lists the next matchday days in advance, so an upcoming
+  // match is not necessarily today's.
+  const kickoff = new Date(core.startDate)
+  const matchDate = Number.isFinite(kickoff.getTime())
+    ? madridDateString(kickoff)
+    : String(dbMatch?.date ?? '').slice(0, 10)
+  if (matchDate !== madridDateString(new Date())) return null
 
   // Solo notificar si el partido no ha empezado aún
   if (state !== 'pre') return null

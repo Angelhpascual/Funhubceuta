@@ -47,22 +47,42 @@ function resolve(s: CachedState): NavSlotState {
 
 const DEFAULT = resolve({ liveActive: false, tiendaActive: false })
 
+let inFlight: Promise<CachedState | null> | null = null
+
+async function requestNavSlot(url: string): Promise<CachedState | null> {
+  try {
+    const res = await fetch(url)
+    if (!res.ok) return null
+    const data = await res.json()
+    return { liveActive: data.liveActive === true, tiendaActive: data.mercadoActive === false }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Several components use this hook at once, so simultaneous calls share one
+ * request. `fresh` skips the edge cache, for right after an admin change.
+ * Returns null when the state could not be read.
+ */
+export function loadNavSlot(fresh = false): Promise<CachedState | null> {
+  if (inFlight && !fresh) return inFlight
+  const request = requestNavSlot(fresh ? `/api/nav-slot?t=${Date.now()}` : '/api/nav-slot').finally(() => {
+    if (inFlight === request) inFlight = null
+  })
+  inFlight = request
+  return request
+}
+
 export function useNavSlot(): NavSlotState {
   const [navState, setNavState] = useState<NavSlotState>(DEFAULT)
 
-  const fetchFresh = useCallback(() => {
-    Promise.all([
-      fetch('/api/admin/live-control').then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch('/api/admin/merchan-toggle').then(r => r.ok ? r.json() : null).catch(() => null),
-    ]).then(([liveData, merchanData]) => {
-      const fresh: CachedState = {
-        liveActive: liveData?.active === true,
-        tiendaActive: merchanData?.mercadoActive === false,
-      }
-      memCache = { value: fresh, ts: Date.now() }
-      writeCache(fresh)
-      setNavState(resolve(fresh))
-    })
+  const refresh = useCallback(async (fresh = false) => {
+    const state = await loadNavSlot(fresh)
+    if (!state) return // keep what is on screen rather than hiding a live match
+    memCache = { value: state, ts: Date.now() }
+    writeCache(state)
+    setNavState(resolve(state))
   }, [])
 
   useEffect(() => {
@@ -75,15 +95,24 @@ export function useNavSlot(): NavSlotState {
         memCache = { value: cached, ts: Date.now() }
         setNavState(resolve(cached))
       } else {
-        fetchFresh()
+        refresh()
       }
     }
 
     // Escuchar cambios desde admin (toggle o live)
-    const handler = () => fetchFresh()
+    const handler = () => refresh(true)
     window.addEventListener(NAV_SLOT_CHANGED, handler)
-    return () => window.removeEventListener(NAV_SLOT_CHANGED, handler)
-  }, [fetchFresh])
+    // The installed app stays open in the background: check again on return, or
+    // someone who opened it before kickoff would never see the Live tab.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && (!memCache || Date.now() - memCache.ts >= CACHE_TTL)) refresh()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.removeEventListener(NAV_SLOT_CHANGED, handler)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [refresh])
 
   return navState
 }

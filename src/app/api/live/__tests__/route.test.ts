@@ -101,6 +101,15 @@ describe('GET /api/live (production — no mock)', () => {
     expect(body.match.clock).toBe("45'")
   })
 
+  it('answers when the stored match has no kickoff time (regression: it threw, so /api/live returned 500)', async () => {
+    vi.spyOn(global, 'fetch').mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify(makeScoreboard('in')), { status: 200 }))
+    )
+    mockFetchByEspnId.mockResolvedValue({ date: '2026-12-19', time: '' })
+    const res = await GET()
+    expect((await res.json()).match.state).toBe('in')
+  })
+
   it('downgrades in→pre when DB kickoff is outside 4h window', async () => {
     vi.spyOn(global, 'fetch').mockImplementation(() =>
       Promise.resolve(new Response(JSON.stringify(makeScoreboard('in')), { status: 200 }))

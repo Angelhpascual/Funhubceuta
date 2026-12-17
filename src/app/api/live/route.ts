@@ -4,8 +4,7 @@ import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
 import { getConfig, setConfig, deleteConfig } from '@/infrastructure/supabase/AppConfigRepository'
 import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupabaseRepository'
 import { supabase } from '@/infrastructure/supabase/client'
-import { findCeutaEvent, parseMatchCore, guardMatchState, parseLiveEvents } from '@/infrastructure/espn/parseLiveMatch'
-import { madridDateTimeToUtc } from '@/lib/madridTime'
+import { findCeutaEvent, parseMatchCore, resolveMatchState, parseLiveEvents } from '@/infrastructure/espn/parseLiveMatch'
 import type { LiveEvent, LiveMatch, LineupPlayer, MatchStat } from '@/domain/match/LiveMatch'
 import { getAppEnv } from '@/lib/appEnv'
 
@@ -123,8 +122,7 @@ export async function GET() {
   // Needs the real kickoff instant, not just the DB's midnight `date` — see
   // the identical fix + comment in cron/live/route.ts for why.
   const dbMatch = await matchesRepo.fetchByEspnId(core.espnId)
-  const kickoffIso = dbMatch ? madridDateTimeToUtc(String(dbMatch.date).slice(0, 10), dbMatch.time).toISOString() : null
-  const guardedState = guardMatchState(core.state, kickoffIso)
+  const guardedState = resolveMatchState(core, dbMatch)
 
   // Fetch play-by-play events + lineup during/after match (or pre for lineup)
   let liveEvents: LiveEvent[] = []

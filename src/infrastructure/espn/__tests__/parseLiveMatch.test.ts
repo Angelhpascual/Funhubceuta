@@ -41,6 +41,8 @@ describe('parseMatchCore', () => {
     expect(core).toEqual({
       espnId: 'evt1',
       state: 'in',
+      completed: true,
+      calledOff: false,
       status: 'in',
       clock: "23'",
       homeTeamId: '5404',

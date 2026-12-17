@@ -128,10 +128,11 @@ describe('closeFinishedMatchesFromEspn (via syncMatches)', () => {
 
   it('closes a stale scheduled match once ESPN reports it as post, computing the correct W/L/D from Ceuta\'s side', async () => {
     mockFetchUnfinishedPast.mockResolvedValue([
-      { espnEventId: '401883162', homeTeam: 'Castellón', awayTeam: 'Ceuta' },
+      { espnEventId: '401883162', homeTeam: 'Castellón', awayTeam: 'Ceuta', date: '2026-10-04', time: '18:30' },
     ])
     vi.mocked(fetchEspnMatchResult).mockResolvedValue({
       state: 'post', homeTeam: 'Castellón', awayTeam: 'Ceuta', homeScore: 1, awayScore: 1,
+      completed: true, startDate: '2026-10-04T16:30Z',
     })
 
     const res = await GET(new Request('http://localhost/api/cron/matches'))
@@ -146,7 +147,7 @@ describe('closeFinishedMatchesFromEspn (via syncMatches)', () => {
       { espnEventId: '401883162', homeTeam: 'Castellón', awayTeam: 'Ceuta' },
     ])
     vi.mocked(fetchEspnMatchResult).mockResolvedValue({
-      state: 'in', homeTeam: 'Castellón', awayTeam: 'Ceuta', homeScore: 0, awayScore: 0,
+      state: 'in', homeTeam: 'Castellón', awayTeam: 'Ceuta', homeScore: 0, awayScore: 0, completed: false, startDate: '2026-10-04T16:30Z',
     })
 
     await GET(new Request('http://localhost/api/cron/matches'))

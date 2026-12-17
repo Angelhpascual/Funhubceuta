@@ -87,4 +87,18 @@ describe('deduplicateMatches', () => {
     expect(out).toHaveLength(1)
     expect(out[0].result).toBe('L')
   })
+
+  it('deduplicates rows sharing an ESPN event id even when their dates differ', () => {
+    const a = makeMatch({ date: '2026-11-08', result: 'L', espn_event_id: '401883143' })
+    const b = makeMatch({ date: '2026-11-07', result: 'L', espn_event_id: '401883143' })
+    expect(deduplicateMatches([a, b])).toHaveLength(1)
+  })
+
+  it('does not treat missing ESPN event ids as the same match', () => {
+    const a = makeMatch({ date: '2026-05-01', espn_event_id: null })
+    const b = makeMatch({ date: '2026-05-08', espn_event_id: null })
+    const c = makeMatch({ date: '2026-05-15', espn_event_id: '' })
+    const d = makeMatch({ date: '2026-05-22', espn_event_id: '' })
+    expect(deduplicateMatches([a, b, c, d])).toHaveLength(4)
+  })
 })

@@ -203,7 +203,7 @@ export function CaballatiTab() {
       {/* Quote */}
       <SectionLabel>La cita</SectionLabel>
       <div className="mx-4 mt-1 bg-[var(--bg-soft)] rounded-[14px] p-4 flex gap-3">
-        <div className="font-display font-black text-[36px] text-[var(--red)] leading-[0.8] flex-shrink-0">"</div>
+        <div className="font-display font-black text-[36px] text-[var(--red)] leading-[0.8] flex-shrink-0">&quot;</div>
         <p className="text-[13px] leading-[1.5] text-[#444]">
           <strong className="text-[var(--black)]">«Es algo más que el disfraz».</strong> Para Juanmi Armuña, su creador, Caballati representa los valores de deportividad y respeto al rival. Su sueño, decía en broma: «celebrar el ascenso y una Champions… lo primero ya lo hemos conseguido, lo segundo nunca se sabe».
         </p>

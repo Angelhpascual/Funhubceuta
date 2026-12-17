@@ -6,6 +6,7 @@ type MatchRow = {
   away_team: string
   result: string | null
   status: string
+  espn_event_id?: string | null
   [key: string]: unknown
 }
 
@@ -26,6 +27,8 @@ export function deduplicateMatches<T extends MatchRow>(rows: T[]): T[] {
   for (const r of rows) {
     const date = String(r.date).slice(0, 10)
     const idx = out.findIndex((o) => {
+      // Same ESPN event = same match, even if it was stored under two dates.
+      if (r.espn_event_id && o.espn_event_id === r.espn_event_id) return true
       if (String(o.date).slice(0, 10) !== date) return false
       const sameOrder = teamsMatch(o.home_team, r.home_team) && teamsMatch(o.away_team, r.away_team)
       const swapped = teamsMatch(o.home_team, r.away_team) && teamsMatch(o.away_team, r.home_team)

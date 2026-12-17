@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { getLocalLogo } from '@/data/teamLogos'
 import type { LiveMatch } from '@/domain/match/LiveMatch'
+import { getKickoffPhase } from '@/lib/kickoffPhase'
 
 function TeamCrest({ name, size = 52 }: { name: string; size?: number }) {
   const logo = getLocalLogo(name)
@@ -38,6 +39,7 @@ interface MatchBoardProps {
 export function MatchBoard({ match, loading = false, showLiveLink = false }: MatchBoardProps) {
   const isLive = match?.state === 'in'
   const isPost = match?.state === 'post'
+  const isUpcoming = match?.state === 'pre' && getKickoffPhase(match.startDate) === 'upcoming'
   const ceutaIsHome = match ? match.homeTeam.toLowerCase().includes('ceuta') : true
   const ceutaScore = match ? (ceutaIsHome ? match.homeScore : match.awayScore) : 0
   const rivalScore = match ? (ceutaIsHome ? match.awayScore : match.homeScore) : 0
@@ -59,7 +61,7 @@ export function MatchBoard({ match, loading = false, showLiveLink = false }: Mat
         ) : (
           <span className="inline-flex items-center gap-[6px] font-display text-[11px] font-extrabold tracking-[0.14em] uppercase text-white/60">
             <span className="w-[7px] h-[7px] rounded-full bg-white/40 inline-block" />
-            Día de partido
+            {isUpcoming ? 'Próximo partido' : 'Día de partido'}
           </span>
         )}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -88,13 +90,14 @@ export function MatchBoard({ match, loading = false, showLiveLink = false }: Mat
               <div className="font-display font-black text-[48px] leading-none tracking-[0.02em]">
                 {isLive || isPost
                   ? <>{match!.homeScore}<span className="text-white/30">–</span>{match!.awayScore}</>
+                  : isUpcoming ? <span className="text-white/30">VS</span>
                   : <>0<span className="text-white/30">–</span>0</>
                 }
               </div>
               {isLive && match!.clock && (
                 <div className="inline-flex items-center gap-[6px] mt-[6px]">
                   <span className="w-[6px] h-[6px] rounded-full bg-[var(--gold)] inline-block animate-pulse" />
-                  <span className="font-display font-extrabold text-[14px] text-[var(--gold)]">{match!.clock}&apos;</span>
+                  <span className="font-display font-extrabold text-[14px] text-[var(--gold)]">{match!.clock}</span>
                 </div>
               )}
               {isPost && (
@@ -102,7 +105,7 @@ export function MatchBoard({ match, loading = false, showLiveLink = false }: Mat
                   {ceutaScore > rivalScore ? '¡Victoria! 🏆' : ceutaScore < rivalScore ? 'Derrota' : 'Empate'}
                 </div>
               )}
-              {!isLive && !isPost && (
+              {!isLive && !isPost && !isUpcoming && (
                 <div className="mt-[6px] font-display text-[10px] font-bold uppercase tracking-[0.12em] text-white/35">
                   Esperando alineaciones
                 </div>

@@ -8,6 +8,8 @@ export interface EspnMatchResult {
   awayTeam: string
   homeScore: number
   awayScore: number
+  completed: boolean
+  startDate: string
 }
 
 // Looks up a single match by its ESPN event id, independent of today's
@@ -33,5 +35,7 @@ export async function fetchEspnMatchResult(espnEventId: string): Promise<EspnMat
     awayTeam: core.awayTeam,
     homeScore: core.homeScore,
     awayScore: core.awayScore,
+    completed: core.completed,
+    startDate: core.startDate,
   }
 }

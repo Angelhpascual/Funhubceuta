@@ -3,6 +3,7 @@ import {
   upsertSubscription,
   deleteSubscription,
 } from '@/infrastructure/supabase/PushSubscriptionsRepository'
+import { apiError } from '@/lib/apiError'
 import { getAppEnv } from '@/lib/appEnv'
 
 export async function POST(request: Request) {
@@ -23,8 +24,7 @@ export async function POST(request: Request) {
     })
     return NextResponse.json({ ok: true })
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err)
-    return NextResponse.json({ error: msg }, { status: 500 })
+    return apiError(err)
   }
 }
 

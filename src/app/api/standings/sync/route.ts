@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { Receiver } from '@upstash/qstash'
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
 import { StandingsSupabaseRepository } from '@/infrastructure/supabase/StandingsSupabaseRepository'
@@ -85,6 +86,8 @@ async function syncFromEspnSafe() {
   const t0 = Date.now()
   try {
     const count = await syncFromEspn(CURRENT_SEASON)
+    revalidatePath('/clasificacion')
+    revalidatePath('/club')
     await logCron('standings-sync', 'success', Date.now() - t0, { teams: count })
     return count
   } catch (err) {
