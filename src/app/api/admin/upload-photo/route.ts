@@ -1,13 +1,8 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
 import { checkAdminAuth, unauthorizedResponse } from '@/infrastructure/admin/auth'
+import { supabaseAdmin } from '@/infrastructure/supabase/adminClient'
 import { withApi } from '@/lib/apiError'
 import { stripAccents } from '@/lib/stripAccents'
-
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
 
 export const POST = withApi(async (request: Request) => {
   if (!(await checkAdminAuth())) return unauthorizedResponse()

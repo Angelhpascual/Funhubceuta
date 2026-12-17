@@ -1,13 +1,7 @@
-import { createClient } from '@supabase/supabase-js'
 import { createHash } from 'crypto'
+import { supabaseAdmin } from '@/infrastructure/supabase/adminClient'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { decodeEntities } from '@/lib/decodeEntities'
-
-// Use service role key for storage uploads
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://placeholder.supabase.co',
-  process.env.SUPABASE_SERVICE_ROLE_KEY ?? 'placeholder'
-)
 
 const BUCKET = 'news-images'
 export const PLAYER_BUCKET = 'player-photos'

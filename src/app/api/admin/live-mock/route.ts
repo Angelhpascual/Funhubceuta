@@ -24,7 +24,7 @@ async function getNextMatch(): Promise<{ homeTeam: string; awayTeam: string; ven
   }
 }
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://placeholder.supabase.co'
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co'
 const PHOTO_BASE = `${SUPABASE_URL}/storage/v1/object/public/player-photos/players`
 const CEUTA_PHOTOS: Record<string, string> = {
   'Pedro López':   `${PHOTO_BASE}/13b9af2f-c17b-45c3-a5bb-3a27c0831944.webp`,

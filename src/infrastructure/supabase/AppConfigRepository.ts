@@ -1,8 +1,8 @@
 import { supabaseAdmin } from './adminClient'
 import { getAppEnv } from '@/lib/appEnv'
 
-// Preview and local share the production database. Their keys get a prefix so
-// that trying out live mode there never switches it on for real fans.
+// Preview and local have no database of their own. If they are ever pointed at
+// the production one, this prefix keeps a live mode test from reaching real fans.
 const DEV_PREFIX = 'dev:'
 
 // Plain data, useful in a preview that has none of its own.
@@ -10,7 +10,12 @@ const SHARED_WITH_DEV = new Set(['ceuta_form', 'ceuta_leaders', 'mercado_active'
 
 const scopedKey = (key: string) => (getAppEnv() === 'production' ? key : `${DEV_PREFIX}${key}`)
 
+// Without a database, preview and local behave as if nothing were set. In
+// production a missing URL is a fault and must still surface as an error.
+const hasNoDatabase = () => getAppEnv() !== 'production' && !process.env.NEXT_PUBLIC_SUPABASE_URL
+
 async function readValue(key: string): Promise<string | null> {
+  if (hasNoDatabase()) return null
   const { data, error } = await supabaseAdmin.from('app_config').select('value').eq('key', key).maybeSingle()
   // "Not readable" must not look like "not set": the live cron would take it
   // for a match that has not started and send the kickoff push again.
