@@ -89,7 +89,7 @@ export function PredictionAdmin() {
       <div className="font-display text-[13px] font-bold uppercase tracking-widest text-ceuta-muted">Predicción de resultado</div>
 
       {msg && (
-        <div className={`text-[12px] font-semibold rounded-xl px-3 py-2 ${msg.startsWith('✅') ? 'bg-[#E7F6EC] text-[#1E9E4B]' : 'bg-red-50 text-ceuta-red'}`}>
+        <div className={`text-[12px] font-semibold rounded-xl px-3 py-2 ${msg.startsWith('✅') ? 'bg-ceuta-green-soft text-ceuta-green' : 'bg-red-50 text-ceuta-red'}`}>
           {msg}
         </div>
       )}
@@ -199,7 +199,7 @@ export function PredictionAdmin() {
               {activeSession.jornada && <div className={`font-display text-[11px] mt-0.5 ${activeSession.status !== 'pending' ? 'text-white/50' : 'text-ceuta-muted'}`}>{activeSession.jornada}</div>}
             </div>
             <span className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full font-display text-[10px] font-bold tracking-[0.1em] uppercase ${
-              activeSession.status === 'open' ? 'bg-[#1E9E4B] text-white' :
+              activeSession.status === 'open' ? 'bg-ceuta-green text-white' :
               activeSession.status === 'closed' ? 'bg-white/10 text-white/70' :
               'bg-ceuta-bg-mid text-ceuta-muted'
             }`}>
@@ -210,7 +210,7 @@ export function PredictionAdmin() {
 
           {activeSession.status === 'pending' && (
             <button type="button"
-              className="w-full py-2.5 rounded-xl font-display text-[12px] font-bold tracking-[0.08em] uppercase bg-[#1E9E4B] text-white disabled:opacity-40 transition-opacity"
+              className="w-full py-2.5 rounded-xl font-display text-[12px] font-bold tracking-[0.08em] uppercase bg-ceuta-green text-white disabled:opacity-40 transition-opacity"
               disabled={busy}
               onClick={() => apiCall('/api/admin/predictions/session', 'PUT', { sessionId: activeSession.id, action: 'open' })}
             >
@@ -225,18 +225,18 @@ export function PredictionAdmin() {
                 <div className="flex-1">
                   <div className="text-[9px] text-ceuta-muted mb-1">{activeSession.match_meta?.home.name ?? 'Local'}</div>
                   <div className="flex items-center gap-1.5">
-                    <button type="button" className="w-7 h-7 rounded-full border border-ceuta-border text-[14px] font-bold" onClick={() => setHomeResult(h => Math.max(0, h - 1))}>−</button>
+                    <button type="button" aria-label="Quitar un gol al local" className="size-10 rounded-full border border-ceuta-border text-[14px] font-bold" onClick={() => setHomeResult(h => Math.max(0, h - 1))}>−</button>
                     <div className="w-10 h-10 rounded-[8px] bg-ceuta-black text-white flex items-center justify-center font-black text-[18px]">{homeResult}</div>
-                    <button type="button" className="w-7 h-7 rounded-full border border-ceuta-border text-[14px] font-bold" onClick={() => setHomeResult(h => Math.min(9, h + 1))}>+</button>
+                    <button type="button" aria-label="Sumar un gol al local" className="size-10 rounded-full border border-ceuta-border text-[14px] font-bold" onClick={() => setHomeResult(h => Math.min(9, h + 1))}>+</button>
                   </div>
                 </div>
                 <div className="text-[18px] font-black text-ceuta-muted pb-2">:</div>
                 <div className="flex-1">
                   <div className="text-[9px] text-ceuta-muted mb-1">{activeSession.match_meta?.away.name ?? 'Visitante'}</div>
                   <div className="flex items-center gap-1.5">
-                    <button type="button" className="w-7 h-7 rounded-full border border-ceuta-border text-[14px] font-bold" onClick={() => setAwayResult(a => Math.max(0, a - 1))}>−</button>
+                    <button type="button" aria-label="Quitar un gol al visitante" className="size-10 rounded-full border border-ceuta-border text-[14px] font-bold" onClick={() => setAwayResult(a => Math.max(0, a - 1))}>−</button>
                     <div className="w-10 h-10 rounded-[8px] bg-ceuta-black text-white flex items-center justify-center font-black text-[18px]">{awayResult}</div>
-                    <button type="button" className="w-7 h-7 rounded-full border border-ceuta-border text-[14px] font-bold" onClick={() => setAwayResult(a => Math.min(9, a + 1))}>+</button>
+                    <button type="button" aria-label="Sumar un gol al visitante" className="size-10 rounded-full border border-ceuta-border text-[14px] font-bold" onClick={() => setAwayResult(a => Math.min(9, a + 1))}>+</button>
                   </div>
                 </div>
               </div>
@@ -324,7 +324,7 @@ export function PredictionAdmin() {
                         <div className="flex items-center gap-2.5">
                           <span className="font-display font-black text-[12px] text-ceuta-black">{v.home_score}—{v.away_score}</span>
                           <span className={`font-display text-[11px] font-bold px-2 py-0.5 rounded-lg ${
-                            v.points === 50 ? 'bg-[#E7F6EC] text-[#1E9E4B]' :
+                            v.points === 50 ? 'bg-ceuta-green-soft text-ceuta-green' :
                             v.points === 15 ? 'bg-amber-50 text-amber-700' :
                             'bg-ceuta-bg-mid text-ceuta-muted'
                           }`}>

@@ -80,7 +80,7 @@ export function NextMatchBanner({ match }: { match: NextMatchData }) {
             <div className="font-display font-black text-[14px] uppercase tracking-[0.03em] leading-tight">
               {shortName(homeTeam)}
             </div>
-            <div className="font-display text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/40 mt-0.5">
+            <div className="font-display text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/60 mt-0.5">
               Local
             </div>
           </div>
@@ -93,11 +93,11 @@ export function NextMatchBanner({ match }: { match: NextMatchData }) {
             {dateLabel}
           </div>
           {hasTime ? (
-            <div className="font-display font-black text-[27px] text-[var(--gold,#FFD700)] leading-none mt-[2px]">
+            <div className="font-display font-black text-[27px] text-[var(--gold)] leading-none mt-[2px]">
               {time} <span className="text-[12px] font-bold text-white/50">h</span>
             </div>
           ) : (
-            <div className="mt-1 inline-block font-display text-[8.5px] font-bold uppercase tracking-[0.08em] bg-[#FFF6CC] text-[#8A6D00] rounded-[3px] px-[6px] py-[2px]">
+            <div className="mt-1 inline-block font-display text-[8.5px] font-bold uppercase tracking-[0.08em] bg-ceuta-gold-soft text-ceuta-gold-dark rounded-[3px] px-[6px] py-[2px]">
               Por confirmar
             </div>
           )}
@@ -110,7 +110,7 @@ export function NextMatchBanner({ match }: { match: NextMatchData }) {
             <div className="font-display font-black text-[14px] uppercase tracking-[0.03em] leading-tight">
               {shortName(awayTeam)}
             </div>
-            <div className="font-display text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/40 mt-0.5">
+            <div className="font-display text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/60 mt-0.5">
               Visitante
             </div>
           </div>

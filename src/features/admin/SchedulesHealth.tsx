@@ -54,7 +54,7 @@ export function SchedulesHealth() {
   return (
     <div className="space-y-2.5">
       <div className="flex items-center gap-2">
-        <span className={`w-[6px] h-[6px] rounded-full shrink-0 ${allOk ? 'bg-[#1E9E4B]' : 'bg-ceuta-red'}`} />
+        <span className={`w-[6px] h-[6px] rounded-full shrink-0 ${allOk ? 'bg-ceuta-green' : 'bg-ceuta-red'}`} />
         <span className="font-display text-[11px] font-bold tracking-[0.08em] uppercase text-ceuta-black">
           {allOk ? 'Todos los crons activos' : `${health.missing.length + health.unexpected.length} incidencias`}
         </span>

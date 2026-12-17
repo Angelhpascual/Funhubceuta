@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 import { ESPN_SCOREBOARD, ESPN_SUMMARY } from '@/lib/constants'
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
 import { getConfig, setConfig, deleteConfig } from '@/infrastructure/supabase/AppConfigRepository'
@@ -75,7 +75,7 @@ export async function GET() {
   }
 
   // Serve from Supabase cache if fresh (< 55s) — avoids hitting ESPN on every user request
-  const cachedRaw = await getConfig('live_espn_cache')
+  const cachedRaw = await getConfig('live_espn_cache').catch(() => null)
   if (cachedRaw) {
     try {
       const cached = JSON.parse(cachedRaw)
@@ -242,7 +242,14 @@ export async function GET() {
   }
 
   // Write enriched result to Supabase cache so next requests skip ESPN
-  void setConfig('live_espn_cache', JSON.stringify({ ...match, _cachedAt: new Date().toISOString() }))
+  // after(): the function may be frozen as soon as it answers, dropping the write.
+  after(async () => {
+    try {
+      await setConfig('live_espn_cache', JSON.stringify({ ...match, _cachedAt: new Date().toISOString() }))
+    } catch (err) {
+      console.error('[live] cache', err)
+    }
+  })
 
   return NextResponse.json({ match }, cacheHeaders())
 }

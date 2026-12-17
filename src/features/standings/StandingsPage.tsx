@@ -203,7 +203,7 @@ export function StandingsPage({ entries = [], previousEntries = [], form = [] }:
                 ].map((t) => (
                   <button type="button"
                     key={t.id}
-                    className={`chip ${tab === t.id ? 'active' : ''}`}
+                    className={`chip ${tab === t.id ? 'active' : ''}`} aria-pressed={tab === t.id}
                     onClick={() => setTab(t.id)}
                   >
                     {t.l}
@@ -249,7 +249,7 @@ export function StandingsPage({ entries = [], previousEntries = [], form = [] }:
             ].map((t) => (
               <button type="button"
                 key={t.id}
-                className={`chip ${tab === t.id ? 'active' : ''}`}
+                className={`chip ${tab === t.id ? 'active' : ''}`} aria-pressed={tab === t.id}
                 onClick={() => setTab(t.id)}
               >
                 {t.l}

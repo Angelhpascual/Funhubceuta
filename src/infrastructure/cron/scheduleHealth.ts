@@ -3,7 +3,7 @@ import { Client } from '@upstash/qstash'
 // The cron routes expected to run on a recurring QStash schedule. Kept as a
 // manual list (not derived from the filesystem) because not every route
 // under src/app/api/cron is meant to be scheduled — some only ever run via
-// the admin "sync now" button (see trigger/route.ts's callDirect actions).
+// the admin "sync now" button (see trigger/route.ts's callCron actions).
 export const EXPECTED_CRON_PATHS = [
   '/api/cron/news',
   '/api/cron/close-finished-matches',

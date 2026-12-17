@@ -74,14 +74,14 @@ function MatchEvents({ events }: { events: LiveMatch['events'] }) {
                 <span className="font-display text-[12px] font-semibold text-white/90">
                   {ev.playerName.split(' ').pop()}
                 </span>
-                <span className="font-display text-[10px] text-white/40">{ev.minute}</span>
+                <span className="font-display text-[10px] text-white/60">{ev.minute}</span>
               </>
             )}
           </div>
           <div className="flex items-center justify-end gap-1">
             {ev.team === 'away' && (
               <>
-                <span className="font-display text-[10px] text-white/40">{ev.minute}</span>
+                <span className="font-display text-[10px] text-white/60">{ev.minute}</span>
                 <span className="font-display text-[12px] font-semibold text-white/90">
                   {ev.playerName.split(' ').pop()}
                 </span>

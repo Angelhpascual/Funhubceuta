@@ -101,12 +101,12 @@ export function MatchBoard({ match, loading = false, showLiveLink = false }: Mat
                 </div>
               )}
               {isPost && (
-                <div className="mt-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-white/40">
+                <div className="mt-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-white/60">
                   {ceutaScore > rivalScore ? '¡Victoria! 🏆' : ceutaScore < rivalScore ? 'Derrota' : 'Empate'}
                 </div>
               )}
               {!isLive && !isPost && !isUpcoming && (
-                <div className="mt-[6px] font-display text-[10px] font-bold uppercase tracking-[0.12em] text-white/35">
+                <div className="mt-[6px] font-display text-[10px] font-bold uppercase tracking-[0.12em] text-white/60">
                   Esperando alineaciones
                 </div>
               )}

@@ -76,11 +76,16 @@ export class MatchesSupabaseRepository {
 
     // Used to decide whether this scrape looks complete enough to prune
     // stale fixtures below, and (if not) to leave existing rows alone.
-    const { data: existingScheduled } = await supabaseAdmin
+    const { data: scheduled, error: scheduledError } = await supabaseAdmin
       .from('matches')
-      .select('id, external_id')
+      .select('id, external_id, date')
       .eq('status', 'scheduled')
-    const existingCount = existingScheduled?.length ?? 0
+    if (scheduledError) throw new Error(`Failed to read scheduled matches: ${scheduledError.message}`)
+    // The scraper only returns the next few fixtures: it says nothing about
+    // those after the last one, so they are neither counted nor pruned.
+    const lastScraped = matches.map((m) => m.date).sort().at(-1)!
+    const existingInRange = (scheduled ?? []).filter((row) => String(row.date).slice(0, 10) <= lastScraped)
+    const existingCount = existingInRange.length
 
     // Upsert (not delete-then-insert): a partial scrape — ESPN hiccup,
     // only 3 of the usual ~10 upcoming fixtures returned — must never wipe
@@ -111,22 +116,24 @@ export class MatchesSupabaseRepository {
     const looksComplete = existingCount === 0 || matches.length >= existingCount / 2
     if (looksComplete) {
       const scrapedIds = new Set(matches.map(externalIdFor))
-      const staleIds = (existingScheduled ?? [])
+      const staleIds = existingInRange
         .filter((row) => !scrapedIds.has(row.external_id))
         .map((row) => row.id)
       if (staleIds.length > 0) {
-        await supabaseAdmin.from('matches').delete().in('id', staleIds)
+        const { error: pruneError } = await supabaseAdmin.from('matches').delete().in('id', staleIds)
+        if (pruneError) throw new Error(`Failed to prune matches: ${pruneError.message}`)
       }
     }
   }
 
   async fetchBySeason(season: string, limit = 60) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('matches')
       .select('id, external_id, home_team, away_team, date, time, weekday, is_home, tickets_url, status, season, competition, home_score, away_score, result, espn_event_id, matchday')
       .eq('season', season)
       .order('date', { ascending: false })
       .limit(limit)
+    if (error) console.error('[matches] fetchBySeason', error)
     return deduplicateMatches(data ?? [])
   }
 
@@ -143,11 +150,16 @@ export class MatchesSupabaseRepository {
   }
 
   async fetchByEspnId(espnId: string): Promise<{ date: string; time: string } | null> {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('matches')
       .select('date, time')
       .eq('espn_event_id', espnId)
+      // Not maybeSingle() alone: it fails when a match is stored twice.
+      .order('date', { ascending: false })
+      .limit(1)
       .maybeSingle()
+    // Callers fall back to ESPN's own kickoff, so this is not fatal.
+    if (error) console.error('[matches] fetchByEspnId', error)
     return data ?? null
   }
 
@@ -210,7 +222,7 @@ export class MatchesSupabaseRepository {
     Array<{ espnEventId: string; homeTeam: string; awayTeam: string; date: string; time: string }>
   > {
     const today = new Date().toISOString().split('T')[0]
-    const { data } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from('matches')
       .select('home_team, away_team, date, time, espn_event_id')
       .eq('status', 'scheduled')
@@ -225,6 +237,7 @@ export class MatchesSupabaseRepository {
       // a same-day match still mid-play is simply skipped, same as before.
       .lte('date', today)
       .not('espn_event_id', 'is', null)
+    if (error) throw new Error(`Failed to read unfinished matches: ${error.message}`)
     return (data ?? []).map((m) => ({
       espnEventId: m.espn_event_id as string,
       homeTeam: m.home_team,

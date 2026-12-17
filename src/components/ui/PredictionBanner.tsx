@@ -1,11 +1,13 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { PredictionSheet } from './PredictionSheet'
-import { supabase } from '@/infrastructure/supabase/client'
+import dynamic from 'next/dynamic'
+import { poll } from '@/lib/poll'
 import type { PredictionSession, UserPrediction } from '@/domain/predictions/PredictionSession'
 import { getLocalLogo } from '@/data/teamLogos'
 import { getFingerprint } from '@/lib/fingerprint'
+
+const PredictionSheet = dynamic(() => import('./PredictionSheet').then((m) => m.PredictionSheet))
 
 const IconTrophy = () => (
   <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
@@ -21,25 +23,16 @@ export function PredictionBanner() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/predictions/active?fp=${fp}`)
+      const res = await fetch('/api/predictions/active', { headers: { 'x-fingerprint': fp } })
       const data = await res.json()
       setSession(data.session)
       setMine(data.mine)
     } catch { /* ignore */ }
   }, [fp])
 
-  useEffect(() => {
-    load()
-    const channel = supabase
-      .channel('prediction_sessions_status')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'prediction_sessions' }, () => load())
-      .subscribe()
-    // No session → check every 10 min (realtime fires if one opens); closed → 2 min; open → 1 min
-    const interval = !session ? 600_000 : session.status === 'closed' ? 120_000 : 60_000
-    const id = setInterval(load, interval)
-    return () => { supabase.removeChannel(channel); clearInterval(id) }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [load])
+  // Often while there is something to play, rarely otherwise
+  const active = !!session && session.status !== 'closed'
+  useEffect(() => poll(load, active ? 60_000 : 300_000), [load, active])
 
   if (!session || session.status === 'pending') return null
 

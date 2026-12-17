@@ -1,18 +1,25 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+vi.mock('@/infrastructure/admin/auth', () => ({ checkAdminAuth: vi.fn(), revokeAdminSessions: vi.fn() }))
+
+import { checkAdminAuth, revokeAdminSessions } from '@/infrastructure/admin/auth'
 import { POST } from '../route'
 
+beforeEach(() => { vi.resetAllMocks() })
+
 describe('POST /api/admin/logout', () => {
-  it('returns ok:true', async () => {
+  it('closes every session and clears the cookie', async () => {
+    vi.mocked(checkAdminAuth).mockResolvedValue(true)
     const res = await POST()
-    expect(res.status).toBe(200)
-    const body = await res.json()
-    expect(body.ok).toBe(true)
+    expect((await res.json()).ok).toBe(true)
+    expect(revokeAdminSessions).toHaveBeenCalled()
+    expect(res.headers.get('Set-Cookie')).toContain('admin_session=')
+    expect(res.headers.get('Set-Cookie')).toContain('Max-Age=0')
   })
 
-  it('clears admin_session cookie', async () => {
-    const res = await POST()
-    const cookie = res.headers.get('Set-Cookie') ?? ''
-    expect(cookie).toContain('admin_session=')
-    expect(cookie).toContain('Max-Age=0')
+  it('does not let a stranger close the admin sessions', async () => {
+    vi.mocked(checkAdminAuth).mockResolvedValue(false)
+    await POST()
+    expect(revokeAdminSessions).not.toHaveBeenCalled()
   })
 })

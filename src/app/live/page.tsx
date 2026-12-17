@@ -5,6 +5,7 @@ import type { LiveMatch, LineupPlayer as LiveLineupPlayer } from '@/domain/match
 import type { MatchLineup, LineupPlayer } from '@/domain/match/Lineup'
 import { LineupField } from '@/features/matches/LineupField'
 import { MatchBoard } from '@/components/ui/MatchBoard'
+import { poll } from '@/lib/poll'
 import { getKickoffPhase, formatKickoff } from '@/lib/kickoffPhase'
 
 // Convierte la alineación live (posiciones simples) al formato que espera LineupField
@@ -105,7 +106,6 @@ export default function LivePage() {
   const [goalFlash, setGoalFlash] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const prevScoreRef = useRef('')
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const touchStartY = useRef(0)
   const ptrActive = useRef(false)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -127,16 +127,14 @@ export default function LivePage() {
       }
       setMatch(m)
       setLoading(false)
+    } catch {
+      // Offline for a moment: keep what is on screen, the next round retries
     } finally {
       if (showRefreshing) setTimeout(() => setRefreshing(false), 400)
     }
   }
 
-  useEffect(() => {
-    fetchMatch()
-    intervalRef.current = setInterval(() => fetchMatch(), POLL_MS)
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
-  }, [])
+  useEffect(() => poll(() => fetchMatch(), POLL_MS), [])
 
   useEffect(() => {
     const el = scrollRef.current

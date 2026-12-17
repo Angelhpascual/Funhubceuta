@@ -1,19 +1,23 @@
 @import 'tailwindcss';
 
 /* ════════ TAILWIND 4 THEME TOKENS ════════ */
+/* Same palette as :root below: change the colors there. */
 @theme {
-  --color-ceuta-red: #d62027;
-  --color-ceuta-red-dark: #a8161c;
-  --color-ceuta-red-soft: #ffe9ea;
-  --color-ceuta-gold: #f2c300;
-  --color-ceuta-gold-soft: #fff6cc;
-  --color-ceuta-black: #0a0a0a;
-  --color-ceuta-white: #ffffff;
-  --color-ceuta-bg: #ffffff;
-  --color-ceuta-bg-soft: #f5f4f1;
-  --color-ceuta-bg-mid: #eceae4;
-  --color-ceuta-muted: #6e6e6e;
-  --color-ceuta-border: #e4e1da;
+  --color-ceuta-red: var(--red);
+  --color-ceuta-red-dark: var(--red-dark);
+  --color-ceuta-red-soft: var(--red-soft);
+  --color-ceuta-gold: var(--gold);
+  --color-ceuta-gold-soft: var(--gold-soft);
+  --color-ceuta-black: var(--black);
+  --color-ceuta-white: var(--white);
+  --color-ceuta-bg: var(--bg);
+  --color-ceuta-bg-soft: var(--bg-soft);
+  --color-ceuta-bg-mid: var(--bg-mid);
+  --color-ceuta-muted: var(--muted);
+  --color-ceuta-border: var(--border);
+  --color-ceuta-green: var(--green);
+  --color-ceuta-green-soft: var(--green-soft);
+  --color-ceuta-gold-dark: var(--gold-dark);
 
   --font-display: var(--font-barlow-condensed), 'Barlow Condensed', sans-serif;
   --font-body: var(--font-barlow), 'Barlow', sans-serif;
@@ -30,6 +34,9 @@
   --red-soft: #fce9ea; /* Fondo fila AD Ceuta en tabla */
   --gold: #f4c300; /* SOLO logros y ascenso directo */
   --gold-soft: #fff6cc;
+  --gold-dark: #7a6100; /* Texto dorado legible sobre fondo claro */
+  --green: #1e7f47; /* Confirmación: guardado, publicado, voto registrado */
+  --green-soft: #e4f3ea;
   --black: #0e0e0e; /* Texto principal / superficies oscuras */
   --white: #ffffff;
 
@@ -113,7 +120,7 @@ body {
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
 }
 
-/* In the base layer so Tailwind utilities on a button can override it. */
+/* In the base layer so Tailwind utilities on a button or link can override it. */
 @layer base {
   button {
     cursor: pointer;
@@ -122,10 +129,10 @@ body {
     font-family: inherit;
     color: inherit;
   }
-}
-a {
-  color: inherit;
-  text-decoration: none;
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 img {
   display: block;
@@ -664,7 +671,7 @@ img {
 }
 .clas-hero-title em {
   font-style: normal;
-  color: var(--gold);
+  color: var(--red);
 }
 
 .clas-mine-card {
@@ -865,7 +872,7 @@ img {
   margin-top: 10px;
   position: relative;
 }
-.hist-hero-title em { font-style: normal; color: var(--gold); }
+.hist-hero-title em { font-style: normal; color: var(--red); }
 .hist-hero-sub {
   margin-top: 12px;
   font-size: 14px;
@@ -1242,6 +1249,7 @@ img {
 }
 .chip {
   flex-shrink: 0;
+  min-height: 40px;
   padding: 6px 14px;
   font-family: var(--font-display);
   font-size: 12px;
@@ -1996,7 +2004,7 @@ img {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted-2);
+  color: var(--muted);
   margin-top: 5px;
 }
 
@@ -2189,7 +2197,7 @@ img {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted-2);
+  color: var(--muted);
   margin-top: 6px;
 }
 
@@ -2609,7 +2617,7 @@ img {
 .mvp-sheet-title{font-family:var(--font-display);font-weight:900;font-size:21px;letter-spacing:0.01em;
   text-transform:uppercase;}
 .mvp-sheet-title span{color:var(--red);}
-.mvp-close{width:30px;height:30px;border-radius:50%;background:var(--bg-mid);border:none;cursor:pointer;
+.mvp-close{width:44px;height:44px;margin:-7px -7px 0 0;border-radius:50%;background:var(--bg-mid);border:none;cursor:pointer;
   display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0;}
 .mvp-sheet-sub{font-family:var(--font-display);font-weight:600;font-size:12px;letter-spacing:0.04em;
   color:var(--muted);margin-top:4px;text-transform:uppercase;
@@ -2647,7 +2655,7 @@ img {
 .mvp-row .rw-main{flex:1;min-width:0;padding:12px 10px 12px 12px;}
 .mvp-row .rw-name{font-family:var(--font-display);font-weight:700;font-size:14.5px;letter-spacing:0.01em;
   text-transform:uppercase;display:flex;align-items:center;gap:6px;}
-.mvp-row .rw-dorsal{font-size:11px;color:var(--muted-2);font-weight:600;}
+.mvp-row .rw-dorsal{font-size:11px;color:var(--muted);font-weight:600;}
 .mvp-row .rw-pos{font-size:11.5px;color:var(--muted);margin-top:1px;}
 .mvp-row .rw-bar{height:6px;border-radius:3px;background:var(--bg-mid);margin-top:6px;overflow:hidden;}
 .mvp-row .rw-bar-fill{display:block;height:100%;width:var(--bar-w,0%);background:var(--black);border-radius:3px;transition:width .5s ease;}
@@ -2763,7 +2771,7 @@ img {
 .mvp-season{display:flex;flex-direction:column;gap:8px;}
 .mvp-srow{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--border);
   border-radius:13px;padding:11px 13px;}
-.mvp-srow .sr-pos{width:26px;font-family:var(--font-display);font-weight:900;font-size:15px;color:var(--muted-2);text-align:center;flex-shrink:0;}
+.mvp-srow .sr-pos{width:26px;font-family:var(--font-display);font-weight:900;font-size:15px;color:var(--muted);text-align:center;flex-shrink:0;}
 .mvp-srow.top1 .sr-pos{color:var(--gold);}
 .mvp-srow.top2 .sr-pos{color:#b7b7b7;}
 .mvp-srow.top3 .sr-pos{color:#c08a52;}
@@ -2777,7 +2785,7 @@ img {
 .mvp-srow .sr-star{font-size:10px;line-height:1;}
 .mvp-srow .sr-wins-label{font-size:10px;color:var(--muted);font-weight:600;}
 .mvp-srow .sr-pts{font-family:var(--font-display);font-weight:800;font-size:15px;text-align:right;flex-shrink:0;}
-.mvp-srow .sr-pts span{display:block;font-size:8px;font-weight:700;letter-spacing:0.08em;color:var(--muted-2);text-transform:uppercase;}
+.mvp-srow .sr-pts span{display:block;font-size:8px;font-weight:700;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;}
 
 /* ——— antes state ——— */
 .mvp-before{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 10px 8px;}
@@ -2868,7 +2876,7 @@ img {
 .pred-sheet-title{font-family:var(--font-display);font-weight:900;font-size:21px;letter-spacing:0.01em;
   text-transform:uppercase;}
 .pred-sheet-title span{color:var(--red);}
-.pred-close{width:30px;height:30px;border-radius:50%;background:var(--bg-mid);border:none;cursor:pointer;
+.pred-close{width:44px;height:44px;margin:-7px -7px 0 0;border-radius:50%;background:var(--bg-mid);border:none;cursor:pointer;
   display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0;}
 .pred-sheet-sub{font-family:var(--font-display);font-weight:600;font-size:12px;letter-spacing:0.04em;
   color:var(--muted);margin-top:4px;text-transform:uppercase;display:flex;align-items:center;gap:5px;}
@@ -2894,14 +2902,14 @@ img {
 .pred-picker-badge{width:44px;height:44px;border-radius:50%;object-fit:contain;padding:4px;}
 .pred-picker-badge.sm{width:36px;height:36px;padding:4px;}
 .pred-picker-badge-empty{display:block;width:44px;height:44px;}
-.pred-step-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--border);background:var(--white);
+.pred-step-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border);background:var(--white);
   color:var(--black);display:flex;align-items:center;justify-content:center;cursor:pointer;}
 .pred-step-btn svg{width:16px;height:16px;}
 .pred-step-value{width:64px;height:72px;border-radius:14px;background:var(--black);color:#fff;
   display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:40px;}
 .pred-picker-colon{font-family:var(--font-display);font-weight:900;font-size:26px;color:var(--muted-2);
-  /* align colon with score boxes: logo(56)+gap(10)+name(26)+gap(10)+btn(38)+gap(10) = 150px from top */
-  padding-top:150px;align-self:flex-start;flex-shrink:0;}
+  /* align colon with score boxes: logo(56)+gap(10)+name(26)+gap(10)+btn(44)+gap(10) = 156px from top */
+  padding-top:156px;align-self:flex-start;flex-shrink:0;}
 
 /* ——— marcador enviado / resultado ——— */
 .pred-submitted-label{font-family:var(--font-display);font-weight:700;font-size:11px;letter-spacing:0.12em;
@@ -2919,7 +2927,7 @@ img {
   padding-top:14px;border-top:1px dashed var(--border);}
 .pred-vs-col{text-align:center;}
 .pred-vs-label{font-family:var(--font-display);font-weight:700;font-size:9.5px;letter-spacing:0.1em;
-  text-transform:uppercase;color:var(--muted-2);margin-bottom:5px;}
+  text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
 .pred-vs-score{font-family:var(--font-display);font-weight:900;font-size:22px;color:var(--black);}
 .pred-vs-score.mine{color:#7A6100;}
 
@@ -2957,7 +2965,7 @@ img {
 .pred-season{display:flex;flex-direction:column;gap:8px;}
 .pred-srow{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--border);
   border-radius:13px;padding:11px 13px;}
-.pred-sr-pos{width:26px;font-family:var(--font-display);font-weight:900;font-size:15px;color:var(--muted-2);
+.pred-sr-pos{width:26px;font-family:var(--font-display);font-weight:900;font-size:15px;color:var(--muted);
   text-align:center;flex-shrink:0;}
 .pred-srow.top1 .pred-sr-pos{color:var(--gold);}
 .pred-srow.top2 .pred-sr-pos{color:#B7B7B7;}
@@ -2967,7 +2975,7 @@ img {
   text-transform:uppercase;}
 .pred-sr-exact{font-size:11px;color:var(--muted);margin-top:1px;}
 .pred-sr-pts{font-family:var(--font-display);font-weight:800;font-size:16px;text-align:right;}
-.pred-sr-pts span{display:block;font-size:8.5px;font-weight:700;letter-spacing:0.08em;color:var(--muted-2);
+.pred-sr-pts span{display:block;font-size:8.5px;font-weight:700;letter-spacing:0.08em;color:var(--muted);
   text-transform:uppercase;}
 
 /* ——— estado vacío ——— */
@@ -2989,3 +2997,15 @@ img {
   background:var(--white);font-family:var(--font-display);font-weight:700;font-size:16px;text-align:center;
   letter-spacing:0.02em;outline:none;transition:border-color .15s;}
 .pred-nickname-input:focus{border-color:var(--red);}
+
+/* ════════ MENOS MOVIMIENTO ════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

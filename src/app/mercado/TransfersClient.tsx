@@ -82,7 +82,7 @@ function PlayerPhoto({ photoUrl, name, type }: { photoUrl: string | null; name: 
   const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
   const ringCls =
     type === 'in'    ? 'ring-2 ring-ceuta-black'  :
-    type === 'renew' ? 'ring-2 ring-[#1E7F47]'    :
+    type === 'renew' ? 'ring-2 ring-ceuta-green'    :
     type === 'out'   ? 'ring-2 ring-ceuta-red'    :
                        'ring-2 ring-ceuta-border'
 
@@ -114,7 +114,7 @@ function TransferCard({ t, type, idx }: { t: Transfer; type: Tab; idx: number })
   const exitRumor = type === 'rumor' && isExitRumor(t)
 
   const badgeCls = exitRumor ? 'bg-ceuta-bg-mid text-ceuta-muted' :
-    type === 'renew' ? 'bg-[#E4F3EA] text-[#1E7F47]'      :
+    type === 'renew' ? 'bg-ceuta-green-soft text-ceuta-green'      :
     type === 'in'    ? 'bg-ceuta-black text-white'          :
     type === 'out'   ? 'bg-ceuta-red-soft text-ceuta-red'   :
                        'bg-ceuta-bg-mid text-ceuta-muted'
@@ -138,7 +138,7 @@ function TransferCard({ t, type, idx }: { t: Transfer; type: Tab; idx: number })
     >
       {/* left colour bar */}
       <div className={`absolute bottom-0 left-0 top-0 w-1 ${
-        type === 'renew' ? 'bg-[#1E7F47]'   :
+        type === 'renew' ? 'bg-ceuta-green'   :
         type === 'in'    ? 'bg-ceuta-black'  :
         type === 'out'   ? 'bg-ceuta-red'    :
                            'bg-ceuta-gold'
@@ -155,7 +155,7 @@ function TransferCard({ t, type, idx }: { t: Transfer; type: Tab; idx: number })
             </div>
             <div className="mt-[7px] flex flex-wrap items-center gap-[7px]">
               <span className={`rounded-[4px] px-2 py-[3px] font-display text-[10px] font-bold uppercase tracking-[0.08em] ${
-                type === 'renew' ? 'bg-[#1E7F47] text-white'   :
+                type === 'renew' ? 'bg-ceuta-green text-white'   :
                 type === 'in'    ? 'bg-ceuta-black text-white'  :
                 type === 'out'   ? 'bg-ceuta-red text-white'    :
                                    'bg-ceuta-gold text-black'
@@ -187,7 +187,7 @@ function TransferCard({ t, type, idx }: { t: Transfer; type: Tab; idx: number })
               </div>
             </div>
             <div className={`flex size-[22px] shrink-0 items-center justify-center rounded-full ${
-              type === 'renew' ? 'bg-[#1E7F47] text-white'  :
+              type === 'renew' ? 'bg-ceuta-green text-white'  :
               type === 'in'    ? 'bg-ceuta-black text-white' :
               type === 'out'   ? 'bg-ceuta-red text-white'   :
                                  'bg-ceuta-gold text-black'
@@ -208,7 +208,7 @@ function TransferCard({ t, type, idx }: { t: Transfer; type: Tab; idx: number })
             </div>
             <span className={`ml-auto font-display text-[11px] font-bold uppercase tracking-[0.06em] ${
               t.reliability === 3 ? 'text-ceuta-red'   :
-              t.reliability === 2 ? 'text-[#c9a200]'   :
+              t.reliability === 2 ? 'text-ceuta-gold-dark'   :
                                     'text-ceuta-muted'
             }`}>
               {REL_TEXT[t.reliability] ?? ''}
@@ -301,7 +301,7 @@ export default function TransfersClient({ transfers }: { transfers: Transfer[] }
         <div
           className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px]"
           style={{
-            background: 'repeating-linear-gradient(-45deg, white 0 14px, #0A0A0A 14px 28px)',
+            background: 'repeating-linear-gradient(-45deg, white 0 14px, var(--black) 14px 28px)',
             clipPath: 'polygon(60px 0, 100% 0, 100% 100%, 0 100%)',
           }}
         />
@@ -311,7 +311,7 @@ export default function TransfersClient({ transfers }: { transfers: Transfer[] }
         </div>
         <div className="mt-2 font-display text-[38px] font-black uppercase leading-[0.95]">
           MERCADO DE<br />
-          <em className="not-italic text-ceuta-gold">FICHAJES</em>
+          <em className="not-italic text-ceuta-red">FICHAJES</em>
         </div>
       </div>
 
@@ -320,7 +320,7 @@ export default function TransfersClient({ transfers }: { transfers: Transfer[] }
         {TABS.map(t => {
           const active = tab === t.id
           const COLOR: Record<string, string> = {
-            renew: '#1E7F47',
+            renew: 'var(--green)',
             in:    'var(--black)',
             out:   'var(--red)',
             rumor: 'var(--gold)',

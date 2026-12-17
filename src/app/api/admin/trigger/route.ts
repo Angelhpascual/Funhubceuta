@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { checkAdminAuth, unauthorizedResponse } from '@/infrastructure/admin/auth'
-import { getAppEnv } from '@/lib/appEnv'
+import { callCron } from '@/infrastructure/cron/callCron'
 
 export const maxDuration = 60
 
@@ -8,7 +8,7 @@ export const maxDuration = 60
 //   - enqueueViaQStash: fire-and-forget through the real QStash queue. Use
 //     for anything that can run long (news/matches scraping) so a slow
 //     upstream site can't make this request itself time out.
-//   - callDirect: calls the cron route in-process via TEST_SECRET, skipping
+//   - callCron: calls the cron route in-process via TEST_SECRET, skipping
 //     QStash entirely. Required on preview deployments (QStash can't sign a
 //     request to a non-production URL), and also preferred when the admin
 //     needs the result synchronously (e.g. "sync now" buttons) rather than
@@ -35,28 +35,6 @@ async function enqueueViaQStash(path: string): Promise<{ queued: true }> {
     throw new Error(`QStash rechazó la petición (${res.status}): ${text.slice(0, 160)}`)
   }
   return { queued: true }
-}
-
-// Call a cron endpoint directly (bypasses QStash signature requirement)
-async function callDirect(path: string): Promise<Record<string, unknown>> {
-  const base = getAppEnv() === 'production'
-    ? (process.env.NEXT_PUBLIC_BASE_URL ?? 'https://adceutainfo.vercel.app')
-    : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : (process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000')
-  const secret = process.env.TEST_SECRET
-  if (!secret) throw new Error('TEST_SECRET no configurado')
-
-  const res = await fetch(`${base}${path}?secret=${secret}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: '{}',
-  })
-  if (!res.ok) {
-    const text = await res.text().catch(() => res.statusText)
-    throw new Error(`Error ${res.status}: ${text.slice(0, 200)}`)
-  }
-  return res.json()
 }
 
 // One-time setup: creates the QStash schedule for a new cron if it doesn't
@@ -86,14 +64,14 @@ const ACTIONS: Record<string, () => Promise<Record<string, unknown>>> = {
   matches: async () => enqueueViaQStash('/api/cron/matches'),
   'match-day': async () => enqueueViaQStash('/api/cron/match-day'),
   // Image backfills run directly — QStash signature fails on preview URLs
-  'backfill-news-images': async () => callDirect('/api/cron/backfill-images'),
-  'backfill-squad-photos': async () => callDirect('/api/cron/backfill-squad-photos'),
-  'backfill-transfer-photos': async () => callDirect('/api/cron/backfill-transfer-photos'),
+  'backfill-news-images': async () => callCron('/api/cron/backfill-images'),
+  'backfill-squad-photos': async () => callCron('/api/cron/backfill-squad-photos'),
+  'backfill-transfer-photos': async () => callCron('/api/cron/backfill-transfer-photos'),
   // Stats sync — run directly so the admin gets an immediate result
-  standings: async () => callDirect('/api/standings/sync'),
-  squad: async () => callDirect('/api/cron/squad'),
-  'player-stats': async () => callDirect('/api/cron/player-stats'),
-  'close-finished-matches': async () => callDirect('/api/cron/close-finished-matches'),
+  standings: async () => callCron('/api/standings/sync'),
+  squad: async () => callCron('/api/cron/squad'),
+  'player-stats': async () => callCron('/api/cron/player-stats'),
+  'close-finished-matches': async () => callCron('/api/cron/close-finished-matches'),
   'setup-close-finished-matches-schedule': async () =>
     ensureSchedule('close_finished_matches_qstash_schedule_id', '/api/cron/close-finished-matches', '*/20 * * * *'),
   // squad had no QStash schedule at all — it only ever ran from this admin

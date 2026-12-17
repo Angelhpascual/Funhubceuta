@@ -32,6 +32,14 @@ describe('verifyCronRequest', () => {
     expect(mockVerify).not.toHaveBeenCalled()
   })
 
+  it('accepts the secret in a header, where it stays out of access logs', async () => {
+    const request = (secret: string) =>
+      new Request('http://localhost/api/cron/foo', { method: 'POST', headers: { 'x-cron-secret': secret }, body: '{}' })
+    expect(await verifyCronRequest(request('test-secret'))).toBe(true)
+    mockVerify.mockResolvedValue(false)
+    expect(await verifyCronRequest(request('wrong'))).toBe(false)
+  })
+
   it('falls through to QStash verification when the secret does not match', async () => {
     mockVerify.mockResolvedValue(true)
     const result = await verifyCronRequest(makeReq({ secret: 'wrong', signature: 'sig' }))

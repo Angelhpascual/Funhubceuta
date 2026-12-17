@@ -58,12 +58,12 @@ function GrowthChart({ growth }: { growth: { month: string; subs: number }[] }) 
           <text key={i} x="38" y={[24,74,124,174,204][i]} textAnchor="end">{v >= 1000 ? (v/1000).toFixed(1).replace('.0','')+'k' : v}</text>
         ))}
       </g>
-      <polygon points={polyPts} fill="#C8102E" opacity="0.07" />
+      <polygon points={polyPts} fill="var(--red)" opacity="0.07" />
       {n > 1 && (
-        <polyline points={pts} fill="none" stroke="#C8102E" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        <polyline points={pts} fill="none" stroke="var(--red)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
       )}
       {growth.map((g, i) => (
-        <circle key={i} cx={XS[i]} cy={toY(g.subs)} r={i === n-1 ? 6 : 4.5} fill="#C8102E"
+        <circle key={i} cx={XS[i]} cy={toY(g.subs)} r={i === n-1 ? 6 : 4.5} fill="var(--red)"
           stroke={i === n-1 ? '#fff' : undefined} strokeWidth={i === n-1 ? 2.5 : undefined} />
       ))}
       <g fontFamily="Barlow Condensed" fontWeight="700" fontSize="12" fill="#6E6C63" textAnchor="middle" letterSpacing="1">
@@ -224,7 +224,7 @@ export function AnalyticsDashboard({ data }: Props) {
             <div className="flex items-center gap-5 rounded-[14px] border border-ceuta-border bg-white p-5">
               <svg width="120" height="120" viewBox="0 0 42 42" role="img" aria-label="85% móvil, 15% escritorio" className="shrink-0">
                 <circle cx="21" cy="21" r="15.9" fill="none" stroke="#E6E4DE" strokeWidth="6" />
-                <circle cx="21" cy="21" r="15.9" fill="none" stroke="#C8102E" strokeWidth="6"
+                <circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--red)" strokeWidth="6"
                   strokeDasharray="85 15" strokeDashoffset="25" strokeLinecap="butt" />
                 <text x="21" y="21.5" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="900" fontSize="10" fill="#1A1A1A">85%</text>
                 <text x="21" y="27" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="3.4" fill="#6E6C63" letterSpacing=".5">MÓVIL</text>

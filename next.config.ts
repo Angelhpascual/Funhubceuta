@@ -14,10 +14,16 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Safari restored the loading screen frozen when it kept this page in memory.
+      { source: '/', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
       {
-        source: '/',
+        source: '/:path*',
         headers: [
-          { key: 'Cache-Control', value: 'no-store' },
+          // Other sites can't show the app (or the admin login) inside a frame.
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
         ],
       },
     ]

@@ -11,7 +11,7 @@ export function BottomNav() {
   const { liveActive, slotHref, slotLabel, slotMode } = useNavSlot()
 
   return (
-    <div className="bottom-nav">
+    <nav aria-label="Principal" className="bottom-nav">
       {NAV_ITEMS.map((n) => {
         const isDynamicSlot = n.id === '/mercado'
         const isLiveTab = isDynamicSlot && liveActive
@@ -24,6 +24,7 @@ export function BottomNav() {
           <button type="button"
             key={n.id}
             className={`nav-item ${isActive ? 'active' : ''} ${isLiveTab ? 'text-[var(--red)]' : ''}`}
+            aria-current={isActive ? 'page' : undefined}
             onClick={() => router.push(href)}
           >
             {isLiveTab ? (
@@ -39,6 +40,6 @@ export function BottomNav() {
           </button>
         )
       })}
-    </div>
+    </nav>
   )
 }

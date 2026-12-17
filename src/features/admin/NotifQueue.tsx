@@ -1,6 +1,6 @@
 'use client'
 import { SOURCE_LABELS } from '@/lib/constants'
-import { supabase } from '@/infrastructure/supabase/client'
+import { poll } from '@/lib/poll'
 import { useEffect, useState, useCallback } from 'react'
 
 interface QueuedArticle {
@@ -19,23 +19,16 @@ export function NotifQueue() {
   const [feedback, setFeedback] = useState<Record<string, string>>({})
 
   const load = useCallback(async () => {
-    const res = await fetch('/api/admin/notify-queue')
-    const data = await res.json()
-    setItems(data.items ?? [])
-    setLoading(false)
+    try {
+      const res = await fetch('/api/admin/notify-queue')
+      if (!res.ok) return
+      const data = await res.json()
+      setItems(data.items ?? [])
+      setLoading(false)
+    } catch { /* retried on the next round */ }
   }, [])
 
-  useEffect(() => {
-    load()
-
-    const channel = supabase
-      .channel('notif-queue-watch')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'news', filter: 'notify_queued=eq.true' }, () => load())
-      .subscribe()
-
-    // Realtime handles updates — no polling needed here
-    return () => { supabase.removeChannel(channel) }
-  }, [load])
+  useEffect(() => poll(load, 60_000), [load])
 
   async function act(id: string, action: 'send' | 'publish' | 'notify' | 'discard') {
     setBusy(id)

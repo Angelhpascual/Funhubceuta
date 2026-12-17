@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import { isSSRRoute } from '@/components/layout/nav.config'
 
 function removeHtmlLoader() {
   const el = document.getElementById('html-loader')
@@ -13,6 +12,8 @@ function removeHtmlLoader() {
 
 export function useHtmlLoader(pathname: string) {
   useEffect(() => {
-    if (isSSRRoute(pathname) || pathname.startsWith('/admin')) removeHtmlLoader()
+    // The home page has its own loading screen, which hides this one. Any other
+    // address, including one that doesn't exist, has nothing else to hide it.
+    if (pathname !== '/') removeHtmlLoader()
   }, [pathname])
 }

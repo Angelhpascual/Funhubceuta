@@ -52,7 +52,7 @@ export function PushComposer() {
 
             onClick={() => setPushEnv('development')}
             className={`flex-1 py-2 rounded-lg font-display text-[11px] font-bold tracking-[0.08em] uppercase transition-all ${
-              pushEnv === 'development' ? 'bg-amber-500 text-white shadow-sm' : 'text-ceuta-muted'
+              pushEnv === 'development' ? 'bg-amber-500 text-ceuta-black shadow-sm' : 'text-ceuta-muted'
             }`}
           >
             🧪 Develop
@@ -103,9 +103,9 @@ export function PushComposer() {
           onClick={sendPush}
           disabled={pushStatus === 'running' || !pushTitle.trim() || !pushBody.trim()}
           className={`w-full rounded-xl py-3 text-[13px] font-bold transition-colors disabled:opacity-50 ${
-            pushStatus === 'ok' ? 'bg-[#1E9E4B] text-white' :
+            pushStatus === 'ok' ? 'bg-ceuta-green text-white' :
             pushStatus === 'error' ? 'bg-ceuta-red text-white' :
-            pushEnv === 'development' ? 'bg-amber-500 text-white' :
+            pushEnv === 'development' ? 'bg-amber-500 text-ceuta-black' :
             'bg-ceuta-black text-white'
           }`}
         >

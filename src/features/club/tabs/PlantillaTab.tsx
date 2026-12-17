@@ -116,7 +116,7 @@ function PlayerCard({ player }: { player: Player }) {
           <div className="font-display text-[15px] font-extrabold uppercase leading-tight tracking-[0.01em] text-white truncate">
             {player.name}
           </div>
-          <div className="mt-0.5 font-display text-[10px] font-semibold uppercase tracking-[0.1em] text-white/40">
+          <div className="mt-0.5 font-display text-[10px] font-semibold uppercase tracking-[0.1em] text-white/60">
             {capitalize(player.position)}
           </div>
         </div>
@@ -225,10 +225,10 @@ export function PlantillaTab({
   return (
     <>
       <div className="chips chips-center mb-3 mt-1">
-        <button type="button" className={`chip ${season === '2627' ? 'active' : ''}`} onClick={() => setSeason('2627')}>
+        <button type="button" className={`chip ${season === '2627' ? 'active' : ''}`} aria-pressed={season === '2627'} onClick={() => setSeason('2627')}>
           Temp. 26/27
         </button>
-        <button type="button" className={`chip ${season === '2526' ? 'active' : ''}`} onClick={() => setSeason('2526')}>
+        <button type="button" className={`chip ${season === '2526' ? 'active' : ''}`} aria-pressed={season === '2526'} onClick={() => setSeason('2526')}>
           Temp. 25/26
         </button>
       </div>

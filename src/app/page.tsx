@@ -2,17 +2,18 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { Suspense } from 'react'
-import { useRouter } from 'next/navigation'
+import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import { HomePage } from '@/features/home/HomePage'
-import { AnthemPage } from '@/features/anthem/AnthemPage'
 import { LoadingScreen } from '@/components/ui/LoadingScreen'
 import { usePullToRefresh, PULL_THRESHOLD, PULL_MAX } from '@/hooks/usePullToRefresh'
 import { HomeBottomNav } from '@/features/home/HomeBottomNav'
 
+const AnthemPage = dynamic(() => import('@/features/anthem/AnthemPage').then((m) => m.AnthemPage))
+
 type Modal = 'anthem' | null
 
 function AppInner() {
-  const router = useRouter()
   const [modal, setModal] = useState<Modal>(null)
   const [ready, setReady] = useState(false)
   const [loaderVisible, setLoaderVisible] = useState(true)
@@ -60,8 +61,10 @@ function AppInner() {
       {/* Main app */}
       <div className={modal ? 'hidden' : 'contents'}>
         <div className="topbar home-topbar-mobile">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/escudo.webp" alt="AD Ceuta" className="absolute left-1/2 -translate-x-1/2 w-10 h-10 object-contain cursor-pointer" onClick={() => router.push('/')} />
+          <Link href="/" aria-label="AD Ceuta, inicio" className="absolute left-1/2 -translate-x-1/2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/escudo.webp" alt="" className="w-10 h-10 object-contain" />
+          </Link>
         </div>
 
         {/* Pull-to-refresh indicator */}

@@ -20,11 +20,10 @@ export async function closeFinishedMatchesFromEspn(
   repo: MatchesSupabaseRepository
 ): Promise<string[]> {
   const pending = await repo.fetchUnfinishedPast()
-  const closed: string[] = []
 
-  for (const match of pending) {
+  async function close(match: (typeof pending)[number]): Promise<string | null> {
     const espnResult = await fetchEspnMatchResult(match.espnEventId)
-    if (!espnResult || resolveMatchState(espnResult, match) !== 'post') continue
+    if (!espnResult || resolveMatchState(espnResult, match) !== 'post') return null
 
     const ceutaIsHome = match.homeTeam.toLowerCase().includes('ceuta')
     const ceutaScore = ceutaIsHome ? espnResult.homeScore : espnResult.awayScore
@@ -32,10 +31,17 @@ export async function closeFinishedMatchesFromEspn(
     const result = ceutaScore > rivalScore ? 'W' : ceutaScore < rivalScore ? 'L' : 'D'
 
     await repo.markMatchFinished(match.espnEventId, espnResult.homeScore, espnResult.awayScore, result)
-    closed.push(match.espnEventId)
+    return match.espnEventId
   }
 
-  return closed
+  // At once, and each on its own: one slow ESPN answer must not hold back the
+  // other matches or the fixture sync that runs after this.
+  const outcomes = await Promise.allSettled(pending.map(close))
+  return outcomes.flatMap((outcome, i) => {
+    if (outcome.status === 'fulfilled') return outcome.value ? [outcome.value] : []
+    console.error(`[closeFinishedMatches] ${pending[i].espnEventId}`, outcome.reason)
+    return []
+  })
 }
 
 // Persists ceuta_form if there's anything to persist — callers decide what

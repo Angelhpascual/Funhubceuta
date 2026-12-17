@@ -25,7 +25,7 @@ export function HomeBottomNav() {
   }
 
   return (
-    <div className="bottom-nav">
+    <nav aria-label="Principal" className="bottom-nav">
       {navItems.map((n) => {
         const isDynamic = n.id === 'mercado'
         const href = isDynamic ? slotHref : n.id
@@ -36,6 +36,7 @@ export function HomeBottomNav() {
             type="button"
             key={n.id}
             className={`nav-item ${n.id === 'inicio' ? 'active' : ''} ${isDynamic && slotMode === 'live' ? 'text-[var(--red)]' : ''}`}
+            aria-current={n.id === 'inicio' ? 'page' : undefined}
             onClick={() => isDynamic ? router.push(href) : handleNav(n.id)}
           >
             {isDynamic && slotMode === 'live' ? (
@@ -51,6 +52,6 @@ export function HomeBottomNav() {
           </button>
         )
       })}
-    </div>
+    </nav>
   )
 }

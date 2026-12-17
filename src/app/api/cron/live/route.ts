@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import type { LiveMatch } from '@/domain/match/LiveMatch'
@@ -89,8 +90,13 @@ async function fetchLiveMatch(): Promise<FetchedMatch | null> {
 // that guard (sendPushAdminOnly), which is the point of testing them.
 async function sendPush(title: string, body: string, tag: string, url = '/partidos', testMode = false) {
   const payload = { title, body, tag, url }
-  const result = testMode ? await sendPushAdminOnly(payload) : await sendPushProd(payload)
-  return result.sent
+  const send = testMode ? sendPushAdminOnly : sendPushProd
+  const result = await send(payload)
+  if (result.total === 0 || result.sent > 0) return result.sent
+  // Nobody got it: a hiccup in the push service, so try once more.
+  const retry = await send(payload)
+  if (retry.sent === 0) await logCron('live', 'error', 0, { stage: 'sendPush', tag, total: retry.total })
+  return retry.sent
 }
 
 
@@ -118,7 +124,13 @@ async function getStoredState(): Promise<MatchState | null> {
 }
 
 async function saveState(state: MatchState) {
-  await setConfig('live_match_state', JSON.stringify(state))
+  const value = JSON.stringify(state)
+  // One retry: losing this write would send the same push again next minute.
+  try {
+    await setConfig('live_match_state', value)
+  } catch {
+    await setConfig('live_match_state', value)
+  }
 }
 
 // ── Main logic ────────────────────────────────────────────────────────────
@@ -287,6 +299,7 @@ async function checkAndNotify(testMode = false, bodyChain?: string) {
       await matchesRepo.markMatchFinished(match.espnId, match.homeScore, match.awayScore, result).catch((err) =>
         logCron('live', 'error', 0, { stage: 'markMatchFinished', error: String(err) })
       )
+      revalidatePath('/partidos')
     }
   }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { useDialog } from '@/hooks/useDialog'
 
 type Platform = 'ios' | 'android' | 'desktop'
 
@@ -85,6 +86,7 @@ export function InstallModal() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [installing, setInstalling] = useState(false)
   const touchStartY = useRef(0)
+  const dialogRef = useDialog<HTMLDivElement>(dismiss, visible)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -133,13 +135,19 @@ export function InstallModal() {
       <>
         <div className="fixed inset-0 z-[200] cursor-pointer bg-black/70" onClick={dismiss} />
         <div
-          className="fixed left-1/2 top-1/2 z-[201] w-full max-w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-[28px] bg-ceuta-black shadow-2xl max-h-[90vh] overflow-y-auto"
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Instalar la app"
+          tabIndex={-1}
+          className="fixed left-1/2 top-1/2 z-[201] outline-none w-full max-w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-[28px] bg-ceuta-black shadow-2xl max-h-[90vh] overflow-y-auto"
           onClick={e => e.stopPropagation()}
         >
           {/* Close button */}
           <button type="button"
             onClick={snooze}
-            className="absolute right-5 top-5 flex size-8 items-center justify-center rounded-full bg-white/10 font-body text-[16px] text-white/50 hover:bg-white/20"
+            aria-label="Cerrar"
+            className="absolute right-5 top-5 flex size-11 items-center justify-center rounded-full bg-white/10 font-body text-[16px] text-white/70 hover:bg-white/20"
           >
             ✕
           </button>
@@ -164,7 +172,7 @@ export function InstallModal() {
               {deferredPrompt ? (
                 <>
                   <InstallButton label="⬇ Instalar app" installing={installing} onInstall={handleAndroidInstall} />
-                  <p onClick={snooze} className="mt-4 cursor-pointer text-center font-display text-[12px] font-bold uppercase tracking-[0.1em] text-white underline">Ahora no</p>
+                  <button type="button" onClick={snooze} className="mt-4 w-full py-2 text-center font-display text-[12px] font-bold uppercase tracking-[0.1em] text-white underline">Ahora no</button>
                 </>
               ) : (
                 <div className="flex flex-col gap-4 rounded-[16px] bg-white/8 p-5">
@@ -198,7 +206,12 @@ export function InstallModal() {
 
       {/* Modal — bottom sheet mobile */}
       <div
-        className="fixed bottom-0 left-0 right-0 z-[201] max-h-[92dvh] overflow-y-auto rounded-t-[24px] bg-ceuta-black"
+        ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Instalar la app"
+          tabIndex={-1}
+          className="fixed bottom-0 left-0 right-0 z-[201] outline-none max-h-[92dvh] overflow-y-auto rounded-t-[24px] bg-ceuta-black"
         onClick={e => e.stopPropagation()}
         onTouchStart={e => { touchStartY.current = e.touches[0].clientY }}
         onTouchEnd={e => {
@@ -312,7 +325,7 @@ export function InstallModal() {
                   </div>
                 </div>
               )}
-              <p className="mt-4 text-center font-body text-[12px] text-white/40">Sin Play Store. No ocupa espacio.</p>
+              <p className="mt-4 text-center font-body text-[12px] text-white/60">Sin Play Store. No ocupa espacio.</p>
             </div>
           )}
 

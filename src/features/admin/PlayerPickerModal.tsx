@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
+import { useDialog } from '@/hooks/useDialog'
 import { STAFF as STAFF_DATA } from '@/data/staff'
 
 interface SquadPlayer {
@@ -29,6 +30,7 @@ export function PlayerPickerModal({
   onClose: () => void
   players?: SquadPlayer[]
 }) {
+  const dialogRef = useDialog<HTMLDivElement>(onClose)
   const [players, setPlayers] = useState<SquadPlayer[]>(() =>
     playersProp ? [...STAFF_PLAYERS, ...playersProp] : []
   )
@@ -56,8 +58,13 @@ export function PlayerPickerModal({
   return (
     <div onClick={onClose} className="fixed inset-0 bg-black/60 z-[1000] flex items-end">
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Seleccionar jugador"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-h-[80vh] bg-white rounded-t-[20px] overflow-hidden flex flex-col"
+        className="outline-none w-full max-h-[80vh] bg-white rounded-t-[20px] overflow-hidden flex flex-col"
       >
         <div className="px-4 pt-4 pb-3 border-b border-ceuta-border">
           <div className="flex justify-between items-center mb-3">
@@ -66,7 +73,8 @@ export function PlayerPickerModal({
             </span>
             <button type="button"
               onClick={onClose}
-              className="text-[18px] text-ceuta-muted leading-none bg-transparent border-none cursor-pointer"
+              aria-label="Cerrar"
+              className="size-11 -mr-3 text-[18px] text-ceuta-muted leading-none"
             >
               ✕
             </button>
@@ -74,6 +82,7 @@ export function PlayerPickerModal({
           <input
             autoFocus
             type="text"
+            aria-label="Buscar jugador"
             placeholder="Buscar jugador..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}

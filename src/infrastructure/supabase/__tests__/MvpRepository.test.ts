@@ -50,17 +50,29 @@ describe('getActiveMvpSession', () => {
 })
 
 describe('getMvpVoteTallies', () => {
-  it('counts votes per candidate', async () => {
-    const rows = [{ candidate_id: 'c1' }, { candidate_id: 'c2' }, { candidate_id: 'c1' }]
-    mockFrom.mockReturnValue(chain(Promise.resolve({ data: rows })) as never)
-    const tallies = await getMvpVoteTallies('s1')
-    expect(tallies.find(t => t.candidate_id === 'c1')?.count).toBe(2)
-    expect(tallies.find(t => t.candidate_id === 'c2')?.count).toBe(1)
+  it('counts votes per candidate in the database, not row by row (1000-row limit)', async () => {
+    const counts: Record<string, number> = { c1: 1500, c2: 1, c3: 0 }
+    const select = vi.fn((..._args: unknown[]) => {
+      let id = ''
+      const query = {
+        eq: (column: string, value: string) => {
+          if (column === 'candidate_id') id = value
+          return query
+        },
+        then: (resolve: (v: unknown) => void) => resolve({ count: counts[id], error: null }),
+      }
+      return query
+    })
+    mockFrom.mockReturnValue({ select } as never)
+    expect(await getMvpVoteTallies('s1', ['c1', 'c2', 'c3'])).toEqual([
+      { candidate_id: 'c1', count: 1500 },
+      { candidate_id: 'c2', count: 1 },
+    ])
+    expect(select).toHaveBeenCalledWith('id', { count: 'exact', head: true })
   })
 
-  it('returns empty array when no data', async () => {
-    mockFrom.mockReturnValue(chain(Promise.resolve({ data: null })) as never)
-    expect(await getMvpVoteTallies('s1')).toEqual([])
+  it('returns empty array when nobody is up for the vote', async () => {
+    expect(await getMvpVoteTallies('s1', [])).toEqual([])
   })
 })
 
@@ -109,14 +121,14 @@ describe('closeMvpSession', () => {
       { id: 'c1', name: 'Top Player', number: 9, position: 'DEL' },
       { id: 'c2', name: 'Other', number: 10, position: 'MED' },
     ]
-    const tallies = [{ candidate_id: 'c1' }, { candidate_id: 'c1' }, { candidate_id: 'c2' }]
     let callCount = 0
     const updateFn = vi.fn().mockReturnValue(chain(Promise.resolve({ error: null })))
 
     mockFrom.mockImplementation(() => {
       callCount++
-      if (callCount === 1) return chain(Promise.resolve({ data: tallies })) as never
-      if (callCount === 2) return chain(Promise.resolve({ data: { candidates } })) as never
+      if (callCount === 1) return chain(Promise.resolve({ data: { candidates } })) as never
+      if (callCount === 2) return chain(Promise.resolve({ count: 2 })) as never
+      if (callCount === 3) return chain(Promise.resolve({ count: 1 })) as never
       return { update: updateFn } as never
     })
 
@@ -132,8 +144,7 @@ describe('closeMvpSession', () => {
 
     mockFrom.mockImplementation(() => {
       callCount++
-      if (callCount === 1) return chain(Promise.resolve({ data: [] })) as never
-      if (callCount === 2) return chain(Promise.resolve({ data: { candidates: [] } })) as never
+      if (callCount === 1) return chain(Promise.resolve({ data: { candidates: [] } })) as never
       return { update: updateFn } as never
     })
 

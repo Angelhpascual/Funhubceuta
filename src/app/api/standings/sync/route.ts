@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
-import { Receiver } from '@upstash/qstash'
+import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
 import { StandingsSupabaseRepository } from '@/infrastructure/supabase/StandingsSupabaseRepository'
 import { TeamsSupabaseRepository } from '@/infrastructure/supabase/TeamsSupabaseRepository'
@@ -96,29 +96,8 @@ async function syncFromEspnSafe() {
   }
 }
 
-// Two legitimate callers hit this in production, neither of which is a
-// browser: the QStash schedule (signs every request — verified below) and
-// the admin panel's "Sincronizar clasificación" button, which calls this
-// directly with `?secret=` (no QStash signature, same as other
-// callDirect-triggered crons). Accept either; reject everything else.
-// (Previously this check ran but never acted on its result, leaving POST
-// effectively unauthenticated for anyone.)
 export async function POST(request: Request) {
-  const { searchParams } = new URL(request.url)
-  const secret = searchParams.get('secret')
-  const hasValidSecret = secret === process.env.TEST_SECRET
-
-  if (process.env.NODE_ENV === 'production' && !hasValidSecret) {
-    const receiver = new Receiver({
-      currentSigningKey: process.env.QSTASH_CURRENT_SIGNING_KEY!,
-      nextSigningKey: process.env.QSTASH_NEXT_SIGNING_KEY!,
-    })
-    const body = await request.text()
-    const valid = await receiver
-      .verify({ signature: request.headers.get('Upstash-Signature') ?? '', body })
-      .catch(() => false)
-    if (!valid) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  if (process.env.NODE_ENV === 'production' && !(await verifyCronRequest(request))) return cronUnauthorized()
 
   try {
     const count = await syncFromEspnSafe()

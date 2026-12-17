@@ -37,6 +37,18 @@ describe('closeFinishedMatchesFromEspn', () => {
     expect(closed).toEqual(['401883179'])
   })
 
+  it('closes the rest when one of them fails', async () => {
+    const match = { homeTeam: 'Ceuta', awayTeam: 'Rival', date: '2026-10-18', time: '18:30' }
+    const repo = makeRepo({
+      fetchUnfinishedPast: vi.fn().mockResolvedValue([{ ...match, espnEventId: 'a' }, { ...match, espnEventId: 'b' }]),
+    })
+    vi.mocked(fetchEspnMatchResult).mockRejectedValueOnce(new Error('timeout')).mockResolvedValueOnce({
+      state: 'post', homeTeam: 'Ceuta', awayTeam: 'Rival', homeScore: 1, awayScore: 0,
+      completed: true, startDate: '2026-10-18T16:30Z',
+    })
+    expect(await closeFinishedMatchesFromEspn(repo)).toEqual(['b'])
+  })
+
   it('skips a match still in progress or with no ESPN data', async () => {
     const markMatchFinished = vi.fn()
     const repo = makeRepo({
