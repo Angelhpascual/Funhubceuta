@@ -63,16 +63,17 @@ function NewsRow({
       {/* Thumb */}
       <div
         className={`w-[92px] h-[60px] rounded-lg shrink-0 relative overflow-hidden ${!n.image_url ? (isQueued ? 'bg-ceuta-gold' : isPending ? 'bg-ceuta-black' : 'bg-ceuta-bg-mid') : 'bg-ceuta-bg-mid'}`}
-        style={
-          n.image_url
-            ? {
-                backgroundImage: `url(${n.image_url})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }
-            : undefined
-        }
-      />
+      >
+        {n.image_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={n.image_url}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover"
+          />
+        )}
+      </div>
 
       {/* Body */}
       <div className="flex-1 min-w-0">

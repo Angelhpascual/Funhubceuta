@@ -1,5 +1,6 @@
 'use client'
 import Image from 'next/image'
+import { heightPercent, widthPercent } from '@/lib/percentClass'
 
 type Props = {
   data: {
@@ -258,8 +259,7 @@ export function AnalyticsDashboard({ data }: Props) {
                     </div>
                     <div className="mt-1 h-[7px] overflow-hidden rounded-full bg-ceuta-bg-soft">
                       <div
-                        className="h-full rounded-full bg-ceuta-red transition-all"
-                        style={{ width: `${(p.pct / 34) * 100}%` }}
+                        className={`h-full rounded-full bg-ceuta-red transition-all ${widthPercent((p.pct / 34) * 100)}`}
                       />
                     </div>
                   </div>
@@ -377,10 +377,7 @@ export function AnalyticsDashboard({ data }: Props) {
                 >
                   <span className="flex-1">{g.label}</span>
                   <div className="h-1.5 w-[140px] overflow-hidden rounded-full bg-ceuta-bg-soft">
-                    <div
-                      className="h-full rounded-full bg-ceuta-black"
-                      style={{ width: `${g.pct}%` }}
-                    />
+                    <div className={`h-full rounded-full bg-ceuta-black ${widthPercent(g.pct)}`} />
                   </div>
                   <span className="font-display text-[16px] font-black">{g.pct}%</span>
                 </div>
@@ -413,8 +410,7 @@ export function AnalyticsDashboard({ data }: Props) {
               {[22, 28, 24, 100, 30, 26, 23, 92, 27].map((h, i) => (
                 <span
                   key={i}
-                  className={`w-3 rounded-t-[3px] ${h > 50 ? 'bg-[var(--red)]' : 'bg-white/25'}`}
-                  style={{ height: `${h}%` }}
+                  className={`w-3 rounded-t-[3px] ${h > 50 ? 'bg-[var(--red)]' : 'bg-white/25'} ${heightPercent(h)}`}
                 />
               ))}
             </div>

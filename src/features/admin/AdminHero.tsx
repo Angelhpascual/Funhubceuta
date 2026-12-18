@@ -1,5 +1,6 @@
 interface Badge {
-  color: string
+  /** Tailwind background class for the dot, e.g. 'bg-[var(--green)]'. */
+  dot: string
   label: string
   value: React.ReactNode
 }
@@ -31,10 +32,7 @@ export function AdminHero({ label, title, badges = [] }: AdminHeroProps) {
                 key={i}
                 className="flex items-center gap-2 bg-white/7 border border-white/14 rounded-full px-3.5 py-2 font-display text-[12.5px] font-semibold tracking-[0.06em] uppercase text-white/75"
               >
-                <span
-                  className="w-[7px] h-[7px] rounded-full"
-                  style={{ backgroundColor: b.color }}
-                />
+                <span className={`w-[7px] h-[7px] rounded-full ${b.dot}`} />
                 {b.label} · <b className="text-white">{b.value}</b>
               </span>
             ))}

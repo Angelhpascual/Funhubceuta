@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { StandingEntry } from '@/domain/standings/Standings'
 import { EstadisticasTab } from './tabs/EstadisticasTab'
@@ -42,12 +42,15 @@ export function ClubPage({
   previousLeaders = null,
 }: Props) {
   const searchParams = useSearchParams()
-  const [tab, setTab] = useState(() => searchParams.get('tab') ?? 'stats')
-
-  useEffect(() => {
-    const t = searchParams.get('tab')
-    if (t) setTab(t)
-  }, [searchParams])
+  const urlTab = searchParams.get('tab')
+  const [tab, setTab] = useState(urlTab ?? 'stats')
+  // A link to another ?tab= while this page is open switches to it. Adjusted
+  // during render, as React recommends, instead of in an effect.
+  const [seenUrlTab, setSeenUrlTab] = useState(urlTab)
+  if (urlTab !== seenUrlTab) {
+    setSeenUrlTab(urlTab)
+    if (urlTab) setTab(urlTab)
+  }
 
   return (
     <>

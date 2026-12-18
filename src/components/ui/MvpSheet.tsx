@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react'
 import { useDialog } from '@/hooks/useDialog'
 import type { MvpSession, MvpVoteTally } from '@/infrastructure/supabase/MvpRepository'
 import { FifaCard } from './FifaCard'
+import { widthPercent } from '@/lib/percentClass'
 
 export type BannerState = 'antes' | 'abierta' | 'votado' | 'cerrada'
 
@@ -407,7 +408,7 @@ function PlayerCard({
         <div className="rw-pos">{candidate.position}</div>
         {showBar && (
           <div className="rw-bar">
-            <span className="rw-bar-fill" style={{ ['--bar-w' as string]: `${pctValue}%` }} />
+            <span className={`rw-bar-fill ${widthPercent(pctValue)}`} />
           </div>
         )}
       </div>

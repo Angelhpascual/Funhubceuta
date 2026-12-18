@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* Percentage bars: see src/lib/percentClass.ts */
+@source inline("w-[{0..100}%]");
+@source inline("h-[{0..100}%]");
 
 /* ════════ TAILWIND 4 THEME TOKENS ════════ */
 /* Same palette as :root below: change the colors there. */
@@ -3040,7 +3043,6 @@ img {
 .mvp-row .rw-bar-fill {
   display: block;
   height: 100%;
-  width: var(--bar-w, 0%);
   background: var(--black);
   border-radius: 3px;
   transition: width 0.5s ease;

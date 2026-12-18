@@ -10,6 +10,7 @@ import { ActivityTimeline } from './ActivityTimeline'
 import { NotifQueue } from './NotifQueue'
 import { SchedulesHealth } from './SchedulesHealth'
 import { timeAgo } from '@/lib/formatters'
+import { widthPercent } from '@/lib/percentClass'
 
 type RunLog = {
   id: number
@@ -308,8 +309,7 @@ export function AdminDashboard({
                           </div>
                           <div className="h-1.5 bg-ceuta-bg-mid rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-ceuta-black rounded-full"
-                              style={{ width: `${pct}%` }}
+                              className={`h-full bg-ceuta-black rounded-full ${widthPercent(pct)}`}
                             />
                           </div>
                         </div>

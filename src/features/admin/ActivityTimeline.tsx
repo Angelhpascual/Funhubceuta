@@ -54,6 +54,7 @@ export function ActivityTimeline() {
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- false positive: state only changes after an await
     fetchLogs()
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible') fetchLogs()

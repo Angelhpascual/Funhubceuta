@@ -36,6 +36,7 @@ export function SchedulesHealth() {
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- false positive: state only changes after an await
     fetchHealth()
   }, [fetchHealth])
 

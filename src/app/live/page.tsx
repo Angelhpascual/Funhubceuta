@@ -7,6 +7,7 @@ import { LineupField } from '@/features/matches/LineupField'
 import { MatchBoard } from '@/components/ui/MatchBoard'
 import { poll } from '@/lib/poll'
 import { getKickoffPhase, formatKickoff } from '@/lib/kickoffPhase'
+import { widthPercent } from '@/lib/percentClass'
 
 // Convierte la alineación live (posiciones simples) al formato que espera LineupField
 function toMatchLineup(players: LiveLineupPlayer[]): MatchLineup {
@@ -412,12 +413,10 @@ export default function LivePage() {
                       </span>
                       <div className="flex h-[6px] overflow-hidden rounded-[3px] bg-[var(--border)]">
                         <div
-                          className="rounded-l-[3px] bg-[var(--red)] transition-[width] duration-[600ms] ease-out"
-                          style={{ width: `${ceutaPct}%` }}
+                          className={`rounded-l-[3px] bg-[var(--red)] transition-[width] duration-[600ms] ease-out ${widthPercent(ceutaPct)}`}
                         />
                         <div
-                          className="rounded-r-[3px] bg-[var(--black)] transition-[width] duration-[600ms] ease-out"
-                          style={{ width: `${rivalPct}%` }}
+                          className={`rounded-r-[3px] bg-[var(--black)] transition-[width] duration-[600ms] ease-out ${widthPercent(rivalPct)}`}
                         />
                       </div>
                       <span className="font-display text-[15px] font-extrabold text-[var(--black)]">

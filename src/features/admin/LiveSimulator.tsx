@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { widthPercent } from '@/lib/percentClass'
 
 // 10 steps over 5 minutes (30s each)
 const SIM_STEPS: {
@@ -175,8 +176,7 @@ export function LiveSimulator() {
           </div>
           <div className="h-1 bg-[var(--border)] rounded-[2px] overflow-hidden">
             <div
-              className="h-full bg-[var(--red)] rounded-[2px] transition-[width] duration-400 ease-out"
-              style={{ width: `${progress}%` }}
+              className={`h-full bg-[var(--red)] rounded-[2px] transition-[width] duration-400 ease-out ${widthPercent(progress)}`}
             />
           </div>
           <p className="mt-1 text-[11px] text-[var(--muted)]">

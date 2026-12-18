@@ -128,6 +128,7 @@ export function MvpAdmin() {
   }, [])
   useEffect(() => {
     if (creating) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- false positive: state only changes after an await
       loadSquad()
       loadTeams()
     }

@@ -1,5 +1,7 @@
 'use client'
 
+import { widthPercent } from '@/lib/percentClass'
+
 type Candidate = { id: string; name: string; number: number; position: string; photo_url?: string }
 type Session = {
   id: string
@@ -109,8 +111,7 @@ export function MvpActiveSession({ session, tallies, totalVotes, busy, onAction 
                   </div>
                   <div className="h-1 bg-white/10 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-ceuta-red rounded-full transition-all"
-                      style={{ width: `${pct}%` }}
+                      className={`h-full bg-ceuta-red rounded-full transition-all ${widthPercent(pct)}`}
                     />
                   </div>
                 </div>

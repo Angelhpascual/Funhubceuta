@@ -190,7 +190,7 @@ function PlayerPhoto({
   )
 }
 
-function TransferCard({ t, type, idx }: { t: Transfer; type: Tab; idx: number }) {
+function TransferCard({ t, type }: { t: Transfer; type: Tab }) {
   const exitRumor = type === 'rumor' && isExitRumor(t)
 
   const badgeCls = exitRumor
@@ -221,7 +221,6 @@ function TransferCard({ t, type, idx }: { t: Transfer; type: Tab; idx: number })
   return (
     <div
       className={`relative overflow-hidden rounded-[14px] bg-white ${type === 'rumor' ? 'border-[1.5px] border-dashed border-ceuta-border' : 'border border-ceuta-border'}`}
-      style={{ animationDelay: `${idx * 0.04}s` }}
     >
       {/* left colour bar */}
       <div
@@ -364,8 +363,8 @@ function RumorList({ transfers }: { transfers: Transfer[] }) {
         <>
           <RumorDivider label="En el radar" />
           <div className="grid gap-[10px] [grid-template-columns:repeat(auto-fill,minmax(320px,1fr))]">
-            {arrivals.map((t, i) => (
-              <TransferCard key={t.id} t={t} type="rumor" idx={i} />
+            {arrivals.map((t) => (
+              <TransferCard key={t.id} t={t} type="rumor" />
             ))}
           </div>
         </>
@@ -374,8 +373,8 @@ function RumorList({ transfers }: { transfers: Transfer[] }) {
         <>
           <RumorDivider label="Posibles salidas" />
           <div className="grid gap-[10px] [grid-template-columns:repeat(auto-fill,minmax(320px,1fr))]">
-            {exits.map((t, i) => (
-              <TransferCard key={t.id} t={t} type="rumor" idx={i} />
+            {exits.map((t) => (
+              <TransferCard key={t.id} t={t} type="rumor" />
             ))}
           </div>
         </>
@@ -507,8 +506,8 @@ export default function TransfersClient({ transfers }: { transfers: Transfer[] }
           <RumorList transfers={filtered} />
         ) : (
           <div className="grid gap-[10px] pb-6 [grid-template-columns:repeat(auto-fill,minmax(320px,1fr))]">
-            {filtered.map((t, i) => (
-              <TransferCard key={t.id} t={t} type={tab} idx={i} />
+            {filtered.map((t) => (
+              <TransferCard key={t.id} t={t} type={tab} />
             ))}
           </div>
         )}

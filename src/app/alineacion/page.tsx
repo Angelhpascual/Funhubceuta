@@ -13,23 +13,22 @@ function LineupContent() {
   const score = params.get('score') // e.g. "1-0"
 
   const [lineup, setLineup] = useState<MatchLineup | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
+  const [fetching, setFetching] = useState(true)
+  const [fetchFailed, setFetchFailed] = useState(false)
+  // Without a match id there is nothing to load: that is known from the URL.
+  const loading = Boolean(eventId) && fetching
+  const error = !eventId || fetchFailed
 
   useEffect(() => {
-    if (!eventId) {
-      setError(true)
-      setLoading(false)
-      return
-    }
+    if (!eventId) return
     fetch(`/api/matches/lineup?eventId=${eventId}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.available) setLineup(d)
-        else setError(true)
+        else setFetchFailed(true)
       })
-      .catch(() => setError(true))
-      .finally(() => setLoading(false))
+      .catch(() => setFetchFailed(true))
+      .finally(() => setFetching(false))
   }, [eventId])
 
   return (

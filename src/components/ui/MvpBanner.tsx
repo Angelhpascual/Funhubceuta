@@ -9,6 +9,7 @@ import type { MvpSession, MvpVoteTally } from '@/infrastructure/supabase/MvpRepo
 import { poll } from '@/lib/poll'
 import { getLocalLogo } from '@/data/teamLogos'
 import { getFingerprint } from '@/lib/fingerprint'
+import { widthPercent } from '@/lib/percentClass'
 
 const MvpSheet = dynamic(() => import('./MvpSheet').then((m) => m.MvpSheet))
 
@@ -462,8 +463,7 @@ export function MvpBanner() {
                         </span>
                         <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-white/10">
                           <div
-                            className={`h-full rounded-full ${isVoted ? 'bg-[var(--red)]' : 'bg-white/30'}`}
-                            style={{ width: `${p}%` }}
+                            className={`h-full rounded-full ${isVoted ? 'bg-[var(--red)]' : 'bg-white/30'} ${widthPercent(p)}`}
                           />
                         </div>
                         <span

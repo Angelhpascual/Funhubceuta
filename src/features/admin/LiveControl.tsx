@@ -80,6 +80,7 @@ export function LiveControl({ isProduction }: { isProduction: boolean }) {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- false positive: 'loading' is already the initial state; the rest changes after an await
     load()
     fetch('/api/admin/merchan-toggle')
       .then((r) => r.json())

@@ -27,6 +27,7 @@ export default function AdminMercadoPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- false positive: state only changes after an await
     load()
   }, [])
 
@@ -146,7 +147,7 @@ export default function AdminMercadoPage() {
           </>
         }
         badges={[
-          { color: 'var(--green)', label: 'Movimientos publicados', value: transfers.length },
+          { dot: 'bg-[var(--green)]', label: 'Movimientos publicados', value: transfers.length },
         ]}
       />
 

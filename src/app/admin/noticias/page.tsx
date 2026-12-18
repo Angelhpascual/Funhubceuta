@@ -14,9 +14,9 @@ export default async function NoticiasAdminPage() {
   const queued = news.filter((n) => n.notify_queued).length
 
   const badges = [
-    { color: 'var(--green)', label: 'Publicadas', value: news.length },
+    { dot: 'bg-[var(--green)]', label: 'Publicadas', value: news.length },
     ...(queued > 0
-      ? [{ color: 'var(--gold)', label: 'Pendientes de notificar', value: queued }]
+      ? [{ dot: 'bg-[var(--gold)]', label: 'Pendientes de notificar', value: queued }]
       : []),
   ]
 

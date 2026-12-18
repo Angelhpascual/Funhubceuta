@@ -4,6 +4,10 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import { StandingEntry } from '@/domain/standings/Standings'
 import type { LeadersMap } from '../clubTypes'
+import { widthPercent } from '@/lib/percentClass'
+
+// Circumference of the results ring (radius 38 in a 90×90 box).
+const RING = 2 * Math.PI * 38
 
 const LB_KEYS = [
   { key: 'goals', label: 'Goles', unit: '⚽ Goles en liga' },
@@ -45,8 +49,7 @@ function GoalsBar({
   return (
     <div className="mt-1.5 h-[8px] overflow-hidden rounded-full bg-[var(--bg-mid)]">
       <div
-        className={`h-full rounded-full ${variant === 'black' ? 'bg-[var(--black)]' : 'bg-[var(--red)]'}`}
-        style={{ width: `${pct}%` }}
+        className={`h-full rounded-full ${variant === 'black' ? 'bg-[var(--black)]' : 'bg-[var(--red)]'} ${widthPercent(pct)}`}
       />
     </div>
   )
@@ -157,8 +160,7 @@ function Leaderboard({ leaders, seasonLabel }: { leaders: LeadersMap; seasonLabe
                 </p>
                 <div className="mt-1.5 h-[5px] overflow-hidden rounded-full bg-[var(--bg-mid)]">
                   <div
-                    className="h-full rounded-full bg-[var(--black)]"
-                    style={{ width: `${Math.round((r.value / max) * 100)}%` }}
+                    className={`h-full rounded-full bg-[var(--black)] ${widthPercent((r.value / max) * 100)}`}
                   />
                 </div>
               </div>
@@ -370,12 +372,42 @@ export function EstadisticasTab({
             </p>
 
             {/* Donut: derrota=rojo, empate=negro, victoria=borde-suave (blanco puro sería invisible sobre fondo blanco) */}
-            <div
-              className="relative mx-auto mb-4 size-[90px] rounded-full"
-              style={{
-                background: `conic-gradient(var(--loss) 0deg ${lossPct}deg, var(--draw) ${lossPct}deg ${wdPct}deg, var(--border) ${wdPct}deg 360deg)`,
-              }}
-            >
+            <div className="relative mx-auto mb-4 size-[90px]">
+              {/* Ring as SVG arcs, starting at the top and going clockwise:
+                  defeats, then draws, then the rest (wins) in the soft border colour. */}
+              <svg
+                viewBox="0 0 90 90"
+                className="absolute inset-0 size-full -rotate-90"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="45"
+                  cy="45"
+                  r="38"
+                  fill="none"
+                  strokeWidth="14"
+                  className="stroke-[var(--border)]"
+                />
+                <circle
+                  cx="45"
+                  cy="45"
+                  r="38"
+                  fill="none"
+                  strokeWidth="14"
+                  className="stroke-[var(--loss)]"
+                  strokeDasharray={`${(lossPct / 360) * RING} ${RING}`}
+                />
+                <circle
+                  cx="45"
+                  cy="45"
+                  r="38"
+                  fill="none"
+                  strokeWidth="14"
+                  className="stroke-[var(--draw)]"
+                  strokeDasharray={`${((wdPct - lossPct) / 360) * RING} ${RING}`}
+                  strokeDashoffset={-(lossPct / 360) * RING}
+                />
+              </svg>
               <div className="absolute inset-[14px] flex flex-col items-center justify-center rounded-full bg-white">
                 <span className="font-display text-[20px] font-black leading-none">
                   {c?.played ?? 0}

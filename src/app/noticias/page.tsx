@@ -78,6 +78,7 @@ export default function NoticiasPage() {
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- false positive: state only changes after an await
     fetchNews(0, false).finally(() => setLoading(false))
   }, [fetchNews])
 

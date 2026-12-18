@@ -3,6 +3,9 @@
 import { useRef, useCallback, useEffect } from 'react'
 import type React from 'react'
 
+// One delay per dot of the 'working…' indicator.
+const BOUNCE_DELAY = ['[animation-delay:0s]', '[animation-delay:0.15s]', '[animation-delay:0.3s]']
+
 export type Status = 'idle' | 'running' | 'ok' | 'error'
 
 type CronLog = {
@@ -181,8 +184,7 @@ export function SyncCard({
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="w-1.5 h-1.5 rounded-full bg-ceuta-black animate-bounce"
-                  style={{ animationDelay: `${i * 0.15}s` }}
+                  className={`w-1.5 h-1.5 rounded-full bg-ceuta-black animate-bounce ${BOUNCE_DELAY[i]}`}
                 />
               ))}
             </div>

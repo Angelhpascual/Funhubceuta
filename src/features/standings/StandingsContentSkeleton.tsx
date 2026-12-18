@@ -1,18 +1,42 @@
 // Skeleton for the dynamic content section (chips + table), shown while StandingsContent streams in.
 // Does NOT include the hero — that is already visible via StandingsHero.
 
+// Rows fade out towards the bottom; names vary in length. Literal classes so
+// Tailwind can see them.
+const ROW_OPACITY = [
+  'opacity-[1]',
+  'opacity-[0.97]',
+  'opacity-[0.94]',
+  'opacity-[0.91]',
+  'opacity-[0.88]',
+  'opacity-[0.85]',
+  'opacity-[0.82]',
+  'opacity-[0.79]',
+  'opacity-[0.76]',
+  'opacity-[0.73]',
+  'opacity-[0.7]',
+  'opacity-[0.67]',
+  'opacity-[0.64]',
+  'opacity-[0.61]',
+  'opacity-[0.58]',
+  'opacity-[0.55]',
+  'opacity-[0.52]',
+  'opacity-[0.49]',
+  'opacity-[0.46]',
+  'opacity-[0.43]',
+]
+const NAME_WIDTH = ['w-[90px]', 'w-[110px]', 'w-[130px]']
+
 function SkeletonRow({ i }: { i: number }) {
   return (
     <div
-      className="grid items-center gap-1 border-b border-ceuta-border px-[14px] py-[11px] grid-cols-[32px_1fr_repeat(4,28px)_34px]"
-      style={{ opacity: 1 - i * 0.03 }}
+      className={`grid items-center gap-1 border-b border-ceuta-border px-[14px] py-[11px] grid-cols-[32px_1fr_repeat(4,28px)_34px] ${ROW_OPACITY[i] ?? 'opacity-[0.43]'}`}
     >
       <div className="mx-auto h-[14px] w-4 animate-pulse rounded-[3px] bg-ceuta-bg-mid" />
       <div className="flex items-center gap-2">
         <div className="size-[22px] shrink-0 animate-pulse rounded-full bg-ceuta-bg-mid" />
         <div
-          className="h-[13px] animate-pulse rounded-[3px] bg-ceuta-bg-mid"
-          style={{ width: 90 + (i % 3) * 20 }}
+          className={`h-[13px] animate-pulse rounded-[3px] bg-ceuta-bg-mid ${NAME_WIDTH[i % 3]}`}
         />
       </div>
       {[1, 2, 3, 4, 5].map((j) => (
