@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('next/headers', () => ({ cookies: vi.fn() }))
-vi.mock('@/infrastructure/supabase/AppConfigRepository', () => ({ getConfig: vi.fn(), setConfig: vi.fn() }))
+vi.mock('@/infrastructure/supabase/AppConfigRepository', () => ({
+  getConfig: vi.fn(),
+  setConfig: vi.fn(),
+}))
 
 import { cookies } from 'next/headers'
 import { getConfig } from '@/infrastructure/supabase/AppConfigRepository'
@@ -27,7 +30,9 @@ describe('session token', () => {
     expect(await readSessionToken(token, PASSWORD)).toBe(Number(issued))
     expect(await readSessionToken([Number(issued) + 1, ...rest].join('.'), PASSWORD)).toBeNull()
     expect(await readSessionToken(token, 'other')).toBeNull()
-    expect(await readSessionToken(await createSessionToken(PASSWORD, Date.now() - 31 * DAY), PASSWORD)).toBeNull()
+    expect(
+      await readSessionToken(await createSessionToken(PASSWORD, Date.now() - 31 * DAY), PASSWORD)
+    ).toBeNull()
   })
 })
 

@@ -13,7 +13,9 @@ export function poll(task: () => unknown, ms: number): () => void {
   }
 
   run()
-  const id = setInterval(() => { if (!document.hidden) run() }, ms)
+  const id = setInterval(() => {
+    if (!document.hidden) run()
+  }, ms)
   document.addEventListener('visibilitychange', onVisible)
   return () => {
     clearInterval(id)

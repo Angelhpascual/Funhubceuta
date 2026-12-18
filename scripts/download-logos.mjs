@@ -17,15 +17,15 @@ const TEAMS = [
   { id: '20179', slug: 'andorra' },
   { id: '9812', slug: 'girona' },
   { id: '3747', slug: 'granada' },
-  { id: '98',   slug: 'laspalmas' },
+  { id: '98', slug: 'laspalmas' },
   { id: '17534', slug: 'leganes' },
-  { id: '84',   slug: 'mallorca' },
-  { id: '85',   slug: 'celtafortuna' },
-  { id: '92',   slug: 'oviedo' },
+  { id: '84', slug: 'mallorca' },
+  { id: '85', slug: 'celtafortuna' },
+  { id: '92', slug: 'oviedo' },
   { id: '20983', slug: 'realsociedad2' },
-  { id: '95',   slug: 'valladolid' },
+  { id: '95', slug: 'valladolid' },
   { id: '3788', slug: 'sporting' },
-  { id: '245',  slug: 'tenerife' },
+  { id: '245', slug: 'tenerife' },
 ]
 
 mkdirSync('./public/logos', { recursive: true })
@@ -33,7 +33,10 @@ mkdirSync('./public/logos', { recursive: true })
 for (const { id, slug } of TEAMS) {
   const url = `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png`
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } })
-  if (!res.ok) { console.error(`FAIL ${slug}`); continue }
+  if (!res.ok) {
+    console.error(`FAIL ${slug}`)
+    continue
+  }
   const raw = Buffer.from(await res.arrayBuffer())
   const webp = await sharp(raw)
     .resize(64, 64, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })

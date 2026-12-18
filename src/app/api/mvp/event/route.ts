@@ -8,7 +8,8 @@ const ALLOWED_EVENTS = ['banner_click', 'sheet_open', 'vote_cast']
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 export const POST = withApi(async (request: Request) => {
-  if (!(await allowRequest(request, { scope: 'mvp-event', limit: 120, windowSeconds: 3600 }))) return tooManyRequests()
+  if (!(await allowRequest(request, { scope: 'mvp-event', limit: 120, windowSeconds: 3600 })))
+    return tooManyRequests()
 
   const { sessionId, event, fingerprint } = await request.json()
   if (typeof sessionId !== 'string' || !UUID.test(sessionId) || !ALLOWED_EVENTS.includes(event)) {

@@ -26,17 +26,29 @@ type SeasonEntry = { name: string; wins: number; votes: number; photo_url: strin
 
 const IconCheck = () => (
   <svg viewBox="0 0 24 24" fill="none">
-    <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+    <path
+      d="M5 13l4 4L19 7"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 )
 const IconClose = () => (
   <svg viewBox="0 0 24 24" fill="none" width="15" height="15">
-    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/>
+    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
   </svg>
 )
 const IconTrophy = () => (
   <svg viewBox="0 0 24 24" fill="none">
-    <path d="M6 9V4h12v5a6 6 0 01-12 0zM4 6h2M18 6h2M9 20h6M12 15v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path
+      d="M6 9V4h12v5a6 6 0 01-12 0zM4 6h2M18 6h2M9 20h6M12 15v5"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 )
 
@@ -45,7 +57,18 @@ function pct(votes: number, total: number) {
   return Math.round((votes / total) * 100)
 }
 
-export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, onClose, onVoted, onRefresh, onOpen, startInChangeMode }: Props) {
+export function MvpSheet({
+  session,
+  tallies,
+  bannerState,
+  votedId,
+  fingerprint,
+  onClose,
+  onVoted,
+  onRefresh,
+  onOpen,
+  startInChangeMode,
+}: Props) {
   const dialogRef = useDialog<HTMLDivElement>(onClose)
   const [tab, setTab] = useState<Tab>('partido')
   const [pickedId, setPickedId] = useState<string | null>(startInChangeMode ? votedId : null)
@@ -57,8 +80,10 @@ export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     onOpen?.()
-    return () => { document.body.style.overflow = '' }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      document.body.style.overflow = ''
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -75,9 +100,10 @@ export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, 
 
   const sorted = [...session.candidates].sort((a, b) => getCount(b.id) - getCount(a.id))
 
-  const winner = session.status === 'closed'
-    ? session.candidates.find((c) => c.id === session.winner_id) ?? sorted[0]
-    : sorted[0]
+  const winner =
+    session.status === 'closed'
+      ? (session.candidates.find((c) => c.id === session.winner_id) ?? sorted[0])
+      : sorted[0]
 
   const votedPlayer = session.candidates.find((c) => c.id === votedId)
 
@@ -120,41 +146,67 @@ export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, 
 
   return (
     <div className="mvp-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="MVP del partido" tabIndex={-1} className="mvp-sheet outline-none">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="MVP del partido"
+        tabIndex={-1}
+        className="mvp-sheet outline-none"
+      >
         <div className="mvp-sheet-grab" />
 
         <div className="mvp-sheet-head">
           <div className="mvp-sheet-top">
             <div>
-              <div className="mvp-sheet-title">MVP DEL <span>PARTIDO</span></div>
+              <div className="mvp-sheet-title">
+                MVP DEL <span>PARTIDO</span>
+              </div>
               <div className="mvp-sheet-sub">
-              {session.match_meta ? (
-                <>
-                  {session.match_meta.home.logo && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={session.match_meta.home.logo} alt={session.match_meta.home.name} />
-                  )}
-                  {session.match_meta.home.name}
-                  <span className="sub-vs">VS</span>
-                  {session.match_meta.away.logo && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={session.match_meta.away.logo} alt={session.match_meta.away.name} />
-                  )}
-                  {session.match_meta.away.name}
-                </>
-              ) : session.match_label}
+                {session.match_meta ? (
+                  <>
+                    {session.match_meta.home.logo && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={session.match_meta.home.logo} alt={session.match_meta.home.name} />
+                    )}
+                    {session.match_meta.home.name}
+                    <span className="sub-vs">VS</span>
+                    {session.match_meta.away.logo && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={session.match_meta.away.logo} alt={session.match_meta.away.name} />
+                    )}
+                    {session.match_meta.away.name}
+                  </>
+                ) : (
+                  session.match_label
+                )}
+              </div>
             </div>
-            </div>
-            <button type="button" className="mvp-close" aria-label="Cerrar" onClick={onClose}><IconClose /></button>
+            <button type="button" className="mvp-close" aria-label="Cerrar" onClick={onClose}>
+              <IconClose />
+            </button>
           </div>
           <div className="mvp-tabs">
-            <button type="button" className={`mvp-tab${tab === 'partido' ? ' active' : ''}`} aria-pressed={tab === 'partido'} onClick={() => setTab('partido')}>Este partido</button>
-            <button type="button" className={`mvp-tab${tab === 'temporada' ? ' active' : ''}`} aria-pressed={tab === 'temporada'} onClick={() => setTab('temporada')}>Temporada</button>
+            <button
+              type="button"
+              className={`mvp-tab${tab === 'partido' ? ' active' : ''}`}
+              aria-pressed={tab === 'partido'}
+              onClick={() => setTab('partido')}
+            >
+              Este partido
+            </button>
+            <button
+              type="button"
+              className={`mvp-tab${tab === 'temporada' ? ' active' : ''}`}
+              aria-pressed={tab === 'temporada'}
+              onClick={() => setTab('temporada')}
+            >
+              Temporada
+            </button>
           </div>
         </div>
 
         <div className="mvp-sheet-body">
-
           {tab === 'temporada' && <SeasonRanking ranking={season} />}
 
           {/* ANTES */}
@@ -162,8 +214,13 @@ export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, 
             <div className="mvp-before">
               <div className="bef-ic">
                 <svg viewBox="0 0 24 24" fill="none" width="32" height="32">
-                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2"/>
-                  <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
+                  <path
+                    d="M12 7v5l3 2"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
                 </svg>
               </div>
               <h3>Aún no se puede votar</h3>
@@ -189,18 +246,39 @@ export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, 
                 ))}
               </div>
               <div className="mvp-ctabar">
-                <button type="button" className="mvp-cta" disabled={!pickedId || submitting} onClick={handleConfirm}>
-                  <IconCheck /> {submitting ? 'Enviando...' : changingVote ? 'Confirmar cambio' : 'Confirmar mi voto'}
+                <button
+                  type="button"
+                  className="mvp-cta"
+                  disabled={!pickedId || submitting}
+                  onClick={handleConfirm}
+                >
+                  <IconCheck />{' '}
+                  {submitting
+                    ? 'Enviando...'
+                    : changingVote
+                      ? 'Confirmar cambio'
+                      : 'Confirmar mi voto'}
                 </button>
                 {changingVote ? (
-                  <button type="button" onClick={() => { setChangingVote(false); setError(null) }} className="mvp-cta-note mvp-cta-note-link w-full">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChangingVote(false)
+                      setError(null)
+                    }}
+                    className="mvp-cta-note mvp-cta-note-link w-full"
+                  >
                     Cancelar cambio
                   </button>
                 ) : (
-                  <div className="mvp-cta-note">Un voto por aficionado · se cierra a medianoche</div>
+                  <div className="mvp-cta-note">
+                    Un voto por aficionado · se cierra a medianoche
+                  </div>
                 )}
               </div>
-              {error && <p className="text-[12px] text-red-600 font-semibold mt-2 text-center">{error}</p>}
+              {error && (
+                <p className="text-[12px] text-red-600 font-semibold mt-2 text-center">{error}</p>
+              )}
             </>
           )}
 
@@ -208,13 +286,18 @@ export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, 
           {tab === 'partido' && bannerState === 'votado' && !changingVote && (
             <>
               <div className="mvp-votedhead">
-                <div className="vh-ic"><IconCheck /></div>
+                <div className="vh-ic">
+                  <IconCheck />
+                </div>
                 <div>
                   <b>Voto registrado</b>
                   <span>Has votado a {votedPlayer?.name ?? ''}</span>
                 </div>
               </div>
-              <div className="mvp-livelabel"><span className="ld" />Resultados en directo</div>
+              <div className="mvp-livelabel">
+                <span className="ld" />
+                Resultados en directo
+              </div>
               <div className="mvp-list">
                 {sorted.map((c) => (
                   <PlayerCard
@@ -230,7 +313,10 @@ export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, 
               </div>
               <button
                 type="button"
-                onClick={() => { setPickedId(votedId); setChangingVote(true) }}
+                onClick={() => {
+                  setPickedId(votedId)
+                  setChangingVote(true)
+                }}
                 className="mvp-cta mvp-cta-ghost"
               >
                 Cambiar voto
@@ -264,7 +350,6 @@ export function MvpSheet({ session, tallies, bannerState, votedId, fingerprint, 
               </div>
             </>
           )}
-
         </div>
       </div>
     </div>
@@ -288,7 +373,8 @@ function PlayerCard({
   votable: boolean
 }) {
   return (
-    <button type="button"
+    <button
+      type="button"
       className={`mvp-row${picked ? ' picked' : ''}`}
       onClick={onClick}
       disabled={!votable}
@@ -297,7 +383,13 @@ function PlayerCard({
       {/* foto integrada con fondo oscuro + gradiente */}
       <div className="mvp-row-photo relative">
         {candidate.photo_url ? (
-          <Image src={candidate.photo_url} alt={candidate.name} fill sizes="64px" className="mvp-row-photo-img object-cover object-top" />
+          <Image
+            src={candidate.photo_url}
+            alt={candidate.name}
+            fill
+            sizes="64px"
+            className="mvp-row-photo-img object-cover object-top"
+          />
         ) : (
           <svg viewBox="0 0 120 150" className="mvp-row-photo-bust">
             <circle cx="60" cy="50" r="25" fill="#CFC9BF" />
@@ -321,7 +413,9 @@ function PlayerCard({
       </div>
 
       {showBar && <div className="rw-pct">{pctValue}%</div>}
-      <div className="rw-check"><IconCheck /></div>
+      <div className="rw-check">
+        <IconCheck />
+      </div>
     </button>
   )
 }
@@ -331,7 +425,9 @@ function SeasonRanking({ ranking }: { ranking: SeasonEntry[] }) {
   if (ranking.length === 0) {
     return (
       <div className="mvp-before">
-        <div className="bef-ic"><IconTrophy /></div>
+        <div className="bef-ic">
+          <IconTrophy />
+        </div>
         <h3>Sin datos aún</h3>
         <p>Los MVPs de la temporada aparecerán aquí al cerrar las votaciones.</p>
       </div>
@@ -340,24 +436,41 @@ function SeasonRanking({ ranking }: { ranking: SeasonEntry[] }) {
   return (
     <div className="mvp-season">
       {ranking.map((entry, i) => (
-        <div key={entry.name} className={`mvp-srow${i === 0 ? ' top1' : i === 1 ? ' top2' : i === 2 ? ' top3' : ''}`}>
+        <div
+          key={entry.name}
+          className={`mvp-srow${i === 0 ? ' top1' : i === 1 ? ' top2' : i === 2 ? ' top3' : ''}`}
+        >
           <div className="sr-pos">{i + 1}</div>
           <div className="sr-photo relative">
-            {entry.photo_url
-              ? <Image src={entry.photo_url} alt={entry.name} fill sizes="40px" className="object-cover object-top" />
-              : <div className="sr-photo-placeholder" />
-            }
+            {entry.photo_url ? (
+              <Image
+                src={entry.photo_url}
+                alt={entry.name}
+                fill
+                sizes="40px"
+                className="object-cover object-top"
+              />
+            ) : (
+              <div className="sr-photo-placeholder" />
+            )}
           </div>
           <div className="sr-main">
             <div className="sr-name">{entry.name}</div>
             <div className="sr-mvps">
               {Array.from({ length: entry.wins }).map((_, j) => (
-                <span key={j} className="sr-star">⭐</span>
+                <span key={j} className="sr-star">
+                  ⭐
+                </span>
               ))}
-              <span className="sr-wins-label">{entry.wins} {entry.wins === 1 ? 'MVP' : 'MVPs'}</span>
+              <span className="sr-wins-label">
+                {entry.wins} {entry.wins === 1 ? 'MVP' : 'MVPs'}
+              </span>
             </div>
           </div>
-          <div className="sr-pts">{entry.votes}<span>votos</span></div>
+          <div className="sr-pts">
+            {entry.votes}
+            <span>votos</span>
+          </div>
         </div>
       ))}
     </div>

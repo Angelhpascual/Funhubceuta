@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/infrastructure/supabase/AdminStatsRepository', () => ({
   getRecentCronLogs: vi.fn(),
@@ -26,7 +27,14 @@ describe('GET /api/admin/activity', () => {
 
   it('returns logs array', async () => {
     const logs = [
-      { id: '1', created_at: '2026-05-01T10:00:00Z', cron_type: 'news', status: 'success', duration_ms: 1200, details: {} },
+      {
+        id: '1',
+        created_at: '2026-05-01T10:00:00Z',
+        cron_type: 'news',
+        status: 'success',
+        duration_ms: 1200,
+        details: {},
+      },
     ]
     vi.mocked(getRecentCronLogs).mockResolvedValue(logs)
     const res = await GET()

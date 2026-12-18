@@ -47,9 +47,7 @@ function StandingsTable({ entries }: { entries: StandingEntry[] }) {
   const total = entries.length
   return (
     <div className="mt-2 bg-white">
-      <div
-        className="grid items-center gap-1 border-b-2 border-ceuta-black px-[14px] pb-2 grid-cols-[32px_1fr_repeat(4,28px)_34px]"
-      >
+      <div className="grid items-center gap-1 border-b-2 border-ceuta-black px-[14px] pb-2 grid-cols-[32px_1fr_repeat(4,28px)_34px]">
         {['#', 'Equipo', 'PJ', 'DG', 'GF', 'GC', 'PTS'].map((h, i) => (
           <div
             key={h}
@@ -69,9 +67,13 @@ function StandingsTable({ entries }: { entries: StandingEntry[] }) {
             className={`relative grid grid-cols-[32px_1fr_repeat(4,28px)_34px] items-center gap-1 border-b border-ceuta-border px-[14px] py-[11px] active:bg-ceuta-bg-soft ${mine ? 'bg-ceuta-bg-soft' : ''}`}
           >
             {zone !== 'none' && (
-              <div className={`absolute left-0 top-1/2 h-[22px] w-[3px] -translate-y-1/2 rounded-r-sm ${mine ? 'w-[4px] bg-ceuta-red' : ZONE_BAR[zone]}`} />
+              <div
+                className={`absolute left-0 top-1/2 h-[22px] w-[3px] -translate-y-1/2 rounded-r-sm ${mine ? 'w-[4px] bg-ceuta-red' : ZONE_BAR[zone]}`}
+              />
             )}
-            <div className={`text-center font-display text-[16px] font-black ${mine ? 'text-ceuta-red' : ZONE_POS[zone]}`}>
+            <div
+              className={`text-center font-display text-[16px] font-black ${mine ? 'text-ceuta-red' : ZONE_POS[zone]}`}
+            >
               {t.position}
             </div>
             <div className="flex min-w-0 items-center gap-2">
@@ -79,19 +81,35 @@ function StandingsTable({ entries }: { entries: StandingEntry[] }) {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={logo} alt={t.teamName} className="size-[22px] shrink-0 object-contain" />
               ) : (
-                <div className={`flex size-6 shrink-0 items-center justify-center rounded-full font-display text-[8px] font-black ${mine ? 'bg-ceuta-red text-white' : 'bg-ceuta-bg-soft text-ceuta-muted'}`}>
+                <div
+                  className={`flex size-6 shrink-0 items-center justify-center rounded-full font-display text-[8px] font-black ${mine ? 'bg-ceuta-red text-white' : 'bg-ceuta-bg-soft text-ceuta-muted'}`}
+                >
                   {t.teamName.slice(0, 3).toUpperCase()}
                 </div>
               )}
-              <div className={`line-clamp-2 leading-[1.1] font-display text-[14px] font-bold uppercase tracking-[0.02em] ${mine ? 'text-ceuta-red-dark' : 'text-ceuta-black'}`}>
+              <div
+                className={`line-clamp-2 leading-[1.1] font-display text-[14px] font-bold uppercase tracking-[0.02em] ${mine ? 'text-ceuta-red-dark' : 'text-ceuta-black'}`}
+              >
                 {t.teamName}
               </div>
             </div>
-            <div className="text-center font-display text-[13px] font-semibold text-ceuta-black">{t.played}</div>
-            <div className="text-center font-display text-[13px] font-semibold text-ceuta-black">{t.goalDifference > 0 ? `+${t.goalDifference}` : t.goalDifference}</div>
-            <div className="text-center font-display text-[13px] font-semibold text-ceuta-black">{t.goalsFor}</div>
-            <div className="text-center font-display text-[13px] font-semibold text-ceuta-black">{t.goalsAgainst}</div>
-            <div className={`text-center font-display text-[16px] font-black ${mine ? 'text-ceuta-red' : 'text-ceuta-black'}`}>{t.points}</div>
+            <div className="text-center font-display text-[13px] font-semibold text-ceuta-black">
+              {t.played}
+            </div>
+            <div className="text-center font-display text-[13px] font-semibold text-ceuta-black">
+              {t.goalDifference > 0 ? `+${t.goalDifference}` : t.goalDifference}
+            </div>
+            <div className="text-center font-display text-[13px] font-semibold text-ceuta-black">
+              {t.goalsFor}
+            </div>
+            <div className="text-center font-display text-[13px] font-semibold text-ceuta-black">
+              {t.goalsAgainst}
+            </div>
+            <div
+              className={`text-center font-display text-[16px] font-black ${mine ? 'text-ceuta-red' : 'text-ceuta-black'}`}
+            >
+              {t.points}
+            </div>
           </div>
         )
       })}
@@ -99,7 +117,15 @@ function StandingsTable({ entries }: { entries: StandingEntry[] }) {
   )
 }
 
-function CeutaCard({ entry, form, total }: { entry: StandingEntry; form?: string[]; total: number }) {
+function CeutaCard({
+  entry,
+  form,
+  total,
+}: {
+  entry: StandingEntry
+  form?: string[]
+  total: number
+}) {
   const empty = entry.played === 0
   return (
     <div className="relative z-[2] -mt-7 mx-3 rounded-[14px] border-2 border-ceuta-black bg-white p-[18px] shadow-[6px_6px_0_#D62027]">
@@ -131,15 +157,22 @@ function CeutaCard({ entry, form, total }: { entry: StandingEntry; form?: string
           { v: entry.won, l: 'PG' },
           { v: entry.drawn, l: 'PE' },
           { v: entry.lost, l: 'PP' },
-          { v: entry.goalDifference > 0 ? `+${entry.goalDifference}` : entry.goalDifference, l: 'DG' },
+          {
+            v: entry.goalDifference > 0 ? `+${entry.goalDifference}` : entry.goalDifference,
+            l: 'DG',
+          },
         ].map(({ v, l }) => {
           const empty = entry.played === 0
           return (
-          <div key={l} className="flex flex-col items-center gap-0.5">
-            <div className="font-display text-[16px] font-black text-ceuta-black">{empty ? '–' : v}</div>
-            <div className="font-display text-[9.5px] font-bold uppercase tracking-[0.1em] text-ceuta-muted">{l}</div>
-          </div>
-        )
+            <div key={l} className="flex flex-col items-center gap-0.5">
+              <div className="font-display text-[16px] font-black text-ceuta-black">
+                {empty ? '–' : v}
+              </div>
+              <div className="font-display text-[9.5px] font-bold uppercase tracking-[0.1em] text-ceuta-muted">
+                {l}
+              </div>
+            </div>
+          )
         })}
       </div>
       {form && form.length > 0 && entry.played > 0 && (
@@ -180,9 +213,11 @@ export function StandingsPage({ entries = [], previousEntries = [], form = [] }:
                   { id: 'actual', l: 'Temporada actual' },
                   { id: 'anterior', l: 'Temp. 25/26' },
                 ].map((t) => (
-                  <button type="button"
+                  <button
+                    type="button"
                     key={t.id}
-                    className={`chip ${tab === t.id ? 'active' : ''}`} aria-pressed={tab === t.id}
+                    className={`chip ${tab === t.id ? 'active' : ''}`}
+                    aria-pressed={tab === t.id}
                     onClick={() => setTab(t.id)}
                   >
                     {t.l}
@@ -206,7 +241,9 @@ export function StandingsPage({ entries = [], previousEntries = [], form = [] }:
                 ].map(({ bar, text }) => (
                   <div key={text} className="flex items-center gap-2.5 py-1">
                     <div className={`h-4 w-1 shrink-0 rounded-sm ${bar}`} />
-                    <div className="font-display text-[12px] font-semibold text-ceuta-black">{text}</div>
+                    <div className="font-display text-[12px] font-semibold text-ceuta-black">
+                      {text}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -226,9 +263,11 @@ export function StandingsPage({ entries = [], previousEntries = [], form = [] }:
               { id: 'actual', l: 'Temporada actual' },
               { id: 'anterior', l: 'Temp. 25/26' },
             ].map((t) => (
-              <button type="button"
+              <button
+                type="button"
                 key={t.id}
-                className={`chip ${tab === t.id ? 'active' : ''}`} aria-pressed={tab === t.id}
+                className={`chip ${tab === t.id ? 'active' : ''}`}
+                aria-pressed={tab === t.id}
                 onClick={() => setTab(t.id)}
               >
                 {t.l}
@@ -243,27 +282,29 @@ export function StandingsPage({ entries = [], previousEntries = [], form = [] }:
             </div>
           </div>
 
-      {/* ── TABLE ── */}
-      <StandingsTable entries={entries} />
+          {/* ── TABLE ── */}
+          <StandingsTable entries={entries} />
 
-      {/* ── LEGEND ── */}
-      <div className="mt-4 bg-ceuta-bg-soft p-4">
-        <div className="mb-2.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-ceuta-muted">
-          Zonas de la tabla
-        </div>
-        {[
-          { bar: 'bg-ceuta-gold', text: 'Ascenso directo · 1.º–2.º' },
-          { bar: 'bg-ceuta-red', text: 'Play-off ascenso · 3.º–6.º' },
-          { bar: 'bg-ceuta-black', text: 'Descenso · 19.º–22.º' },
-        ].map(({ bar, text }) => (
-          <div key={text} className="flex items-center gap-2.5 py-1">
-            <div className={`h-4 w-1 shrink-0 rounded-sm ${bar}`} />
-            <div className="font-display text-[12px] font-semibold text-ceuta-black">{text}</div>
+          {/* ── LEGEND ── */}
+          <div className="mt-4 bg-ceuta-bg-soft p-4">
+            <div className="mb-2.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-ceuta-muted">
+              Zonas de la tabla
+            </div>
+            {[
+              { bar: 'bg-ceuta-gold', text: 'Ascenso directo · 1.º–2.º' },
+              { bar: 'bg-ceuta-red', text: 'Play-off ascenso · 3.º–6.º' },
+              { bar: 'bg-ceuta-black', text: 'Descenso · 19.º–22.º' },
+            ].map(({ bar, text }) => (
+              <div key={text} className="flex items-center gap-2.5 py-1">
+                <div className={`h-4 w-1 shrink-0 rounded-sm ${bar}`} />
+                <div className="font-display text-[12px] font-semibold text-ceuta-black">
+                  {text}
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      <div className="h-4" />
+          <div className="h-4" />
         </>
       )}
     </>

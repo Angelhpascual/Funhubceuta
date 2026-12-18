@@ -9,7 +9,11 @@ const ALERT_COOLDOWN_MS = 12 * 3_600_000
  * QStash retries or a persistently broken scraper don't flood their phone.
  * Never throws: alerting is best effort and must not mask the original error.
  */
-export async function alertCronProblem(cron: string, kind: 'error' | 'empty', detail: string): Promise<void> {
+export async function alertCronProblem(
+  cron: string,
+  kind: 'error' | 'empty',
+  detail: string
+): Promise<void> {
   try {
     const key = `cron_alert:${cron}:${kind}`
     const last = await getConfig(key)
@@ -44,7 +48,11 @@ export async function runCron<T>(
     throw err
   }
   if (opts.isEmpty?.(result)) {
-    await alertCronProblem(name, 'empty', 'El scraper devolvió 0 resultados; la web puede estar quedándose con datos viejos.')
+    await alertCronProblem(
+      name,
+      'empty',
+      'El scraper devolvió 0 resultados; la web puede estar quedándose con datos viejos.'
+    )
   }
   return result
 }

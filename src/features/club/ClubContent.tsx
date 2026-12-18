@@ -1,6 +1,11 @@
 import { ClubPage } from './ClubPage'
 import { standingsService } from '@/lib/services'
-import { CURRENT_SEASON, PREVIOUS_SEASON, STANDINGS_CURRENT_SEASON, STANDINGS_PREVIOUS_SEASON } from '@/lib/constants'
+import {
+  CURRENT_SEASON,
+  PREVIOUS_SEASON,
+  STANDINGS_CURRENT_SEASON,
+  STANDINGS_PREVIOUS_SEASON,
+} from '@/lib/constants'
 import { fetchCeutaForm, fetchSquadBySeason, fetchLeadersBySeason } from '@/lib/serverFetches'
 import type { StandingEntry } from '@/domain/standings/Standings'
 

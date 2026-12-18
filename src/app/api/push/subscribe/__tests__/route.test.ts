@@ -10,7 +10,10 @@ vi.mock('@/infrastructure/security/rateLimit', () => ({
 }))
 
 import { allowRequest } from '@/infrastructure/security/rateLimit'
-import { upsertSubscription, deleteSubscription } from '@/infrastructure/supabase/PushSubscriptionsRepository'
+import {
+  upsertSubscription,
+  deleteSubscription,
+} from '@/infrastructure/supabase/PushSubscriptionsRepository'
 import { POST, DELETE } from '../route'
 
 beforeEach(() => {
@@ -34,24 +37,30 @@ describe('POST /api/push/subscribe', () => {
   })
 
   it('returns 400 when keys are incomplete', async () => {
-    const res = await POST(makeReq('POST', { endpoint: 'https://fcm.googleapis.com/token', keys: { p256dh: 'x' } }))
+    const res = await POST(
+      makeReq('POST', { endpoint: 'https://fcm.googleapis.com/token', keys: { p256dh: 'x' } })
+    )
     expect(res.status).toBe(400)
   })
 
   it('upserts subscription and returns ok', async () => {
     vi.mocked(upsertSubscription).mockResolvedValue(undefined)
-    const res = await POST(makeReq('POST', {
-      endpoint: 'https://fcm.googleapis.com/token',
-      keys: { p256dh: 'p256key', auth: 'authkey' },
-    }))
+    const res = await POST(
+      makeReq('POST', {
+        endpoint: 'https://fcm.googleapis.com/token',
+        keys: { p256dh: 'p256key', auth: 'authkey' },
+      })
+    )
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.ok).toBe(true)
-    expect(upsertSubscription).toHaveBeenCalledWith(expect.objectContaining({
-      endpoint: 'https://fcm.googleapis.com/token',
-      p256dh: 'p256key',
-      auth: 'authkey',
-    }))
+    expect(upsertSubscription).toHaveBeenCalledWith(
+      expect.objectContaining({
+        endpoint: 'https://fcm.googleapis.com/token',
+        p256dh: 'p256key',
+        auth: 'authkey',
+      })
+    )
   })
 
   it.each([
@@ -67,10 +76,12 @@ describe('POST /api/push/subscribe', () => {
 
   it('returns 500 when upsert throws', async () => {
     vi.mocked(upsertSubscription).mockRejectedValue(new Error('DB error'))
-    const res = await POST(makeReq('POST', {
-      endpoint: 'https://fcm.googleapis.com/token',
-      keys: { p256dh: 'p', auth: 'a' },
-    }))
+    const res = await POST(
+      makeReq('POST', {
+        endpoint: 'https://fcm.googleapis.com/token',
+        keys: { p256dh: 'p', auth: 'a' },
+      })
+    )
     expect(res.status).toBe(500)
   })
 })

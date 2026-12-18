@@ -16,12 +16,17 @@ describe('scrapeCareerHistory', () => {
   })
 
   it('maps club history with logo and normalized seasons', async () => {
-    vi.mocked(global.fetch).mockResolvedValue(new Response(JSON.stringify({
-      teamHistory: [
-        { displayName: 'Ceuta', seasons: '2024-CURRENT', logo: 'https://espn.com/5404.png' },
-        { displayName: 'Real Betis', seasons: '2013-2014, 2015-2016' },
-      ],
-    }), { status: 200 }))
+    vi.mocked(global.fetch).mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          teamHistory: [
+            { displayName: 'Ceuta', seasons: '2024-CURRENT', logo: 'https://espn.com/5404.png' },
+            { displayName: 'Real Betis', seasons: '2013-2014, 2015-2016' },
+          ],
+        }),
+        { status: 200 }
+      )
+    )
 
     const result = await scrapeCareerHistory('123')
     expect(result).toEqual([
@@ -31,12 +36,17 @@ describe('scrapeCareerHistory', () => {
   })
 
   it('translates known national team names, including age-group suffixes', async () => {
-    vi.mocked(global.fetch).mockResolvedValue(new Response(JSON.stringify({
-      teamHistory: [
-        { displayName: 'Spain', seasons: '2019-2019' },
-        { displayName: 'Spain U21', seasons: '2018-2019' },
-      ],
-    }), { status: 200 }))
+    vi.mocked(global.fetch).mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          teamHistory: [
+            { displayName: 'Spain', seasons: '2019-2019' },
+            { displayName: 'Spain U21', seasons: '2018-2019' },
+          ],
+        }),
+        { status: 200 }
+      )
+    )
 
     const result = await scrapeCareerHistory('123')
     expect(result[0].club).toBe('España')
@@ -44,18 +54,28 @@ describe('scrapeCareerHistory', () => {
   })
 
   it('translates an unlisted "Country U##" name generically', async () => {
-    vi.mocked(global.fetch).mockResolvedValue(new Response(JSON.stringify({
-      teamHistory: [{ displayName: 'Chile U20', seasons: '2017-2017' }],
-    }), { status: 200 }))
+    vi.mocked(global.fetch).mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          teamHistory: [{ displayName: 'Chile U20', seasons: '2017-2017' }],
+        }),
+        { status: 200 }
+      )
+    )
 
     const result = await scrapeCareerHistory('123')
     expect(result[0].club).toBe('Chile SUB-20')
   })
 
   it('leaves an unknown club/country name untouched', async () => {
-    vi.mocked(global.fetch).mockResolvedValue(new Response(JSON.stringify({
-      teamHistory: [{ displayName: 'FC Twente', seasons: '2019-2020' }],
-    }), { status: 200 }))
+    vi.mocked(global.fetch).mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          teamHistory: [{ displayName: 'FC Twente', seasons: '2019-2020' }],
+        }),
+        { status: 200 }
+      )
+    )
 
     const result = await scrapeCareerHistory('123')
     expect(result[0].club).toBe('FC Twente')
@@ -74,9 +94,17 @@ describe('fetchEspnRoster', () => {
   })
 
   it('maps athletes to espnId/name pairs', async () => {
-    vi.mocked(global.fetch).mockResolvedValue(new Response(JSON.stringify({
-      athletes: [{ id: 183413, displayName: 'Pedro López' }, { id: '218218', displayName: 'Guillermo' }],
-    }), { status: 200 }))
+    vi.mocked(global.fetch).mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          athletes: [
+            { id: 183413, displayName: 'Pedro López' },
+            { id: '218218', displayName: 'Guillermo' },
+          ],
+        }),
+        { status: 200 }
+      )
+    )
 
     const result = await fetchEspnRoster()
     expect(result).toEqual([

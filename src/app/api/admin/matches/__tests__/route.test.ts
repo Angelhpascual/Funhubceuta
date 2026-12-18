@@ -3,14 +3,17 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 const mockUpdateMatchSchedule = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
 
 vi.mock('@/infrastructure/supabase/MatchesSupabaseRepository', () => {
-  function MatchesSupabaseRepository(this: { updateMatchSchedule: typeof mockUpdateMatchSchedule }) {
+  function MatchesSupabaseRepository(this: {
+    updateMatchSchedule: typeof mockUpdateMatchSchedule
+  }) {
     this.updateMatchSchedule = mockUpdateMatchSchedule
   }
   return { MatchesSupabaseRepository }
 })
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 
@@ -53,7 +56,12 @@ describe('PATCH /api/admin/matches', () => {
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.ok).toBe(true)
-    expect(mockUpdateMatchSchedule).toHaveBeenCalledWith('match-1', '2026-09-15', '20:00', expect.any(String))
+    expect(mockUpdateMatchSchedule).toHaveBeenCalledWith(
+      'match-1',
+      '2026-09-15',
+      '20:00',
+      expect.any(String)
+    )
   })
 
   it('returns 500 on error', async () => {

@@ -5,7 +5,12 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/infrastructure/supabase/logCron', () => ({ logCron: vi.fn() }))
 vi.mock('@upstash/qstash', () => {
   const verify = vi.fn()
-  return { Receiver: class { verify = verify; static __verify = verify } }
+  return {
+    Receiver: class {
+      verify = verify
+      static __verify = verify
+    },
+  }
 })
 const { fetchUnfinishedPast, markMatchFinished, fetchRecentForm } = vi.hoisted(() => ({
   fetchUnfinishedPast: vi.fn().mockResolvedValue([]),
@@ -13,7 +18,9 @@ const { fetchUnfinishedPast, markMatchFinished, fetchRecentForm } = vi.hoisted((
   fetchRecentForm: vi.fn().mockResolvedValue([]),
 }))
 vi.mock('@/infrastructure/supabase/MatchesSupabaseRepository', () => ({
-  MatchesSupabaseRepository: function () { return { fetchUnfinishedPast, markMatchFinished, fetchRecentForm } },
+  MatchesSupabaseRepository: function () {
+    return { fetchUnfinishedPast, markMatchFinished, fetchRecentForm }
+  },
 }))
 vi.mock('@/infrastructure/espn/fetchMatchResult', () => ({ fetchEspnMatchResult: vi.fn() }))
 vi.mock('@/infrastructure/supabase/AppConfigRepository', () => ({ setConfig: vi.fn() }))
@@ -43,11 +50,22 @@ describe('cron/close-finished-matches GET', () => {
 
   it('closes a match that is scheduled today once ESPN reports it post (regression: cron/matches alone used to wait up to a week for the same result)', async () => {
     fetchUnfinishedPast.mockResolvedValue([
-      { espnEventId: '401883179', homeTeam: 'Ceuta', awayTeam: 'Real Oviedo', date: '2026-10-18', time: '18:30' },
+      {
+        espnEventId: '401883179',
+        homeTeam: 'Ceuta',
+        awayTeam: 'Real Oviedo',
+        date: '2026-10-18',
+        time: '18:30',
+      },
     ])
     vi.mocked(fetchEspnMatchResult).mockResolvedValue({
-      state: 'post', homeTeam: 'Ceuta', awayTeam: 'Real Oviedo', homeScore: 1, awayScore: 2,
-      completed: true, startDate: '2026-10-18T16:30Z',
+      state: 'post',
+      homeTeam: 'Ceuta',
+      awayTeam: 'Real Oviedo',
+      homeScore: 1,
+      awayScore: 2,
+      completed: true,
+      startDate: '2026-10-18T16:30Z',
     })
 
     const res = await GET(new NextRequest('http://localhost/api/cron/close-finished-matches'))
@@ -60,20 +78,37 @@ describe('cron/close-finished-matches GET', () => {
 
   it('logs error and rethrows on failure', async () => {
     fetchUnfinishedPast.mockRejectedValue(new Error('db down'))
-    await expect(GET(new NextRequest('http://localhost/api/cron/close-finished-matches'))).rejects.toThrow('db down')
-    expect(logCron).toHaveBeenCalledWith('close-finished-matches', 'error', expect.any(Number), expect.objectContaining({ error: expect.any(String) }))
+    await expect(
+      GET(new NextRequest('http://localhost/api/cron/close-finished-matches'))
+    ).rejects.toThrow('db down')
+    expect(logCron).toHaveBeenCalledWith(
+      'close-finished-matches',
+      'error',
+      expect.any(Number),
+      expect.objectContaining({ error: expect.any(String) })
+    )
   })
 })
 
 describe('cron/close-finished-matches POST', () => {
   it('returns 401 for invalid QStash signature', async () => {
     mockVerify.mockRejectedValue(new Error('bad sig'))
-    const res = await POST(new NextRequest('http://localhost/api/cron/close-finished-matches', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new NextRequest('http://localhost/api/cron/close-finished-matches', {
+        method: 'POST',
+        body: '{}',
+      })
+    )
     expect(res.status).toBe(401)
   })
 
   it('bypasses QStash with TEST_SECRET', async () => {
-    const res = await POST(new NextRequest('http://localhost/api/cron/close-finished-matches?secret=test-secret', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new NextRequest('http://localhost/api/cron/close-finished-matches?secret=test-secret', {
+        method: 'POST',
+        body: '{}',
+      })
+    )
     expect(res.status).toBe(200)
     expect(mockVerify).not.toHaveBeenCalled()
   })

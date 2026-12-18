@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/infrastructure/storage/imageUploader', () => ({
   downloadAndUploadImage: vi.fn(),
@@ -17,7 +18,17 @@ vi.mock('@/infrastructure/supabase/adminClient', () => {
   const order = vi.fn()
   const select = vi.fn()
   const from = vi.fn()
-  return { supabaseAdmin: { from, __from: from, __select: select, __order: order, __range: range, __update: update, __eq: eq } }
+  return {
+    supabaseAdmin: {
+      from,
+      __from: from,
+      __select: select,
+      __order: order,
+      __range: range,
+      __update: update,
+      __eq: eq,
+    },
+  }
 })
 
 import { checkAdminAuth } from '@/infrastructure/admin/auth'
@@ -70,7 +81,15 @@ describe('POST /api/admin/migrate-images', () => {
 
   it('skips already-stored images', async () => {
     vi.mocked(isStoredNewsImage).mockReturnValue(true)
-    makeChain([{ id: '1', external_id: 'e1', source: 'faro', url: null, image_url: 'https://supabase.co/stored.jpg' }])
+    makeChain([
+      {
+        id: '1',
+        external_id: 'e1',
+        source: 'faro',
+        url: null,
+        image_url: 'https://supabase.co/stored.jpg',
+      },
+    ])
     const res = await POST(makeRequest())
     const body = await res.json()
     expect(body.skipped).toBe(1)
@@ -79,7 +98,15 @@ describe('POST /api/admin/migrate-images', () => {
   })
 
   it('migrates images from external URLs', async () => {
-    makeChain([{ id: '1', external_id: 'e1', source: 'faro', url: 'https://faro.es/news', image_url: 'https://faro.es/img.jpg' }])
+    makeChain([
+      {
+        id: '1',
+        external_id: 'e1',
+        source: 'faro',
+        url: 'https://faro.es/news',
+        image_url: 'https://faro.es/img.jpg',
+      },
+    ])
     vi.mocked(downloadAndUploadImage).mockResolvedValue('https://supabase.co/stored.jpg')
     const res = await POST(makeRequest())
     const body = await res.json()
@@ -88,7 +115,9 @@ describe('POST /api/admin/migrate-images', () => {
   })
 
   it('fetches og:image when image_url is null', async () => {
-    makeChain([{ id: '1', external_id: 'e1', source: 'faro', url: 'https://faro.es/news', image_url: null }])
+    makeChain([
+      { id: '1', external_id: 'e1', source: 'faro', url: 'https://faro.es/news', image_url: null },
+    ])
     vi.mocked(fetchOgImage).mockResolvedValue('https://faro.es/og.jpg')
     vi.mocked(downloadAndUploadImage).mockResolvedValue('https://supabase.co/stored.jpg')
     const res = await POST(makeRequest())
@@ -98,7 +127,15 @@ describe('POST /api/admin/migrate-images', () => {
   })
 
   it('counts failed when download returns null', async () => {
-    makeChain([{ id: '1', external_id: 'e1', source: 'faro', url: null, image_url: 'https://faro.es/img.jpg' }])
+    makeChain([
+      {
+        id: '1',
+        external_id: 'e1',
+        source: 'faro',
+        url: null,
+        image_url: 'https://faro.es/img.jpg',
+      },
+    ])
     vi.mocked(downloadAndUploadImage).mockResolvedValue(null)
     const res = await POST(makeRequest())
     const body = await res.json()
@@ -108,7 +145,11 @@ describe('POST /api/admin/migrate-images', () => {
 
   it('returns hasMore:true when batch is full', async () => {
     const rows = Array.from({ length: 10 }, (_, i) => ({
-      id: String(i), external_id: `e${i}`, source: 'faro', url: null, image_url: `https://faro.es/img${i}.jpg`,
+      id: String(i),
+      external_id: `e${i}`,
+      source: 'faro',
+      url: null,
+      image_url: `https://faro.es/img${i}.jpg`,
     }))
     makeChain(rows)
     vi.mocked(downloadAndUploadImage).mockResolvedValue('https://supabase.co/stored.jpg')

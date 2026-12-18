@@ -27,11 +27,15 @@ function chain(terminal: Promise<unknown>): unknown {
       }
       return vi.fn((..._args: unknown[]) => chain(terminal))
     },
-    apply() { return chain(terminal) },
+    apply() {
+      return chain(terminal)
+    },
   })
 }
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('getActivePredictionSession', () => {
   it('returns session when found', async () => {
@@ -48,7 +52,14 @@ describe('getActivePredictionSession', () => {
 
 describe('getUserPrediction', () => {
   it('returns prediction for matching session + fingerprint', async () => {
-    const vote = { id: 'v1', session_id: 's1', fingerprint: 'fp1', home_score: 2, away_score: 1, points: 50 }
+    const vote = {
+      id: 'v1',
+      session_id: 's1',
+      fingerprint: 'fp1',
+      home_score: 2,
+      away_score: 1,
+      points: 50,
+    }
     mockFrom.mockReturnValue(chain(Promise.resolve({ data: vote })) as never)
     expect(await getUserPrediction('s1', 'fp1')).toEqual(vote)
   })
@@ -63,7 +74,12 @@ describe('upsertPrediction', () => {
     const { data } = await upsertPrediction('s1', 'fp1', 2, 0, 'Tito')
     expect(data).toEqual(row)
     expect(upsert).toHaveBeenCalledWith(
-      expect.objectContaining({ nickname: 'Tito', home_score: 2, away_score: 0, environment: 'development' }),
+      expect.objectContaining({
+        nickname: 'Tito',
+        home_score: 2,
+        away_score: 0,
+        environment: 'development',
+      }),
       expect.any(Object)
     )
   })
@@ -89,7 +105,11 @@ describe('createPredictionSession', () => {
     const { data } = await createPredictionSession('Ceuta vs Betis', 'J20')
     expect(data).toEqual(session)
     expect(insert).toHaveBeenCalledWith(
-      expect.objectContaining({ match_label: 'Ceuta vs Betis', status: 'pending', environment: 'development' })
+      expect.objectContaining({
+        match_label: 'Ceuta vs Betis',
+        status: 'pending',
+        environment: 'development',
+      })
     )
   })
 })
@@ -170,8 +190,18 @@ describe('getPredictionSeasonRanking', () => {
 
 describe('getPredictionHistory', () => {
   it('returns sessions with votes', async () => {
-    const sessions = [{ id: 's1', match_label: 'Ceuta vs X', jornada: 'J20', result: { home: 2, away: 1 }, closed_at: '2026-01-01' }]
-    const votes = [{ nickname: 'Tito', fingerprint: 'fp1', home_score: 2, away_score: 1, points: 50 }]
+    const sessions = [
+      {
+        id: 's1',
+        match_label: 'Ceuta vs X',
+        jornada: 'J20',
+        result: { home: 2, away: 1 },
+        closed_at: '2026-01-01',
+      },
+    ]
+    const votes = [
+      { nickname: 'Tito', fingerprint: 'fp1', home_score: 2, away_score: 1, points: 50 },
+    ]
     let callCount = 0
     mockFrom.mockImplementation(() => {
       callCount++

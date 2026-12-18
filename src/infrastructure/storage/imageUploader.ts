@@ -17,7 +17,10 @@ export function isStoredNewsImage(url: string | null | undefined): boolean {
 }
 
 export function newsImageFilename(source: string, externalId: string): string {
-  const safeSource = source.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '')
+  const safeSource = source
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-|-$/g, '')
   const hash = createHash('sha1').update(externalId).digest('hex').slice(0, 16)
   return `${safeSource || 'news'}-${hash}`
 }
@@ -27,12 +30,7 @@ export async function downloadAndUploadImage(
   filename: string,
   options: { bucket?: string; maxWidth?: number; maxHeight?: number; quality?: number } = {}
 ): Promise<string | null> {
-  const {
-    bucket = BUCKET,
-    maxWidth = 800,
-    maxHeight,
-    quality = 75,
-  } = options
+  const { bucket = BUCKET, maxWidth = 800, maxHeight, quality = 75 } = options
   // RssFetcher decodes entities at scrape time, but any URL stored before
   // that fix (e.g. AS.com's &amp;-escaped auth= params) stays broken in the
   // DB forever and the backfill crons just re-fetch the same literal
@@ -48,7 +46,9 @@ export async function downloadAndUploadImage(
   // the culprit. Each failure now gets its own cron_logs row with the real
   // reason, fire-and-forget so it never affects the caller's control flow.
   const logFailure = (stage: string, detail: string) => {
-    logCron('image-download-error', 'error', 0, { sourceUrl, filename, stage, detail }).catch(() => {})
+    logCron('image-download-error', 'error', 0, { sourceUrl, filename, stage, detail }).catch(
+      () => {}
+    )
   }
 
   try {
@@ -61,7 +61,8 @@ export async function downloadAndUploadImage(
     // mismatch, so it got blocked the same way in production.
     const res = await fetch(sourceUrl, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; FunHubCeutaBot/1.0; +https://adceutainfo.vercel.app)',
+        'User-Agent':
+          'Mozilla/5.0 (compatible; FunHubCeutaBot/1.0; +https://adceutainfo.vercel.app)',
         Referer: new URL(sourceUrl).origin + '/',
       },
     })

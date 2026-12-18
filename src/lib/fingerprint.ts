@@ -5,7 +5,9 @@ export function getFingerprint(): string {
   let fp = localStorage.getItem(KEY)
   if (!fp) {
     // It is the only proof that a prediction is yours, so it must not be guessable.
-    fp = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
+    fp = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+      b.toString(16).padStart(2, '0')
+    ).join('')
     localStorage.setItem(KEY, fp)
   }
   return fp

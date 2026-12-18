@@ -23,7 +23,12 @@ vi.mock('@/infrastructure/storage/imageUploader', () => ({
 }))
 vi.mock('@upstash/qstash', () => {
   const verify = vi.fn()
-  return { Receiver: class { verify = verify; static __verify = verify } }
+  return {
+    Receiver: class {
+      verify = verify
+      static __verify = verify
+    },
+  }
 })
 vi.mock('@/infrastructure/supabase/NewsSupabaseRepository', () => {
   const upsertArticles = vi.fn()
@@ -45,7 +50,13 @@ vi.mock('@/infrastructure/supabase/NewsSupabaseRepository', () => {
 import { fetchAdceutaOfficialNews } from '@/infrastructure/rss/adceutaFetcher'
 import { fetchCeutaDeportiva } from '@/infrastructure/rss/ceutadeportivaFetcher'
 import { logCron } from '@/infrastructure/supabase/logCron'
-import { getRecentNotifTitles, getQueuedTitles, getDiscardedTitles, markNotifyQueued, getSubscriberCount } from '@/infrastructure/supabase/NotificationRepository'
+import {
+  getRecentNotifTitles,
+  getQueuedTitles,
+  getDiscardedTitles,
+  markNotifyQueued,
+  getSubscriberCount,
+} from '@/infrastructure/supabase/NotificationRepository'
 import { notifyAdmin } from '@/infrastructure/push/notifyAdmin'
 import { Receiver } from '@upstash/qstash'
 import { NewsSupabaseRepository } from '@/infrastructure/supabase/NewsSupabaseRepository'
@@ -54,13 +65,20 @@ import { GET, POST } from '../route'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockVerify: ReturnType<typeof vi.fn> = (Receiver as any).__verify
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockUpsertArticles: ReturnType<typeof vi.fn> = (NewsSupabaseRepository as any).__upsertArticles
+const mockUpsertArticles: ReturnType<typeof vi.fn> = (NewsSupabaseRepository as any)
+  .__upsertArticles
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockGetLatestRowsWithImages: ReturnType<typeof vi.fn> = (NewsSupabaseRepository as any).__getLatestRowsWithImages
+const mockGetLatestRowsWithImages: ReturnType<typeof vi.fn> = (NewsSupabaseRepository as any)
+  .__getLatestRowsWithImages
 
 const article = {
-  externalId: 'a1', title: 'Ceuta consigue victoria importante frente Barcelona', source: 'oficial',
-  url: 'https://adceuta.com/1', imageUrl: null, publishedAt: new Date().toISOString(), description: null,
+  externalId: 'a1',
+  title: 'Ceuta consigue victoria importante frente Barcelona',
+  source: 'oficial',
+  url: 'https://adceuta.com/1',
+  imageUrl: null,
+  publishedAt: new Date().toISOString(),
+  description: null,
 }
 
 beforeEach(() => {
@@ -114,7 +132,9 @@ describe('cron/news GET', () => {
 
     await GET(new Request('http://localhost/api/cron/news'))
     expect(logCron).toHaveBeenCalledWith(
-      'news', 'success', expect.any(Number),
+      'news',
+      'success',
+      expect.any(Number),
       expect.objectContaining({ adminNotified: { sent: 0, total: 1 } })
     )
   })
@@ -142,12 +162,19 @@ describe('cron/news GET', () => {
 describe('cron/news POST', () => {
   it('returns 401 for invalid QStash signature', async () => {
     mockVerify.mockRejectedValue(new Error('bad'))
-    const res = await POST(new Request('http://localhost/api/cron/news', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new Request('http://localhost/api/cron/news', { method: 'POST', body: '{}' })
+    )
     expect(res.status).toBe(401)
   })
 
   it('bypasses QStash with TEST_SECRET', async () => {
-    const res = await POST(new Request('http://localhost/api/cron/news?secret=test-secret', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new Request('http://localhost/api/cron/news?secret=test-secret', {
+        method: 'POST',
+        body: '{}',
+      })
+    )
     expect(res.status).toBe(200)
     expect(mockVerify).not.toHaveBeenCalled()
   })

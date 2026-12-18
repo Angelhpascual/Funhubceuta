@@ -9,18 +9,14 @@ function TeamCrest({ name }: { name: string }) {
   const logo = getLocalLogo(name)
   if (logo) {
     return (
-      <div
-        className="size-[52px] rounded-full bg-white flex items-center justify-center shrink-0"
-      >
+      <div className="size-[52px] rounded-full bg-white flex items-center justify-center shrink-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logo} alt={name} className="size-9 object-contain" />
       </div>
     )
   }
   return (
-    <div
-      className="size-[52px] rounded-full bg-white flex items-center justify-center shrink-0 font-display text-[13px] font-black text-[var(--black)]"
-    >
+    <div className="size-[52px] rounded-full bg-white flex items-center justify-center shrink-0 font-display text-[13px] font-black text-[var(--black)]">
       {name.slice(0, 3).toUpperCase()}
     </div>
   )
@@ -53,7 +49,9 @@ export function MatchBoard({ match, loading = false, showLiveLink = false }: Mat
             En directo
           </span>
         ) : isPost ? (
-          <span className="font-display text-[11px] font-bold tracking-[0.1em] uppercase text-white/55">Finalizado</span>
+          <span className="font-display text-[11px] font-bold tracking-[0.1em] uppercase text-white/55">
+            Finalizado
+          </span>
         ) : (
           <span className="inline-flex items-center gap-[6px] font-display text-[11px] font-extrabold tracking-[0.14em] uppercase text-white/60">
             <span className="w-[7px] h-[7px] rounded-full bg-white/40 inline-block" />
@@ -61,17 +59,22 @@ export function MatchBoard({ match, loading = false, showLiveLink = false }: Mat
           </span>
         )}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/liga-hypermotion-white.webp" alt="Liga Hypermotion" className="h-3 w-auto opacity-55" />
+        <img
+          src="/liga-hypermotion-white.webp"
+          alt="Liga Hypermotion"
+          className="h-3 w-auto opacity-55"
+        />
       </div>
 
       {/* Score grid */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-[14px] mt-[18px] relative z-[1]">
         {/* Home */}
         <div className="flex flex-col items-center gap-2 text-center">
-          {loading
-            ? <div className="w-[52px] h-[52px] rounded-full bg-white/10" />
-            : <TeamCrest name={match?.homeTeam ?? ''} />
-          }
+          {loading ? (
+            <div className="w-[52px] h-[52px] rounded-full bg-white/10" />
+          ) : (
+            <TeamCrest name={match?.homeTeam ?? ''} />
+          )}
           <div className="font-display font-extrabold text-[14px] tracking-[0.04em] uppercase leading-none">
             {loading ? '—' : match?.homeTeam}
           </div>
@@ -84,21 +87,35 @@ export function MatchBoard({ match, loading = false, showLiveLink = false }: Mat
           ) : (
             <>
               <div className="font-display font-black text-[48px] leading-none tracking-[0.02em]">
-                {isLive || isPost
-                  ? <>{match!.homeScore}<span className="text-white/30">–</span>{match!.awayScore}</>
-                  : isUpcoming ? <span className="text-white/30">VS</span>
-                  : <>0<span className="text-white/30">–</span>0</>
-                }
+                {isLive || isPost ? (
+                  <>
+                    {match!.homeScore}
+                    <span className="text-white/30">–</span>
+                    {match!.awayScore}
+                  </>
+                ) : isUpcoming ? (
+                  <span className="text-white/30">VS</span>
+                ) : (
+                  <>
+                    0<span className="text-white/30">–</span>0
+                  </>
+                )}
               </div>
               {isLive && match!.clock && (
                 <div className="inline-flex items-center gap-[6px] mt-[6px]">
                   <span className="w-[6px] h-[6px] rounded-full bg-[var(--gold)] inline-block animate-pulse" />
-                  <span className="font-display font-extrabold text-[14px] text-[var(--gold)]">{match!.clock}</span>
+                  <span className="font-display font-extrabold text-[14px] text-[var(--gold)]">
+                    {match!.clock}
+                  </span>
                 </div>
               )}
               {isPost && (
                 <div className="mt-1 font-display text-[11px] font-bold uppercase tracking-[0.1em] text-white/60">
-                  {ceutaScore > rivalScore ? '¡Victoria! 🏆' : ceutaScore < rivalScore ? 'Derrota' : 'Empate'}
+                  {ceutaScore > rivalScore
+                    ? '¡Victoria! 🏆'
+                    : ceutaScore < rivalScore
+                      ? 'Derrota'
+                      : 'Empate'}
                 </div>
               )}
               {!isLive && !isPost && !isUpcoming && (
@@ -112,10 +129,11 @@ export function MatchBoard({ match, loading = false, showLiveLink = false }: Mat
 
         {/* Away */}
         <div className="flex flex-col items-center gap-2 text-center">
-          {loading
-            ? <div className="w-[52px] h-[52px] rounded-full bg-white/10" />
-            : <TeamCrest name={match?.awayTeam ?? ''} />
-          }
+          {loading ? (
+            <div className="w-[52px] h-[52px] rounded-full bg-white/10" />
+          ) : (
+            <TeamCrest name={match?.awayTeam ?? ''} />
+          )}
           <div className="font-display font-extrabold text-[14px] tracking-[0.04em] uppercase leading-none">
             {loading ? '—' : match?.awayTeam}
           </div>
@@ -126,14 +144,26 @@ export function MatchBoard({ match, loading = false, showLiveLink = false }: Mat
       <div className="flex items-center justify-between mt-4 pt-[14px] border-t border-white/10 relative z-[1]">
         {match?.venue ? (
           <span className="flex items-center gap-[6px] font-display text-[11px] font-semibold tracking-[0.08em] uppercase text-white/60">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3 h-3 text-[var(--red)] shrink-0">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="w-3 h-3 text-[var(--red)] shrink-0"
+            >
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+              <circle cx="12" cy="10" r="3" />
             </svg>
             {match.venue}
           </span>
-        ) : <span />}
+        ) : (
+          <span />
+        )}
         {showLiveLink && isLive && (
-          <Link href="/live" className="font-display text-[10px] font-black uppercase tracking-[0.1em] text-[var(--red)]">
+          <Link
+            href="/live"
+            className="font-display text-[10px] font-black uppercase tracking-[0.1em] text-[var(--red)]"
+          >
             Ver en directo →
           </Link>
         )}

@@ -11,7 +11,10 @@ type Candidate = { id: string; name: string; number: number; position: string; p
 type Session = {
   id: string
   match_label: string
-  match_meta: { home: { name: string; logo: string | null }; away: { name: string; logo: string | null } } | null
+  match_meta: {
+    home: { name: string; logo: string | null }
+    away: { name: string; logo: string | null }
+  } | null
   status: 'pending' | 'open' | 'closed'
   winner_name: string | null
   winner_votes: number | null
@@ -20,11 +23,41 @@ type Session = {
   closed_at: string | null
 }
 type VoteTally = { candidate_id: string; count: number }
-type MvpVote = { candidate_id: string; candidate_name: string; fingerprint: string; created_at: string }
-type HistoryEntry = { id: string; match_label: string; winner_name: string | null; winner_votes: number | null; closed_at: string | null; votes: MvpVote[] }
+type MvpVote = {
+  candidate_id: string
+  candidate_name: string
+  fingerprint: string
+  created_at: string
+}
+type HistoryEntry = {
+  id: string
+  match_label: string
+  winner_name: string | null
+  winner_votes: number | null
+  closed_at: string | null
+  votes: MvpVote[]
+}
 type SeasonEntry = { name: string; wins: number; votes: number; photo_url: string | null }
-type SessionAnalytic = { id: string; match_label: string; status: string; winner_name: string | null; winner_votes: number | null; clicks: number; opens: number; voteCasts: number; suspicious: boolean; uniqueVoters: number }
-type SquadPlayer = { id: string; name: string; dorsal: number; position: string; position_group: string; photo_url?: string }
+type SessionAnalytic = {
+  id: string
+  match_label: string
+  status: string
+  winner_name: string | null
+  winner_votes: number | null
+  clicks: number
+  opens: number
+  voteCasts: number
+  suspicious: boolean
+  uniqueVoters: number
+}
+type SquadPlayer = {
+  id: string
+  name: string
+  dorsal: number
+  position: string
+  position_group: string
+  photo_url?: string
+}
 
 export function MvpAdmin() {
   const [activeSession, setActiveSession] = useState<Session | null>(null)
@@ -70,9 +103,13 @@ export function MvpAdmin() {
     try {
       const res = await fetch('/api/squad')
       const data = await res.json()
-      const players: SquadPlayer[] = (data.grouped ?? []).flatMap((g: { players: SquadPlayer[] }) => g.players)
+      const players: SquadPlayer[] = (data.grouped ?? []).flatMap(
+        (g: { players: SquadPlayer[] }) => g.players
+      )
       setSquad(players)
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
   async function loadTeams() {
@@ -81,17 +118,30 @@ export function MvpAdmin() {
       const data = await res.json()
       const rows: { name: string; logoUrl: string | null }[] = data.teams ?? []
       setTeams(rows.map((t) => ({ name: t.name, logo: t.logoUrl })))
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
-  useEffect(() => { load() }, [])
-  useEffect(() => { if (creating) { loadSquad(); loadTeams() } }, [creating])
+  useEffect(() => {
+    load()
+  }, [])
+  useEffect(() => {
+    if (creating) {
+      loadSquad()
+      loadTeams()
+    }
+  }, [creating])
 
   async function apiCall(path: string, method: string, body: unknown) {
     setBusy(true)
     setMsg(null)
     try {
-      const res = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      const res = await fetch(path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
       const data = await res.json()
       if (!res.ok) {
         setMsg(`✗ ${data.error ?? 'Error desconocido'}`)
@@ -119,7 +169,8 @@ export function MvpAdmin() {
 
   const totalVotes = tallies.reduce((a, t) => a + t.count, 0)
 
-  if (loading) return <div className="text-[12px] text-ceuta-muted py-4 text-center">Cargando...</div>
+  if (loading)
+    return <div className="text-[12px] text-ceuta-muted py-4 text-center">Cargando...</div>
 
   return (
     <div className="space-y-4">
@@ -134,13 +185,15 @@ export function MvpAdmin() {
       )}
 
       {msg && (
-        <div className={`text-[12px] font-semibold px-3 py-2 rounded-xl ${msg.startsWith('✓') ? 'bg-ceuta-green-soft text-ceuta-green' : 'bg-red-50 text-ceuta-red'}`}>
+        <div
+          className={`text-[12px] font-semibold px-3 py-2 rounded-xl ${msg.startsWith('✓') ? 'bg-ceuta-green-soft text-ceuta-green' : 'bg-red-50 text-ceuta-red'}`}
+        >
           {msg}
         </div>
       )}
 
-      {(!activeSession || activeSession.status === 'closed') && (
-        creating ? (
+      {(!activeSession || activeSession.status === 'closed') &&
+        (creating ? (
           <MvpCreateForm
             squad={squad}
             teams={teams}
@@ -154,7 +207,8 @@ export function MvpAdmin() {
             onCeutaHomeToggle={() => {
               const next = !ceutaHome
               setCeutaHome(next)
-              if (awayName) setMatchLabel(next ? `AD Ceuta vs ${awayName}` : `${awayName} vs AD Ceuta`)
+              if (awayName)
+                setMatchLabel(next ? `AD Ceuta vs ${awayName}` : `${awayName} vs AD Ceuta`)
             }}
             onAwayChange={(name, logo) => {
               setAwayName(name)
@@ -162,27 +216,41 @@ export function MvpAdmin() {
               setAwayLogo(logo)
             }}
             onMatchLabelChange={setMatchLabel}
-            onTogglePlayer={(id) => setSelectedIds(prev => {
-              const next = new Set(prev)
-              if (next.has(id)) next.delete(id)
-              else next.add(id)
-              return next
-            })}
+            onTogglePlayer={(id) =>
+              setSelectedIds((prev) => {
+                const next = new Set(prev)
+                if (next.has(id)) next.delete(id)
+                else next.add(id)
+                return next
+              })
+            }
             onClearSelection={() => setSelectedIds(new Set())}
-            onToggleLogoPicker={() => setShowLogoPicker(p => !p)}
-            onSelectLogo={(logo) => { setAwayLogo(logo); setShowLogoPicker(false) }}
+            onToggleLogoPicker={() => setShowLogoPicker((p) => !p)}
+            onSelectLogo={(logo) => {
+              setAwayLogo(logo)
+              setShowLogoPicker(false)
+            }}
             onCancel={resetCreateForm}
             onSubmit={(candidates, label, matchMeta) =>
-              apiCall('/api/admin/mvp/session', 'POST', { matchLabel: label, candidates, matchMeta })
+              apiCall('/api/admin/mvp/session', 'POST', {
+                matchLabel: label,
+                candidates,
+                matchMeta,
+              })
             }
           />
         ) : (
-          <button type="button" onClick={() => { setCreating(true); setMsg(null) }}
-            className="w-full py-3 rounded-xl border-[1.5px] border-dashed border-ceuta-border font-display text-[12px] font-bold tracking-[0.1em] uppercase text-ceuta-muted hover:border-ceuta-black hover:text-ceuta-black transition-colors">
+          <button
+            type="button"
+            onClick={() => {
+              setCreating(true)
+              setMsg(null)
+            }}
+            className="w-full py-3 rounded-xl border-[1.5px] border-dashed border-ceuta-border font-display text-[12px] font-bold tracking-[0.1em] uppercase text-ceuta-muted hover:border-ceuta-black hover:text-ceuta-black transition-colors"
+          >
             + Nueva votación MVP
           </button>
-        )
-      )}
+        ))}
 
       <MvpHistory
         history={history}

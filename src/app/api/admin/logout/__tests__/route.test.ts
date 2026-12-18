@@ -1,11 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-vi.mock('@/infrastructure/admin/auth', () => ({ checkAdminAuth: vi.fn(), revokeAdminSessions: vi.fn() }))
+vi.mock('@/infrastructure/admin/auth', () => ({
+  checkAdminAuth: vi.fn(),
+  revokeAdminSessions: vi.fn(),
+}))
 
 import { checkAdminAuth, revokeAdminSessions } from '@/infrastructure/admin/auth'
 import { POST } from '../route'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('POST /api/admin/logout', () => {
   it('closes every session and clears the cookie', async () => {

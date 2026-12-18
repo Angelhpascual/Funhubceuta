@@ -10,7 +10,10 @@ vi.mock('@/infrastructure/security/rateLimit', () => ({
 }))
 
 import { allowRequest } from '@/infrastructure/security/rateLimit'
-import { upsertSubscription, deleteSubscription } from '@/infrastructure/supabase/PushSubscriptionsRepository'
+import {
+  upsertSubscription,
+  deleteSubscription,
+} from '@/infrastructure/supabase/PushSubscriptionsRepository'
 import { POST, DELETE } from '../subscribe/route'
 
 beforeEach(() => {
@@ -29,10 +32,12 @@ function makePost(body: unknown) {
 describe('POST /api/push/subscribe', () => {
   it('returns ok:true for valid subscription', async () => {
     vi.mocked(upsertSubscription).mockResolvedValue(undefined)
-    const res = await POST(makePost({
-      endpoint: 'https://web.push.apple.com/sub1',
-      keys: { p256dh: 'abc', auth: 'xyz' },
-    }))
+    const res = await POST(
+      makePost({
+        endpoint: 'https://web.push.apple.com/sub1',
+        keys: { p256dh: 'abc', auth: 'xyz' },
+      })
+    )
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.ok).toBe(true)
@@ -50,10 +55,12 @@ describe('POST /api/push/subscribe', () => {
 
   it('returns 500 when upsert throws', async () => {
     vi.mocked(upsertSubscription).mockRejectedValue(new Error('DB error'))
-    const res = await POST(makePost({
-      endpoint: 'https://web.push.apple.com/sub1',
-      keys: { p256dh: 'abc', auth: 'xyz' },
-    }))
+    const res = await POST(
+      makePost({
+        endpoint: 'https://web.push.apple.com/sub1',
+        keys: { p256dh: 'abc', auth: 'xyz' },
+      })
+    )
     expect(res.status).toBe(500)
   })
 })

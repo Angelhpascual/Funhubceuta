@@ -129,7 +129,8 @@ export async function GET(request: NextRequest) {
   if (!res?.ok) return NextResponse.json({ error: 'Failed to fetch image' }, { status: 502 })
 
   const contentType = res.headers.get('content-type') ?? 'image/jpeg'
-  if (!contentType.startsWith('image/')) return NextResponse.json({ error: 'Not an image' }, { status: 415 })
+  if (!contentType.startsWith('image/'))
+    return NextResponse.json({ error: 'Not an image' }, { status: 415 })
   const buffer = await readLimited(res)
   if (!buffer) return NextResponse.json({ error: 'Image too large' }, { status: 413 })
   const acceptsAvif = request.headers.get('accept')?.includes('image/avif') ?? false

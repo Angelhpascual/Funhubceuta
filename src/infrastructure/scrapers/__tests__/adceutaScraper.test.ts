@@ -7,13 +7,15 @@ function makeEvent(overrides: Record<string, unknown> = {}) {
   return {
     id: 'evt1',
     date: '2026-09-20T18:00Z',
-    competitions: [{
-      status: { type: { state: 'pre' } },
-      competitors: [
-        { homeAway: 'home', team: { id: CEUTA_ID, displayName: 'Ceuta' } },
-        { homeAway: 'away', team: { id: '95', displayName: 'Real Valladolid' } },
-      ],
-    }],
+    competitions: [
+      {
+        status: { type: { state: 'pre' } },
+        competitors: [
+          { homeAway: 'home', team: { id: CEUTA_ID, displayName: 'Ceuta' } },
+          { homeAway: 'away', team: { id: '95', displayName: 'Real Valladolid' } },
+        ],
+      },
+    ],
     ...overrides,
   }
 }
@@ -22,13 +24,15 @@ function pastEvent() {
   return makeEvent({
     id: 'past1',
     date: '2026-08-30T17:00Z',
-    competitions: [{
-      status: { type: { state: 'post' } },
-      competitors: [
-        { homeAway: 'home', team: { id: '84', displayName: 'Mallorca' } },
-        { homeAway: 'away', team: { id: CEUTA_ID, displayName: 'Ceuta' } },
-      ],
-    }],
+    competitions: [
+      {
+        status: { type: { state: 'post' } },
+        competitors: [
+          { homeAway: 'home', team: { id: '84', displayName: 'Mallorca' } },
+          { homeAway: 'away', team: { id: CEUTA_ID, displayName: 'Ceuta' } },
+        ],
+      },
+    ],
   })
 }
 
@@ -53,9 +57,14 @@ describe('scrapeNextMatches', () => {
     // each, in parallel) — regression test for a bug where ESPN's soccer
     // scoreboard stopped accepting a date RANGE (dates=START-END, HTTP 400)
     // while a single month (dates=YYYYMM) still works.
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ events: [pastEvent()] }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ events: [pastEvent(), makeEvent()] }), { status: 200 }))
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ events: [pastEvent()] }), { status: 200 })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ events: [pastEvent(), makeEvent()] }), { status: 200 })
+      )
       .mockResolvedValueOnce(new Response(JSON.stringify({ events: [] }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ events: [] }), { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
@@ -69,8 +78,11 @@ describe('scrapeNextMatches', () => {
   })
 
   it('throws instead of silently returning no matches when the scoreboard fallback responds with an error (regression: a 400 from a bad date-range query was previously indistinguishable from a normal "no matches" week)', async () => {
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ events: [pastEvent()] }), { status: 200 }))
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ events: [pastEvent()] }), { status: 200 })
+      )
       .mockResolvedValueOnce(new Response('', { status: 400 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ events: [] }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ events: [] }), { status: 200 }))
@@ -80,8 +92,11 @@ describe('scrapeNextMatches', () => {
   })
 
   it('trusts the team endpoint directly when it already has an upcoming match', async () => {
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ events: [pastEvent(), makeEvent()] }), { status: 200 }))
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ events: [pastEvent(), makeEvent()] }), { status: 200 })
+      )
     vi.stubGlobal('fetch', fetchMock)
 
     const matches = await scrapeNextMatches()
@@ -94,13 +109,18 @@ describe('scrapeNextMatches', () => {
     const malformed = makeEvent({
       id: 'corrupt1',
       date: '2026-09-21T18:00Z',
-      competitions: [{
-        status: { type: { state: 'pre' } },
-        competitors: [{ homeAway: 'home', team: { id: CEUTA_ID, displayName: 'Ceuta' } }], // no 'away'
-      }],
+      competitions: [
+        {
+          status: { type: { state: 'pre' } },
+          competitors: [{ homeAway: 'home', team: { id: CEUTA_ID, displayName: 'Ceuta' } }], // no 'away'
+        },
+      ],
     })
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ events: [pastEvent(), malformed, makeEvent()] }), { status: 200 }))
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      new Response(JSON.stringify({ events: [pastEvent(), malformed, makeEvent()] }), {
+        status: 200,
+      })
+    )
     vi.stubGlobal('fetch', fetchMock)
 
     const matches = await scrapeNextMatches()
@@ -115,24 +135,28 @@ describe('scrapeRecentResults', () => {
     return {
       id,
       date,
-      competitions: [{
-        status: { type },
-        competitors: [
-          { homeAway: 'home', score: '2', team: { id: '5404', displayName: 'Ceuta' } },
-          { homeAway: 'away', score: '1', team: { id: '3752', displayName: 'Eibar' } },
-        ],
-      }],
+      competitions: [
+        {
+          status: { type },
+          competitors: [
+            { homeAway: 'home', score: '2', team: { id: '5404', displayName: 'Ceuta' } },
+            { homeAway: 'away', score: '1', team: { id: '3752', displayName: 'Eibar' } },
+          ],
+        },
+      ],
     }
   }
 
   function mockSchedule(events: unknown[]) {
     const upcoming = event('next', '2999-01-01T15:00Z', { state: 'pre', completed: false })
-    vi.spyOn(global, 'fetch').mockImplementation(async () =>
-      new Response(JSON.stringify({ events: [...events, upcoming] }), { status: 200 })
+    vi.spyOn(global, 'fetch').mockImplementation(
+      async () => new Response(JSON.stringify({ events: [...events, upcoming] }), { status: 200 })
     )
   }
 
-  afterEach(() => { vi.restoreAllMocks() })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
 
   it('includes the Madrid kickoff time of each result', async () => {
     mockSchedule([event('a', '2026-01-10T15:15Z', { state: 'post', completed: true })])
@@ -143,7 +167,11 @@ describe('scrapeRecentResults', () => {
 
   it('ignores postponed matches and matches that have not kicked off', async () => {
     mockSchedule([
-      event('postponed', '2026-01-10T15:15Z', { state: 'post', completed: false, name: 'STATUS_POSTPONED' }),
+      event('postponed', '2026-01-10T15:15Z', {
+        state: 'post',
+        completed: false,
+        name: 'STATUS_POSTPONED',
+      }),
       event('future', '2999-01-01T15:15Z', { state: 'post', completed: true }),
     ])
     expect(await scrapeRecentResults()).toEqual([])

@@ -44,11 +44,7 @@ export default function RootLayout({
       <body className="min-h-full">
         {/* Fondo blanco puro — bloquea el navbar antes de que React hidrate.
             El spinner real lo muestra LoadingScreen en cuanto monta. */}
-        <div
-          id="html-loader"
-          aria-hidden="true"
-          className="fixed inset-0 bg-white z-[9999]"
-        />
+        <div id="html-loader" aria-hidden="true" className="fixed inset-0 bg-white z-[9999]" />
         <AppShell>{children}</AppShell>
         <Analytics />
         <SpeedInsights />

@@ -11,7 +11,10 @@ vi.mock('web-push', () => ({
   },
 }))
 
-import { getAllSubscriptions, deleteSubscription } from '@/infrastructure/supabase/PushSubscriptionsRepository'
+import {
+  getAllSubscriptions,
+  deleteSubscription,
+} from '@/infrastructure/supabase/PushSubscriptionsRepository'
 import webpush from 'web-push'
 import { sendPush, sendPushAdminOnly } from '../sendPush'
 
@@ -44,7 +47,9 @@ describe('sendPush', () => {
 
   it('deletes subscription on 410 and counts as failed', async () => {
     vi.mocked(getAllSubscriptions).mockResolvedValue([sub])
-    vi.mocked(webpush.sendNotification).mockRejectedValue(Object.assign(new Error('Gone'), { statusCode: 410 }))
+    vi.mocked(webpush.sendNotification).mockRejectedValue(
+      Object.assign(new Error('Gone'), { statusCode: 410 })
+    )
     vi.mocked(deleteSubscription).mockResolvedValue(undefined)
     const result = await sendPush(payload)
     expect(result.sent).toBe(0)
@@ -79,7 +84,10 @@ describe('sendPushAdminOnly', () => {
 
     const result = await sendPushAdminOnly(payload)
 
-    expect(getAllSubscriptions).toHaveBeenCalledWith({ environment: 'development', adminOnly: true })
+    expect(getAllSubscriptions).toHaveBeenCalledWith({
+      environment: 'development',
+      adminOnly: true,
+    })
     expect(result).toEqual({ sent: 1, total: 1 })
   })
 

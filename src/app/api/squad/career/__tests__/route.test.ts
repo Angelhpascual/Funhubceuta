@@ -11,7 +11,10 @@ vi.mock('@/infrastructure/supabase/SquadSupabaseRepository', () => ({
 vi.mock('@/lib/constants', () => ({ CURRENT_SEASON: '2025-2026' }))
 
 import { fetchEspnRoster, scrapeCareerHistory } from '@/infrastructure/scrapers/espnCareerScraper'
-import { fetchSquadNames, updateCareerHistory } from '@/infrastructure/supabase/SquadSupabaseRepository'
+import {
+  fetchSquadNames,
+  updateCareerHistory,
+} from '@/infrastructure/supabase/SquadSupabaseRepository'
 import { POST } from '../route'
 
 beforeEach(() => {
@@ -38,7 +41,9 @@ describe('POST /api/squad/career', () => {
   it('processes players and returns results', async () => {
     vi.mocked(fetchEspnRoster).mockResolvedValue([{ espnId: '123', name: 'Jugador' }])
     vi.mocked(fetchSquadNames).mockResolvedValue([{ id: 'uuid-1', name: 'Jugador' }])
-    vi.mocked(scrapeCareerHistory).mockResolvedValue([{ seasons: '2024-25', club: 'Ceuta', logo: null }])
+    vi.mocked(scrapeCareerHistory).mockResolvedValue([
+      { seasons: '2024-25', club: 'Ceuta', logo: null },
+    ])
     vi.mocked(updateCareerHistory).mockResolvedValue(undefined)
 
     const res = await POST(makeRequest())
@@ -64,7 +69,9 @@ describe('POST /api/squad/career', () => {
   it('matches across accents and double surnames (regression)', async () => {
     vi.mocked(fetchEspnRoster).mockResolvedValue([{ espnId: '290832', name: 'Adrián Lapeña Ruíz' }])
     vi.mocked(fetchSquadNames).mockResolvedValue([{ id: 'uuid-lapena', name: 'Lapeña' }])
-    vi.mocked(scrapeCareerHistory).mockResolvedValue([{ seasons: '2024-25', club: 'Ceuta', logo: null }])
+    vi.mocked(scrapeCareerHistory).mockResolvedValue([
+      { seasons: '2024-25', club: 'Ceuta', logo: null },
+    ])
     vi.mocked(updateCareerHistory).mockResolvedValue(undefined)
 
     await POST(makeRequest())
@@ -74,7 +81,9 @@ describe('POST /api/squad/career', () => {
   it('matches an unaccented squad name to an accented ESPN name (regression)', async () => {
     vi.mocked(fetchEspnRoster).mockResolvedValue([{ espnId: '300952', name: 'Alejandro Meléndez' }])
     vi.mocked(fetchSquadNames).mockResolvedValue([{ id: 'uuid-melendez', name: 'A. Melendez' }])
-    vi.mocked(scrapeCareerHistory).mockResolvedValue([{ seasons: '2024-25', club: 'Ceuta', logo: null }])
+    vi.mocked(scrapeCareerHistory).mockResolvedValue([
+      { seasons: '2024-25', club: 'Ceuta', logo: null },
+    ])
     vi.mocked(updateCareerHistory).mockResolvedValue(undefined)
 
     await POST(makeRequest())

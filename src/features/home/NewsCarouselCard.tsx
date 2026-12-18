@@ -36,9 +36,7 @@ export function NewsCarouselCard({ item, index }: { item: NewsItem; index: numbe
         <div className="line-clamp-3 font-display text-[12px] font-bold uppercase leading-[1.35] text-ceuta-black">
           {item.title}
         </div>
-        <div className="mt-auto text-[11px] text-ceuta-muted">
-          {timeAgo(item.publishedAt)}
-        </div>
+        <div className="mt-auto text-[11px] text-ceuta-muted">{timeAgo(item.publishedAt)}</div>
       </div>
     </a>
   )

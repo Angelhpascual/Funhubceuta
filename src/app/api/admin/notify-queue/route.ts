@@ -27,7 +27,10 @@ export const GET = withApi(async () => {
 export const POST = withApi(async (req: Request) => {
   if (!(await checkAdminAuth())) return unauthorizedResponse()
 
-  const { id, action } = await req.json() as { id: string; action: 'send' | 'publish' | 'notify' | 'discard' }
+  const { id, action } = (await req.json()) as {
+    id: string
+    action: 'send' | 'publish' | 'notify' | 'discard'
+  }
   if (!id || !action) return NextResponse.json({ error: 'Missing id or action' }, { status: 400 })
 
   if (action === 'discard') {
@@ -46,7 +49,7 @@ export const POST = withApi(async (req: Request) => {
   if (!article) return NextResponse.json({ error: 'Article not found' }, { status: 404 })
 
   const willPublish = action === 'publish' || action === 'send' || action === 'notify'
-  const willNotify  = action === 'notify'  || action === 'send'
+  const willNotify = action === 'notify' || action === 'send'
 
   if (willPublish) await newsRepo.setPublished(id)
   else await newsRepo.clearNotifyQueued(id)

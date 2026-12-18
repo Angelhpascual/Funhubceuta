@@ -20,7 +20,8 @@ export function HomePage({
   onReady?: () => void
   onOpenAnthem?: () => void
 }) {
-  const { news, loading, featuredImage, setFeaturedImageReady, reportFeaturedImageLoad } = useHomeNews()
+  const { news, loading, featuredImage, setFeaturedImageReady, reportFeaturedImageLoad } =
+    useHomeNews()
   const [olderRef] = useNearViewport<HTMLDivElement>()
 
   useEffect(() => {
@@ -35,17 +36,19 @@ export function HomePage({
     <div className="page">
       {/* ── CABECERA ── */}
       <div className="page-hero-full relative mt-2 overflow-hidden bg-ceuta-black px-[18px] pb-[52px] pt-[22px] text-white">
-        <div
-          className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px] [background:repeating-linear-gradient(-45deg,_white_0_14px,_var(--black)_14px_28px)] [clip-path:polygon(60px_0,_100%_0,_100%_100%,_0_100%)]"
-        />
+        <div className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px] [background:repeating-linear-gradient(-45deg,_white_0_14px,_var(--black)_14px_28px)] [clip-path:polygon(60px_0,_100%_0,_100%_100%,_0_100%)]" />
         <div className="flex items-center gap-2">
           <div className="h-0.5 w-[18px] bg-ceuta-red" />
-          <span className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-ceuta-red">Temporada 2026–27 ·</span>
+          <span className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-ceuta-red">
+            Temporada 2026–27 ·
+          </span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/liga-hypermotion.webp" alt="Liga Hypermotion" className="h-[10px] w-auto" />
         </div>
         <div className="mt-2 font-display text-[38px] font-black uppercase leading-[0.95]">
-          AD CEUTA,<br /><em className="not-italic text-ceuta-red">AL DÍA</em>
+          AD CEUTA,
+          <br />
+          <em className="not-italic text-ceuta-red">AL DÍA</em>
         </div>
       </div>
 
@@ -105,7 +108,9 @@ export function HomePage({
         </div>
       )}
 
-      {recent.map((n, i) => <NewsListItem key={n.id} item={n} index={i} />)}
+      {recent.map((n, i) => (
+        <NewsListItem key={n.id} item={n} index={i} />
+      ))}
 
       {/* ── ANTERIORES (carrusel) ── */}
       {older.length > 0 && (
@@ -124,7 +129,9 @@ export function HomePage({
             ref={olderRef}
             className="flex gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none] [scroll-snap-type:x_mandatory] [-webkit-overflow-scrolling:touch]"
           >
-            {older.map((n, i) => <NewsCarouselCard key={n.id} item={n} index={i} />)}
+            {older.map((n, i) => (
+              <NewsCarouselCard key={n.id} item={n} index={i} />
+            ))}
           </div>
         </>
       )}
@@ -137,19 +144,23 @@ export function HomePage({
 
       {/* ── HIMNO ── */}
       <div className="px-3 pt-2">
-        <button type="button"
+        <button
+          type="button"
           onClick={onOpenAnthem}
           className="w-full cursor-pointer bg-transparent p-0 text-left"
         >
           <div className="relative flex items-center gap-[14px] overflow-hidden rounded-[14px] bg-ceuta-black px-[18px] py-4">
-            <div
-              className="pointer-events-none absolute inset-0 [background:repeating-linear-gradient(-45deg,_transparent_0_7px,_rgba(255,255,255,0.03)_7px_14px)]"
-            />
+            <div className="pointer-events-none absolute inset-0 [background:repeating-linear-gradient(-45deg,_transparent_0_7px,_rgba(255,255,255,0.03)_7px_14px)]" />
             <div className="h-[42px] w-1 shrink-0 rounded-[2px] bg-ceuta-red" />
             <svg
-              width="22" height="22" viewBox="0 0 24 24"
-              fill="none" stroke="white" strokeWidth="1.8"
-              strokeLinecap="round" strokeLinejoin="round"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="white"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               className="shrink-0"
             >
               <path d="M9 18V5l12-2v13" />

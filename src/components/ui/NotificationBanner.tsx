@@ -9,7 +9,8 @@ export function NotificationBanner() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  if (subscribed || dismissed || permission === 'denied' || permission === 'unsupported') return null
+  if (subscribed || dismissed || permission === 'denied' || permission === 'unsupported')
+    return null
 
   const handleActivate = async () => {
     setError(null)
@@ -138,7 +139,12 @@ export function NotificationBanner() {
           </div>
         </div>
         <div className="notif-banner-actions">
-          <button type="button" className="notif-btn-activate" onClick={handleActivate} disabled={loading}>
+          <button
+            type="button"
+            className="notif-btn-activate"
+            onClick={handleActivate}
+            disabled={loading}
+          >
             {loading ? '...' : 'Activar'}
           </button>
           <button type="button" className="notif-btn-dismiss" onClick={() => setDismissed(true)}>

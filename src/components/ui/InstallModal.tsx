@@ -16,7 +16,8 @@ function detectPlatform(): Platform {
 function isStandalone(): boolean {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
-    ('standalone' in window.navigator && (window.navigator as { standalone?: boolean }).standalone === true)
+    ('standalone' in window.navigator &&
+      (window.navigator as { standalone?: boolean }).standalone === true)
   )
 }
 
@@ -35,9 +36,18 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 // Shared install button
-function InstallButton({ label, installing, onInstall }: { label: string; installing: boolean; onInstall: () => void }) {
+function InstallButton({
+  label,
+  installing,
+  onInstall,
+}: {
+  label: string
+  installing: boolean
+  onInstall: () => void
+}) {
   return (
-    <button type="button"
+    <button
+      type="button"
       onClick={onInstall}
       disabled={installing}
       className="flex w-full items-center justify-center gap-2 rounded-[14px] py-4 font-display text-[15px] font-black uppercase tracking-[0.08em] text-white disabled:opacity-60 !bg-[var(--red)] shadow-[0_4px_20px_rgba(218,26,34,0.4)]"
@@ -52,14 +62,27 @@ function CopyColumn() {
   return (
     <div>
       <div className="mb-5 flex items-center gap-3">
-        <Image src="/icon-192.png" alt="AD Ceuta Info" width={44} height={44} className="rounded-[10px]" unoptimized />
+        <Image
+          src="/icon-192.png"
+          alt="AD Ceuta Info"
+          width={44}
+          height={44}
+          className="rounded-[10px]"
+          unoptimized
+        />
         <div>
-          <div className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-ceuta-red">La app Caballa</div>
-          <div className="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-white/70">AD CEUTA INFO</div>
+          <div className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-ceuta-red">
+            La app Caballa
+          </div>
+          <div className="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-white/70">
+            AD CEUTA INFO
+          </div>
         </div>
       </div>
       <div className="font-display text-[44px] font-black uppercase leading-[0.92] tracking-[-0.01em] text-white">
-        CADA GOL.<br />EN TU <em className="not-italic text-ceuta-red">BOLSILLO.</em>
+        CADA GOL.
+        <br />
+        EN TU <em className="not-italic text-ceuta-red">BOLSILLO.</em>
       </div>
       <p className="mt-3 font-body text-[14px] leading-[1.5] text-white/60">
         Todo sobre nuestra AD Ceuta. <strong className="text-white">Tú te enteras primero.</strong>
@@ -71,8 +94,12 @@ function CopyColumn() {
           { icon: '🏆', text: 'Plantilla, fichajes y clasificación' },
         ].map(({ icon, text }) => (
           <div key={text} className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-white/[0.08] text-[18px]">{icon}</div>
-            <span className="font-display text-[12px] font-bold uppercase tracking-[0.06em] text-white/80">{text}</span>
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-white/[0.08] text-[18px]">
+              {icon}
+            </div>
+            <span className="font-display text-[12px] font-bold uppercase tracking-[0.06em] text-white/80">
+              {text}
+            </span>
           </div>
         ))}
       </div>
@@ -140,10 +167,11 @@ export function InstallModal() {
           aria-label="Instalar la app"
           tabIndex={-1}
           className="fixed left-1/2 top-1/2 z-[201] outline-none w-full max-w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-[28px] bg-ceuta-black shadow-2xl max-h-[90vh] overflow-y-auto"
-          onClick={e => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
         >
           {/* Close button */}
-          <button type="button"
+          <button
+            type="button"
             onClick={snooze}
             aria-label="Cerrar"
             className="absolute right-5 top-5 flex size-11 items-center justify-center rounded-full bg-white/10 font-body text-[16px] text-white/70 hover:bg-white/20"
@@ -170,29 +198,45 @@ export function InstallModal() {
 
               {deferredPrompt ? (
                 <>
-                  <InstallButton label="⬇ Instalar app" installing={installing} onInstall={handleAndroidInstall} />
-                  <button type="button" onClick={snooze} className="mt-4 w-full py-2 text-center font-display text-[12px] font-bold uppercase tracking-[0.1em] text-white underline">Ahora no</button>
+                  <InstallButton
+                    label="⬇ Instalar app"
+                    installing={installing}
+                    onInstall={handleAndroidInstall}
+                  />
+                  <button
+                    type="button"
+                    onClick={snooze}
+                    className="mt-4 w-full py-2 text-center font-display text-[12px] font-bold uppercase tracking-[0.1em] text-white underline"
+                  >
+                    Ahora no
+                  </button>
                 </>
               ) : (
                 <div className="flex flex-col gap-4 rounded-[16px] bg-white/8 p-5">
                   <div className="flex items-start gap-3">
-                    <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">1</div>
+                    <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">
+                      1
+                    </div>
                     <p className="font-body text-[14px] leading-[1.45] text-white/80">
-                      Busca el icono <span className="inline-flex items-center rounded-[4px] bg-white/15 px-1.5 py-0.5 font-display text-[11px] font-bold text-white">⊕</span> en la barra de direcciones
+                      Busca el icono{' '}
+                      <span className="inline-flex items-center rounded-[4px] bg-white/15 px-1.5 py-0.5 font-display text-[11px] font-bold text-white">
+                        ⊕
+                      </span>{' '}
+                      en la barra de direcciones
                     </p>
                   </div>
                   <div className="flex items-start gap-3">
-                    <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">2</div>
+                    <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">
+                      2
+                    </div>
                     <p className="font-body text-[14px] leading-[1.45] text-white/80">
                       Haz clic en <strong className="text-white">«Instalar»</strong>
                     </p>
                   </div>
                 </div>
               )}
-
             </div>
           </div>
-
         </div>
       </>
     )
@@ -201,19 +245,25 @@ export function InstallModal() {
   return (
     <>
       {/* Backdrop — z-[200] to sit above topbar (z-100) */}
-      <div className="fixed inset-0 z-[200] cursor-pointer bg-black/60" onClick={dismiss} onTouchEnd={dismiss} />
+      <div
+        className="fixed inset-0 z-[200] cursor-pointer bg-black/60"
+        onClick={dismiss}
+        onTouchEnd={dismiss}
+      />
 
       {/* Modal — bottom sheet mobile */}
       <div
         ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Instalar la app"
-          tabIndex={-1}
-          className="fixed bottom-0 left-0 right-0 z-[201] outline-none max-h-[92dvh] overflow-y-auto rounded-t-[24px] bg-ceuta-black"
-        onClick={e => e.stopPropagation()}
-        onTouchStart={e => { touchStartY.current = e.touches[0].clientY }}
-        onTouchEnd={e => {
+        role="dialog"
+        aria-modal="true"
+        aria-label="Instalar la app"
+        tabIndex={-1}
+        className="fixed bottom-0 left-0 right-0 z-[201] outline-none max-h-[92dvh] overflow-y-auto rounded-t-[24px] bg-ceuta-black"
+        onClick={(e) => e.stopPropagation()}
+        onTouchStart={(e) => {
+          touchStartY.current = e.touches[0].clientY
+        }}
+        onTouchEnd={(e) => {
           e.stopPropagation()
           const delta = e.changedTouches[0].clientY - touchStartY.current
           if (delta > 60) dismiss()
@@ -228,20 +278,34 @@ export function InstallModal() {
         <div className="px-5 pt-3 pb-8">
           {/* Header */}
           <div className="mb-5 flex items-center gap-3">
-            <Image src="/icon-192.png" alt="AD Ceuta Info" width={44} height={44} className="rounded-[10px]" unoptimized />
+            <Image
+              src="/icon-192.png"
+              alt="AD Ceuta Info"
+              width={44}
+              height={44}
+              className="rounded-[10px]"
+              unoptimized
+            />
             <div>
-              <div className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-ceuta-red">La app Caballa</div>
-              <div className="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-white/70">AD CEUTA INFO</div>
+              <div className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-ceuta-red">
+                La app Caballa
+              </div>
+              <div className="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-white/70">
+                AD CEUTA INFO
+              </div>
             </div>
           </div>
 
           {/* Hero copy */}
           <div className="mb-5">
             <div className="font-display text-[44px] font-black uppercase leading-[0.92] tracking-[-0.01em] text-white">
-              CADA GOL.<br />EN TU <em className="not-italic text-ceuta-red">BOLSILLO.</em>
+              CADA GOL.
+              <br />
+              EN TU <em className="not-italic text-ceuta-red">BOLSILLO.</em>
             </div>
             <p className="mt-3 font-body text-[14px] leading-[1.5] text-white/60">
-              Todo sobre nuestra AD Ceuta. <strong className="text-white">Tú te enteras primero.</strong>
+              Todo sobre nuestra AD Ceuta.{' '}
+              <strong className="text-white">Tú te enteras primero.</strong>
             </p>
           </div>
 
@@ -253,8 +317,12 @@ export function InstallModal() {
               { icon: '🏆', text: 'Plantilla, fichajes y clasificación' },
             ].map(({ icon, text }) => (
               <div key={text} className="flex items-center gap-3">
-                <div className="size-10 shrink-0 flex items-center justify-center rounded-[10px] bg-white/[0.08] text-[22px]">{icon}</div>
-                <span className="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-white/80">{text}</span>
+                <div className="size-10 shrink-0 flex items-center justify-center rounded-[10px] bg-white/[0.08] text-[22px]">
+                  {icon}
+                </div>
+                <span className="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-white/80">
+                  {text}
+                </span>
               </div>
             ))}
           </div>
@@ -266,33 +334,51 @@ export function InstallModal() {
           {platform === 'ios' && (
             <div>
               <div className="mb-3 flex items-center justify-between">
-                <span className="font-display text-[13px] font-black uppercase tracking-[0.08em] text-white">Instálala en Safari</span>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 font-display text-[10px] font-bold uppercase tracking-[0.08em] text-white/50">2 pasos</span>
+                <span className="font-display text-[13px] font-black uppercase tracking-[0.08em] text-white">
+                  Instálala en Safari
+                </span>
+                <span className="rounded-full bg-white/10 px-2.5 py-1 font-display text-[10px] font-bold uppercase tracking-[0.08em] text-white/50">
+                  2 pasos
+                </span>
               </div>
               <div className="flex flex-col gap-3 rounded-[16px] bg-white/8 p-4">
                 <div className="flex items-start gap-3">
-                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">1</div>
+                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">
+                    1
+                  </div>
                   <p className="font-body text-[14px] leading-[1.45] text-white/80">
                     Pulsa{' '}
                     <span className="inline-flex items-center gap-1 rounded-[4px] bg-white/15 px-1.5 py-0.5">
-                      <svg width="13" height="13" viewBox="0 0 50 50" fill="white" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M25 3 L15 13 L17.5 15.5 L23.5 9.5 L23.5 34 L26.5 34 L26.5 9.5 L32.5 15.5 L35 13 Z"/>
-                        <path d="M10 20 L10 44 L40 44 L40 20 L34 20 L34 23 L37 23 L37 41 L13 41 L13 23 L16 23 L16 20 Z"/>
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 50 50"
+                        fill="white"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path d="M25 3 L15 13 L17.5 15.5 L23.5 9.5 L23.5 34 L26.5 34 L26.5 9.5 L32.5 15.5 L35 13 Z" />
+                        <path d="M10 20 L10 44 L40 44 L40 20 L34 20 L34 23 L37 23 L37 41 L13 41 L13 23 L16 23 L16 20 Z" />
                       </svg>
-                      <span className="font-display text-[11px] font-bold text-white">Compartir</span>
+                      <span className="font-display text-[11px] font-bold text-white">
+                        Compartir
+                      </span>
                     </span>{' '}
                     abajo en Safari
                   </p>
                 </div>
                 <div className="flex items-start gap-3">
-                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">2</div>
+                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">
+                    2
+                  </div>
                   <p className="font-body text-[14px] leading-[1.45] text-white/80">
                     Elige <strong className="text-white">«Añadir a pantalla de inicio»</strong>
                   </p>
                 </div>
               </div>
               <div className="mt-4 flex flex-col items-center gap-1 text-ceuta-red">
-                <span className="font-display text-[11px] font-bold uppercase tracking-[0.1em]">Búscalo aquí abajo</span>
+                <span className="font-display text-[11px] font-bold uppercase tracking-[0.1em]">
+                  Búscalo aquí abajo
+                </span>
                 <span className="text-[18px]">↓</span>
               </div>
             </div>
@@ -301,35 +387,52 @@ export function InstallModal() {
           {platform === 'android' && (
             <div>
               <div className="mb-3 flex items-center justify-between">
-                <span className="font-display text-[13px] font-black uppercase tracking-[0.08em] text-white">Instálala en Chrome</span>
+                <span className="font-display text-[13px] font-black uppercase tracking-[0.08em] text-white">
+                  Instálala en Chrome
+                </span>
                 <span className="rounded-full bg-white/10 px-2.5 py-1 font-display text-[10px] font-bold uppercase tracking-[0.08em] text-white/50">
                   {deferredPrompt ? '1 toque' : '2 pasos'}
                 </span>
               </div>
               {deferredPrompt ? (
-                <InstallButton label="⬇ Añadir a pantalla de inicio" installing={installing} onInstall={handleAndroidInstall} />
+                <InstallButton
+                  label="⬇ Añadir a pantalla de inicio"
+                  installing={installing}
+                  onInstall={handleAndroidInstall}
+                />
               ) : (
                 <div className="flex flex-col gap-3 rounded-[16px] bg-white/8 p-4">
                   <div className="flex items-start gap-3">
-                    <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">1</div>
+                    <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">
+                      1
+                    </div>
                     <p className="font-body text-[14px] leading-[1.45] text-white/80">
-                      Pulsa <span className="inline-flex items-center rounded-[4px] bg-white/15 px-1.5 py-0.5 font-display text-[13px] font-bold text-white">⋮</span> arriba a la derecha en Chrome
+                      Pulsa{' '}
+                      <span className="inline-flex items-center rounded-[4px] bg-white/15 px-1.5 py-0.5 font-display text-[13px] font-bold text-white">
+                        ⋮
+                      </span>{' '}
+                      arriba a la derecha en Chrome
                     </p>
                   </div>
                   <div className="flex items-start gap-3">
-                    <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">2</div>
+                    <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ceuta-red font-display text-[11px] font-black text-white">
+                      2
+                    </div>
                     <p className="font-body text-[14px] leading-[1.45] text-white/80">
                       Elige <strong className="text-white">«Añadir a pantalla de inicio»</strong>
                     </p>
                   </div>
                 </div>
               )}
-              <p className="mt-4 text-center font-body text-[12px] text-white/60">Sin Play Store. No ocupa espacio.</p>
+              <p className="mt-4 text-center font-body text-[12px] text-white/60">
+                Sin Play Store. No ocupa espacio.
+              </p>
             </div>
           )}
 
           {/* Dismiss */}
-          <button type="button"
+          <button
+            type="button"
             onClick={snooze}
             className="mt-6 w-full py-2 font-display text-[13px] font-bold uppercase tracking-[0.08em] text-white/60 underline underline-offset-2 hover:text-white transition-colors"
           >

@@ -4,7 +4,12 @@ import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
 import { getConfig, setConfig, deleteConfig } from '@/infrastructure/supabase/AppConfigRepository'
 import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupabaseRepository'
 import { supabase } from '@/infrastructure/supabase/client'
-import { findCeutaEvent, parseMatchCore, resolveMatchState, parseLiveEvents } from '@/infrastructure/espn/parseLiveMatch'
+import {
+  findCeutaEvent,
+  parseMatchCore,
+  resolveMatchState,
+  parseLiveEvents,
+} from '@/infrastructure/espn/parseLiveMatch'
 import type { LiveEvent, LiveMatch, LineupPlayer, MatchStat } from '@/domain/match/LiveMatch'
 import { getAppEnv } from '@/lib/appEnv'
 
@@ -28,7 +33,7 @@ function matchPhotoUrl(playerName: string, photoMap: Map<string, string>): strin
   // partial match — last name or first word
   for (const [name, url] of photoMap) {
     const parts = name.split(' ')
-    if (parts.some(p => p.length > 3 && lower.includes(p))) return url
+    if (parts.some((p) => p.length > 3 && lower.includes(p))) return url
   }
   return null
 }
@@ -39,9 +44,13 @@ export type { LiveEvent, LiveMatch }
 export const revalidate = 0
 
 async function fetchEspn(url: string) {
-  const res = await fetchWithTimeout(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0' },
-  }, 15_000)
+  const res = await fetchWithTimeout(
+    url,
+    {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+    },
+    15_000
+  )
   if (!res.ok) return null
   return res.json()
 }
@@ -69,7 +78,9 @@ export async function GET() {
         const ageDays = (Date.now() - savedAt.getTime()) / 86_400_000
         if (ageDays < 3) return NextResponse.json({ match: { ...r, state: 'post' } }, NO_CACHE)
         await deleteConfig('live_last_result') // auto-expire after 3 days
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
     return NextResponse.json({ match: null }, NO_CACHE)
   }
@@ -84,7 +95,9 @@ export async function GET() {
         const { _cachedAt: _, ...match } = cached
         return NextResponse.json({ match: match ?? null }, cacheHeaders())
       }
-    } catch { /* stale/corrupt cache — fall through to ESPN */ }
+    } catch {
+      /* stale/corrupt cache — fall through to ESPN */
+    }
   }
 
   const scoreboard = await fetchEspn(ESPN_SCOREBOARD)
@@ -94,9 +107,12 @@ export async function GET() {
       try {
         const r = JSON.parse(lastResult)
         const ageDays = (Date.now() - new Date(r.savedAt ?? 0).getTime()) / 86_400_000
-        if (ageDays < 3) return NextResponse.json({ match: { ...r, state: 'post' } }, cacheHeaders())
+        if (ageDays < 3)
+          return NextResponse.json({ match: { ...r, state: 'post' } }, cacheHeaders())
         await deleteConfig('live_last_result')
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
     return NextResponse.json({ match: null }, cacheHeaders())
   }
@@ -109,9 +125,12 @@ export async function GET() {
       try {
         const r = JSON.parse(lastResult)
         const ageDays = (Date.now() - new Date(r.savedAt ?? 0).getTime()) / 86_400_000
-        if (ageDays < 3) return NextResponse.json({ match: { ...r, state: 'post' } }, cacheHeaders())
+        if (ageDays < 3)
+          return NextResponse.json({ match: { ...r, state: 'post' } }, cacheHeaders())
         await deleteConfig('live_last_result')
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
     return NextResponse.json({ match: null }, cacheHeaders())
   }
@@ -138,16 +157,18 @@ export async function GET() {
     for (const r of rosters) {
       const roster = r as Record<string, unknown>
       const teamId = (roster.team as Record<string, unknown>)?.id
-      const players = ((roster.roster as unknown[]) ?? []).map((p: unknown) => {
-        const player = p as Record<string, unknown>
-        const athlete = player.athlete as Record<string, unknown>
-        return {
-          name: (athlete?.displayName as string) ?? '',
-          jersey: (athlete?.jersey as string) ?? '',
-          position: ((player.position as Record<string, unknown>)?.abbreviation as string) ?? '',
-          starter: Boolean(player.starter),
-        } satisfies LineupPlayer
-      }).filter((p) => p.name)
+      const players = ((roster.roster as unknown[]) ?? [])
+        .map((p: unknown) => {
+          const player = p as Record<string, unknown>
+          const athlete = player.athlete as Record<string, unknown>
+          return {
+            name: (athlete?.displayName as string) ?? '',
+            jersey: (athlete?.jersey as string) ?? '',
+            position: ((player.position as Record<string, unknown>)?.abbreviation as string) ?? '',
+            starter: Boolean(player.starter),
+          } satisfies LineupPlayer
+        })
+        .filter((p) => p.name)
       if (String(teamId) === core.homeTeamId) homeLineup = players
       else awayLineup = players
     }
@@ -178,7 +199,7 @@ export async function GET() {
         displayName: STAT_LABELS[key],
         home: homeStats[key] ?? '0',
         away: awayStats[key] ?? '0',
-      })).filter(s => s.home !== '0' || s.away !== '0')
+      })).filter((s) => s.home !== '0' || s.away !== '0')
       if (stats.length === 0) stats = undefined
     }
 
@@ -192,7 +213,7 @@ export async function GET() {
     const photoMap = await getSquadPhotoMap()
     const homeIsCeuta = core.homeTeam.toLowerCase().includes('ceuta')
     const ceutaTeam: 'home' | 'away' = homeIsCeuta ? 'home' : 'away'
-    liveEvents = liveEvents.map(ev => {
+    liveEvents = liveEvents.map((ev) => {
       if (ev.type === 'goal' && ev.team === ceutaTeam && ev.playerName) {
         const photoUrl = matchPhotoUrl(ev.playerName, photoMap)
         if (photoUrl) return { ...ev, photoUrl }
@@ -245,7 +266,10 @@ export async function GET() {
   // after(): the function may be frozen as soon as it answers, dropping the write.
   after(async () => {
     try {
-      await setConfig('live_espn_cache', JSON.stringify({ ...match, _cachedAt: new Date().toISOString() }))
+      await setConfig(
+        'live_espn_cache',
+        JSON.stringify({ ...match, _cachedAt: new Date().toISOString() })
+      )
     } catch (err) {
       console.error('[live] cache', err)
     }

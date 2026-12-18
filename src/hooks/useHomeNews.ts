@@ -53,13 +53,15 @@ export function useHomeNews() {
       .then((data) => {
         if (data?.news) {
           if (imagePerfEnabledRef.current) {
-            console.table([{
-              step: 'news fetched',
-              msFromMount: Math.round(performance.now() - mountedAtRef.current),
-              durationMs: Math.round(performance.now() - newsFetchStartedAtRef.current),
-              items: data.news.length,
-              featuredHasImage: Boolean(data.news[0]?.imageUrl),
-            }])
+            console.table([
+              {
+                step: 'news fetched',
+                msFromMount: Math.round(performance.now() - mountedAtRef.current),
+                durationMs: Math.round(performance.now() - newsFetchStartedAtRef.current),
+                items: data.news.length,
+                featuredHasImage: Boolean(data.news[0]?.imageUrl),
+              },
+            ])
           }
           setNews(data.news)
         }
@@ -80,16 +82,18 @@ export function useHomeNews() {
       .filter((e): e is PerformanceResourceTiming => e instanceof PerformanceResourceTiming)
       .find((e) => e.name === currentSrc)
 
-    console.table([{
-      step: 'featured image loaded',
-      msFromMount: Math.round(performance.now() - mountedAtRef.current),
-      naturalWidth: img.naturalWidth,
-      naturalHeight: img.naturalHeight,
-      transferKb: resource ? Math.round(resource.transferSize / 102.4) / 10 : 'n/a',
-      encodedKb: resource ? Math.round(resource.encodedBodySize / 102.4) / 10 : 'n/a',
-      requestMs: resource ? Math.round(resource.responseEnd - resource.startTime) : 'n/a',
-      url: currentSrc,
-    }])
+    console.table([
+      {
+        step: 'featured image loaded',
+        msFromMount: Math.round(performance.now() - mountedAtRef.current),
+        naturalWidth: img.naturalWidth,
+        naturalHeight: img.naturalHeight,
+        transferKb: resource ? Math.round(resource.transferSize / 102.4) / 10 : 'n/a',
+        encodedKb: resource ? Math.round(resource.encodedBodySize / 102.4) / 10 : 'n/a',
+        requestMs: resource ? Math.round(resource.responseEnd - resource.startTime) : 'n/a',
+        url: currentSrc,
+      },
+    ])
   }
 
   return {

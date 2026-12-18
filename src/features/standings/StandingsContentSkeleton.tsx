@@ -27,14 +27,21 @@ export function StandingsContentSkeleton() {
     <>
       {/* Chips — estáticos con texto real para evitar salto visual */}
       <div className="chips mt-4 mb-2">
-        <button type="button" className="chip active" disabled>Actual</button>
-        <button type="button" className="chip" disabled>Temp. 25/26</button>
+        <button type="button" className="chip active" disabled>
+          Actual
+        </button>
+        <button type="button" className="chip" disabled>
+          Temp. 25/26
+        </button>
       </div>
 
       {/* Table header */}
       <div className="grid items-center gap-1 border-b-2 border-[var(--black)] px-[14px] pb-2 grid-cols-[32px_1fr_repeat(4,28px)_34px]">
         {['#', 'Equipo', 'PJ', 'DG', 'GF', 'GC', 'PTS'].map((h, i) => (
-          <div key={h} className={`font-display text-[10px] font-bold uppercase tracking-[0.1em] ${i === 0 || i > 1 ? 'text-center' : 'text-left'} text-[var(--muted)]`}>
+          <div
+            key={h}
+            className={`font-display text-[10px] font-bold uppercase tracking-[0.1em] ${i === 0 || i > 1 ? 'text-center' : 'text-left'} text-[var(--muted)]`}
+          >
             {h}
           </div>
         ))}

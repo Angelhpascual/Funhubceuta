@@ -12,7 +12,10 @@ vi.mock('@/domain/standings/StandingsService', () => {
 vi.mock('@/infrastructure/supabase/StandingsSupabaseRepository', () => ({
   StandingsSupabaseRepository: class {},
 }))
-vi.mock('@/lib/constants', () => ({ CURRENT_SEASON: '2025-2026', STANDINGS_CURRENT_SEASON: '2025-2026' }))
+vi.mock('@/lib/constants', () => ({
+  CURRENT_SEASON: '2025-2026',
+  STANDINGS_CURRENT_SEASON: '2025-2026',
+}))
 
 import { StandingsService } from '@/domain/standings/StandingsService'
 import { GET } from '../route'
@@ -20,7 +23,9 @@ import { GET } from '../route'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockGetStandings: ReturnType<typeof vi.fn> = (StandingsService as any).__getStandings
 
-beforeEach(() => { mockGetStandings.mockReset() })
+beforeEach(() => {
+  mockGetStandings.mockReset()
+})
 
 function makeRequest(params = '') {
   return new Request(`http://localhost/api/standings${params}`)

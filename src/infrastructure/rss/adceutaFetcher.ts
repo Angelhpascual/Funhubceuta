@@ -16,10 +16,14 @@ interface WPPost {
 }
 
 export async function fetchAdceutaOfficialNews(limit = 15): Promise<ParsedArticle[]> {
-  const res = await fetchWithTimeout(`https://adceutafc.com/wp-json/wp/v2/posts?per_page=${limit}&_embed=1`, {
-    headers: { 'User-Agent': 'FunHubCeuta/1.0' },
-    next: { revalidate: 0 },
-  }, 15_000)
+  const res = await fetchWithTimeout(
+    `https://adceutafc.com/wp-json/wp/v2/posts?per_page=${limit}&_embed=1`,
+    {
+      headers: { 'User-Agent': 'FunHubCeuta/1.0' },
+      next: { revalidate: 0 },
+    },
+    15_000
+  )
 
   if (!res.ok) return []
 

@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server'
-import { getTransfersWithExternalPhotos, updateTransferPhotoUrl } from '@/infrastructure/supabase/TransfersRepository'
+import {
+  getTransfersWithExternalPhotos,
+  updateTransferPhotoUrl,
+} from '@/infrastructure/supabase/TransfersRepository'
 import { downloadAndUploadImage, PLAYER_BUCKET } from '@/infrastructure/storage/imageUploader'
 import { runCron } from '@/infrastructure/cron/runCron'
 import { logCron } from '@/infrastructure/supabase/logCron'

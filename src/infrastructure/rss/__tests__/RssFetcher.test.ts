@@ -256,7 +256,9 @@ describe('fetchSource', () => {
   })
 
   it('returns null imageUrl without fetching og:image (done by syncNews instead)', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, text: () => Promise.resolve(makeRssFeed(makeItem())) })
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, text: () => Promise.resolve(makeRssFeed(makeItem())) })
     vi.stubGlobal('fetch', fetchMock)
 
     const result = await fetchSource(source)

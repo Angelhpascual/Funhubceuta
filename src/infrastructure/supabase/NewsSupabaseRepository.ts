@@ -36,7 +36,8 @@ export class NewsSupabaseRepository {
     // after an ignoreDuplicates upsert returns only the rows actually inserted,
     // so `newArticles` below reflects reality even under a race — always
     // unpublished until admin approves from the panel.
-    const { data: insertedRows, error } = await supabaseAdmin.from('news')
+    const { data: insertedRows, error } = await supabaseAdmin
+      .from('news')
       .upsert(
         articles.map((a) => ({
           external_id: a.externalId,
@@ -81,9 +82,7 @@ export class NewsSupabaseRepository {
         if (a.imageUrl && !isSupabaseUrl(currentImageUrl)) {
           update.image_url = a.imageUrl
         }
-        await supabaseAdmin.from('news')
-          .update(update)
-          .eq('external_id', a.externalId)
+        await supabaseAdmin.from('news').update(update).eq('external_id', a.externalId)
       }
     }
     return newArticles
@@ -182,7 +181,7 @@ export class NewsSupabaseRepository {
     }))
   }
 
-    async getAdminList(limit = 100) {
+  async getAdminList(limit = 100) {
     const { data } = await supabaseAdmin
       .from('news')
       .select('id, title, source, published_at, image_url, url, published, notify_queued')
@@ -193,7 +192,10 @@ export class NewsSupabaseRepository {
   }
 
   async setDiscarded(id: string): Promise<void> {
-    await supabaseAdmin.from('news').update({ notify_queued: false, published: false, discarded: true }).eq('id', id)
+    await supabaseAdmin
+      .from('news')
+      .update({ notify_queued: false, published: false, discarded: true })
+      .eq('id', id)
   }
 
   async setPublished(id: string): Promise<void> {

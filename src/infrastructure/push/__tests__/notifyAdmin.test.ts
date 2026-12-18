@@ -8,11 +8,16 @@ vi.mock('web-push', () => ({
   default: { setVapidDetails: vi.fn(), sendNotification: vi.fn() },
 }))
 
-import { getAllSubscriptions, deleteSubscription } from '@/infrastructure/supabase/PushSubscriptionsRepository'
+import {
+  getAllSubscriptions,
+  deleteSubscription,
+} from '@/infrastructure/supabase/PushSubscriptionsRepository'
 import webpush from 'web-push'
 import { notifyAdmin } from '../notifyAdmin'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 const adminSub = { endpoint: 'https://push.example.com/admin', p256dh: 'k', auth: 'a' }
 
@@ -50,7 +55,9 @@ describe('notifyAdmin', () => {
 
   it('deletes a stale subscription on 410 Gone (regression: dead admin sub used to fail forever, silently)', async () => {
     vi.mocked(getAllSubscriptions).mockResolvedValue([adminSub])
-    vi.mocked(webpush.sendNotification).mockRejectedValue(Object.assign(new Error('Gone'), { statusCode: 410 }))
+    vi.mocked(webpush.sendNotification).mockRejectedValue(
+      Object.assign(new Error('Gone'), { statusCode: 410 })
+    )
     vi.mocked(deleteSubscription).mockResolvedValue(undefined)
     await notifyAdmin('Test', 'Body')
     expect(deleteSubscription).toHaveBeenCalledWith(adminSub.endpoint)
@@ -58,7 +65,9 @@ describe('notifyAdmin', () => {
 
   it('deletes a stale subscription on 404 Not Found', async () => {
     vi.mocked(getAllSubscriptions).mockResolvedValue([adminSub])
-    vi.mocked(webpush.sendNotification).mockRejectedValue(Object.assign(new Error('Not Found'), { statusCode: 404 }))
+    vi.mocked(webpush.sendNotification).mockRejectedValue(
+      Object.assign(new Error('Not Found'), { statusCode: 404 })
+    )
     vi.mocked(deleteSubscription).mockResolvedValue(undefined)
     await notifyAdmin('Test', 'Body')
     expect(deleteSubscription).toHaveBeenCalledWith(adminSub.endpoint)

@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/infrastructure/supabase/adminClient', () => ({
   supabaseAdmin: { from: vi.fn() },
@@ -64,11 +65,19 @@ describe('GET /api/admin/mvp/history', () => {
 
   it('returns history and seasonRanking', async () => {
     const session = {
-      id: 's1', match_label: 'Ceuta vs Rival', winner_name: 'Marcos',
-      winner_votes: 120, closed_at: '2026-05-01',
+      id: 's1',
+      match_label: 'Ceuta vs Rival',
+      winner_name: 'Marcos',
+      winner_votes: 120,
+      closed_at: '2026-05-01',
       candidates: [{ id: 'c1', name: 'Marcos', number: 9, position: 'DEL' }],
     }
-    const vote = { session_id: 's1', candidate_id: 'c1', fingerprint: 'fp123', created_at: '2026-05-01T20:00:00Z' }
+    const vote = {
+      session_id: 's1',
+      candidate_id: 'c1',
+      fingerprint: 'fp123',
+      created_at: '2026-05-01T20:00:00Z',
+    }
     mockFrom([session], [vote])
 
     const res = await GET()

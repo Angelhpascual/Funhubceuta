@@ -1,6 +1,15 @@
 'use client'
 
-import { CalendarDays, Flag, Heart, Landmark, Shield, Trophy, Users, type LucideIcon } from 'lucide-react'
+import {
+  CalendarDays,
+  Flag,
+  Heart,
+  Landmark,
+  Shield,
+  Trophy,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 
 const HISTORY = [
   {
@@ -88,7 +97,11 @@ function IdentityBlock() {
       <div className="hist-identity-inner">
         <div className="hist-identity-crest">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/escudo.webp" alt="Escudo AD Ceuta" className="w-[78%] h-[78%] object-contain" />
+          <img
+            src="/escudo.webp"
+            alt="Escudo AD Ceuta"
+            className="w-[78%] h-[78%] object-contain"
+          />
         </div>
         <div className="hist-identity-text-col">
           <div className="hist-identity-eyebrow">
@@ -97,12 +110,19 @@ function IdentityBlock() {
           </div>
           <div className="hist-identity-title">Caballas de corazón</div>
           <div className="hist-identity-body">
-            La AD Ceuta FC es el club de una ciudad única en Europa: <strong className="text-[var(--black)]">cuatro culturas</strong> —cristiana, musulmana, judía e hindú— conviven en apenas 19 km². Sus aficionados, conocidos como <strong className="text-[var(--black)]">los caballas</strong>, llenan el <strong className="text-[var(--black)]">Estadio Alfonso Murube</strong> semana a semana con una sola voz, la misma desde 1956: orgullo de ciudad.
+            La AD Ceuta FC es el club de una ciudad única en Europa:{' '}
+            <strong className="text-[var(--black)]">cuatro culturas</strong> —cristiana, musulmana,
+            judía e hindú— conviven en apenas 19 km². Sus aficionados, conocidos como{' '}
+            <strong className="text-[var(--black)]">los caballas</strong>, llenan el{' '}
+            <strong className="text-[var(--black)]">Estadio Alfonso Murube</strong> semana a semana
+            con una sola voz, la misma desde 1956: orgullo de ciudad.
           </div>
           <div className="hist-culture-row" aria-label="Culturas presentes en Ceuta">
             {CULTURES.map((culture) => (
               <span key={culture.label} className="hist-culture-pill">
-                <span className="hist-culture-symbol" aria-hidden="true">{culture.symbol}</span>
+                <span className="hist-culture-symbol" aria-hidden="true">
+                  {culture.symbol}
+                </span>
                 <span>{culture.label}</span>
               </span>
             ))}
@@ -116,8 +136,8 @@ function IdentityBlock() {
                   t.red
                     ? 'bg-[var(--red)] border-[var(--red)] text-white'
                     : t.dark
-                    ? 'bg-[var(--black)] border-[var(--black)] text-white'
-                    : 'bg-white border-[var(--border)] text-[var(--black)]'
+                      ? 'bg-[var(--black)] border-[var(--black)] text-white'
+                      : 'bg-white border-[var(--border)] text-[var(--black)]'
                 }`}
               >
                 {t.label}
@@ -130,23 +150,24 @@ function IdentityBlock() {
   )
 }
 
-
 function Timeline() {
   return (
     <div className="hist-timeline">
       <div className="hist-tl-line" />
       {HISTORY.map((e, i) => {
         const Icon = e.icon as LucideIcon
-        const dotClass = e.tone === 'key'
-          ? 'bg-[var(--red)] border-[var(--red)]'
-          : e.tone === 'gold'
-          ? 'bg-[var(--gold)] border-[var(--gold)]'
-          : 'bg-white border-[var(--muted)]'
-        const yearClass = e.tone === 'key'
-          ? 'text-[var(--red)]'
-          : e.tone === 'gold'
-          ? 'text-[var(--gold)]'
-          : 'text-[var(--black)]'
+        const dotClass =
+          e.tone === 'key'
+            ? 'bg-[var(--red)] border-[var(--red)]'
+            : e.tone === 'gold'
+              ? 'bg-[var(--gold)] border-[var(--gold)]'
+              : 'bg-white border-[var(--muted)]'
+        const yearClass =
+          e.tone === 'key'
+            ? 'text-[var(--red)]'
+            : e.tone === 'gold'
+              ? 'text-[var(--gold)]'
+              : 'text-[var(--black)]'
 
         return (
           <div key={i} className={`hist-tl-item${i === HISTORY.length - 1 ? ' pb-0' : ''}`}>
@@ -538,7 +559,8 @@ export function HistoriaTab() {
             70 años de <em className="not-italic text-ceuta-red">fútbol</em> en Ceuta
           </div>
           <div className="hist-hero-sub">
-            Del primer balón que rodó frente al Estrecho al debut en el fútbol profesional. Esta es la historia de la AD Ceuta.
+            Del primer balón que rodó frente al Estrecho al debut en el fútbol profesional. Esta es
+            la historia de la AD Ceuta.
           </div>
         </div>
 
@@ -552,7 +574,6 @@ export function HistoriaTab() {
             <MLabel>Cronología del club</MLabel>
             <Timeline />
           </div>
-
         </div>
       </div>
     </>

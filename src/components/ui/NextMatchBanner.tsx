@@ -16,16 +16,15 @@ export interface NextMatchData {
 function TeamCrest({ name }: { name: string }) {
   const logo = getLocalLogo(name)
   return (
-    <div
-      className="size-[54px] rounded-full flex items-center justify-center flex-shrink-0 bg-white/[0.06] border border-white/[0.14]"
-    >
-      {logo
+    <div className="size-[54px] rounded-full flex items-center justify-center flex-shrink-0 bg-white/[0.06] border border-white/[0.14]">
+      {logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={logo} alt={name} className="size-[39.96px] object-contain" />
-        : <span className="font-display text-[16.2px] font-black text-white/85">
-            {name.slice(0, 3).toUpperCase()}
-          </span>
-      }
+        <img src={logo} alt={name} className="size-[39.96px] object-contain" />
+      ) : (
+        <span className="font-display text-[16.2px] font-black text-white/85">
+          {name.slice(0, 3).toUpperCase()}
+        </span>
+      )}
     </div>
   )
 }
@@ -43,8 +42,13 @@ export function NextMatchBanner({ match }: { match: NextMatchData }) {
   const { homeTeam, awayTeam, date, time, matchday, ticketsUrl } = match
 
   const dateLabel = new Date(`${String(date).slice(0, 10)}T12:00:00`)
-    .toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
-    .replace(/^\w/, c => c.toUpperCase())
+    .toLocaleDateString('es-ES', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC',
+    })
+    .replace(/^\w/, (c) => c.toUpperCase())
 
   const hasTime = !!time && time !== '' && time !== '00:00'
   const venue = getMatchVenue(homeTeam, awayTeam)
@@ -52,9 +56,7 @@ export function NextMatchBanner({ match }: { match: NextMatchData }) {
   return (
     <div className="relative overflow-hidden rounded-[14px] bg-ceuta-black text-white px-[18px] pb-[18px] pt-4">
       {/* Diagonal stripes */}
-      <div
-        className="pointer-events-none absolute top-0 right-0 bottom-0 w-[110px] [background:repeating-linear-gradient(-45deg,transparent_0_9px,rgba(255,255,255,.05)_9px_18px)]"
-      />
+      <div className="pointer-events-none absolute top-0 right-0 bottom-0 w-[110px] [background:repeating-linear-gradient(-45deg,transparent_0_9px,rgba(255,255,255,.05)_9px_18px)]" />
 
       {/* Header */}
       <div className="relative z-[1] flex items-center justify-between">
@@ -119,8 +121,15 @@ export function NextMatchBanner({ match }: { match: NextMatchData }) {
       <div className="relative z-[1] mt-[15px] pt-3 border-t border-white/10 flex justify-center gap-[14px] flex-wrap items-center">
         {venue && (
           <span className="flex items-center gap-[5px] font-display text-[10.5px] font-semibold uppercase tracking-[0.07em] text-white/60">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3 h-3 text-ceuta-red">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="w-3 h-3 text-ceuta-red"
+            >
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+              <circle cx="12" cy="10" r="3" />
             </svg>
             {venue}
           </span>

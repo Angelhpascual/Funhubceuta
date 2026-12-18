@@ -49,14 +49,14 @@ export default function AdminLoginPage() {
               error ? 'border-ceuta-red' : 'border-ceuta-border'
             }`}
           />
-          {error && (
-            <p className="text-[12px] text-ceuta-red mb-3 font-semibold">{error}</p>
-          )}
+          {error && <p className="text-[12px] text-ceuta-red mb-3 font-semibold">{error}</p>}
           <button
             type="submit"
             disabled={loading || !password}
             className={`w-full py-[13px] rounded-[12px] border-none text-[14px] font-bold uppercase tracking-[0.05em] ${
-              loading ? 'bg-ceuta-bg-mid text-ceuta-black cursor-default' : 'bg-ceuta-black text-white cursor-pointer'
+              loading
+                ? 'bg-ceuta-bg-mid text-ceuta-black cursor-default'
+                : 'bg-ceuta-black text-white cursor-pointer'
             }`}
           >
             {loading ? 'Entrando...' : 'Entrar'}

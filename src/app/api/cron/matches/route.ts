@@ -11,7 +11,10 @@ import {
   scrapeRecentResults,
 } from '@/infrastructure/scrapers/adceutaScraper'
 import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupabaseRepository'
-import { closeFinishedMatchesFromEspn, persistCeutaForm } from '@/infrastructure/matches/closeFinishedMatches'
+import {
+  closeFinishedMatchesFromEspn,
+  persistCeutaForm,
+} from '@/infrastructure/matches/closeFinishedMatches'
 
 const repo = new MatchesSupabaseRepository()
 
@@ -22,7 +25,10 @@ async function syncMatches() {
   const t0 = Date.now()
   // A failure here is no reason to skip the fixture sync
   const closed = await closeFinishedMatchesFromEspn(repo).catch(async (err) => {
-    await logCron('matches', 'error', Date.now() - t0, { stage: 'closeFinishedMatches', error: String(err) })
+    await logCron('matches', 'error', Date.now() - t0, {
+      stage: 'closeFinishedMatches',
+      error: String(err),
+    })
     return [] as string[]
   })
 
@@ -33,7 +39,11 @@ async function syncMatches() {
   ])
 
   if (matches.length === 0) {
-    await alertCronProblem('matches', 'empty', 'El scraper de partidos devolvió 0 partidos próximos.')
+    await alertCronProblem(
+      'matches',
+      'empty',
+      'El scraper de partidos devolvió 0 partidos próximos.'
+    )
   }
   await repo.upsertMatches(matches)
   await repo.upsertResults(results)

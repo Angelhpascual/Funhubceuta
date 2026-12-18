@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server'
-import { getActivePredictionSession, getUserPrediction } from '@/infrastructure/supabase/PredictionRepository'
+import {
+  getActivePredictionSession,
+  getUserPrediction,
+} from '@/infrastructure/supabase/PredictionRepository'
 import { isFingerprint } from '@/lib/fingerprint'
 import { withApi } from '@/lib/apiError'
 

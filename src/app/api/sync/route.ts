@@ -12,7 +12,8 @@ const STEPS = {
 }
 
 async function runSync(request: Request) {
-  if (process.env.NODE_ENV === 'production' && !(await verifyCronRequest(request))) return cronUnauthorized()
+  if (process.env.NODE_ENV === 'production' && !(await verifyCronRequest(request)))
+    return cronUnauthorized()
 
   const results: Record<string, unknown> = {}
   for (const [name, path] of Object.entries(STEPS)) {

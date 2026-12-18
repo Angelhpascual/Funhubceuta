@@ -34,7 +34,11 @@ describe('verifyCronRequest', () => {
 
   it('accepts the secret in a header, where it stays out of access logs', async () => {
     const request = (secret: string) =>
-      new Request('http://localhost/api/cron/foo', { method: 'POST', headers: { 'x-cron-secret': secret }, body: '{}' })
+      new Request('http://localhost/api/cron/foo', {
+        method: 'POST',
+        headers: { 'x-cron-secret': secret },
+        body: '{}',
+      })
     expect(await verifyCronRequest(request('test-secret'))).toBe(true)
     mockVerify.mockResolvedValue(false)
     expect(await verifyCronRequest(request('wrong'))).toBe(false)

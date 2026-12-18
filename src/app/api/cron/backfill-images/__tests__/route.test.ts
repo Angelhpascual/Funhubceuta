@@ -7,9 +7,16 @@ vi.mock('@/infrastructure/storage/imageUploader', () => ({
 }))
 vi.mock('@upstash/qstash', () => {
   const verify = vi.fn()
-  return { Receiver: class { verify = verify; static __verify = verify } }
+  return {
+    Receiver: class {
+      verify = verify
+      static __verify = verify
+    },
+  }
 })
-vi.mock('@/infrastructure/rss/fetchOgImage', () => ({ fetchOgImage: vi.fn().mockResolvedValue(null) }))
+vi.mock('@/infrastructure/rss/fetchOgImage', () => ({
+  fetchOgImage: vi.fn().mockResolvedValue(null),
+}))
 vi.mock('@/infrastructure/supabase/NewsSupabaseRepository', () => {
   const getRowsWithExternalImages = vi.fn()
   const getRowsWithoutImages = vi.fn()
@@ -37,7 +44,8 @@ const mockVerify: ReturnType<typeof vi.fn> = (Receiver as any).__verify
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockGetRows: ReturnType<typeof vi.fn> = (NewsSupabaseRepository as any).__getRows
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockGetRowsNoImage: ReturnType<typeof vi.fn> = (NewsSupabaseRepository as any).__getRowsNoImage
+const mockGetRowsNoImage: ReturnType<typeof vi.fn> = (NewsSupabaseRepository as any)
+  .__getRowsNoImage
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockUpdateById: ReturnType<typeof vi.fn> = (NewsSupabaseRepository as any).__updateById
 
@@ -55,7 +63,9 @@ const row = { id: 'r1', externalId: 'e1', source: 'faro', imageUrl: 'https://far
 describe('cron/backfill-images POST', () => {
   it('returns 401 for invalid QStash signature', async () => {
     mockVerify.mockRejectedValue(new Error('bad'))
-    const res = await POST(new Request('http://localhost/api/cron/backfill-images', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new Request('http://localhost/api/cron/backfill-images', { method: 'POST', body: '{}' })
+    )
     expect(res.status).toBe(401)
   })
 
@@ -63,7 +73,12 @@ describe('cron/backfill-images POST', () => {
     mockGetRows.mockResolvedValue([row])
     vi.mocked(downloadAndUploadImage).mockResolvedValue('https://supabase.co/stored.jpg')
 
-    const res = await POST(new Request('http://localhost/api/cron/backfill-images?secret=test-secret', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new Request('http://localhost/api/cron/backfill-images?secret=test-secret', {
+        method: 'POST',
+        body: '{}',
+      })
+    )
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.ok).toBe(true)
@@ -73,7 +88,12 @@ describe('cron/backfill-images POST', () => {
 
   it('returns 0 optimized when no rows with external images', async () => {
     mockGetRows.mockResolvedValue([])
-    const res = await POST(new Request('http://localhost/api/cron/backfill-images?secret=test-secret', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new Request('http://localhost/api/cron/backfill-images?secret=test-secret', {
+        method: 'POST',
+        body: '{}',
+      })
+    )
     const body = await res.json()
     expect(body.optimized).toBe(0)
   })
@@ -81,8 +101,18 @@ describe('cron/backfill-images POST', () => {
   it('logs error and rethrows on failure', async () => {
     mockGetRows.mockRejectedValue(new Error('DB down'))
     await expect(
-      POST(new Request('http://localhost/api/cron/backfill-images?secret=test-secret', { method: 'POST', body: '{}' }))
+      POST(
+        new Request('http://localhost/api/cron/backfill-images?secret=test-secret', {
+          method: 'POST',
+          body: '{}',
+        })
+      )
     ).rejects.toThrow('DB down')
-    expect(logCron).toHaveBeenCalledWith('backfill-images', 'error', expect.any(Number), expect.any(Object))
+    expect(logCron).toHaveBeenCalledWith(
+      'backfill-images',
+      'error',
+      expect.any(Number),
+      expect.any(Object)
+    )
   })
 })

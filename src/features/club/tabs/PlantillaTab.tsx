@@ -29,7 +29,12 @@ function AvatarSilhouette() {
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-[26px] h-[26px] text-ceuta-muted">
       <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="2" />
-      <path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }
@@ -43,7 +48,13 @@ function ChevronIcon({ open }: { open: boolean }) {
       fill="none"
       className={`text-ceuta-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
     >
-      <path d="M6 15l6-6 6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M6 15l6-6 6 6"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }
@@ -54,7 +65,13 @@ function StaffCard({ name, role, photo }: { name: string; role: string; photo?: 
       <div className="absolute left-0 top-0 w-1 h-full bg-ceuta-black" />
       <div className="ml-1 size-12 shrink-0 rounded-full bg-ceuta-bg-mid border-2 border-ceuta-border flex items-center justify-center overflow-hidden">
         {photo ? (
-          <Image src={proxyImage(photo) ?? photo} alt={name} width={48} height={48} className="size-12 object-cover object-top" />
+          <Image
+            src={proxyImage(photo) ?? photo}
+            alt={name}
+            width={48}
+            height={48}
+            className="size-12 object-cover object-top"
+          />
         ) : (
           <AvatarSilhouette />
         )}
@@ -139,7 +156,11 @@ function GroupHeader({
   onClick: () => void
 }) {
   return (
-    <button type="button" onClick={onClick} className="flex w-full items-center gap-[11px] py-[18px] px-0">
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center gap-[11px] py-[18px] px-0"
+    >
       <span className="w-1 h-[19px] bg-ceuta-red rounded-[2px] shrink-0" />
       <span className="font-display text-[18px] font-extrabold uppercase tracking-[0.04em] text-ceuta-black">
         {label}
@@ -225,10 +246,20 @@ export function PlantillaTab({
   return (
     <>
       <div className="chips chips-center mb-3 mt-1">
-        <button type="button" className={`chip ${season === '2627' ? 'active' : ''}`} aria-pressed={season === '2627'} onClick={() => setSeason('2627')}>
+        <button
+          type="button"
+          className={`chip ${season === '2627' ? 'active' : ''}`}
+          aria-pressed={season === '2627'}
+          onClick={() => setSeason('2627')}
+        >
           Temp. 26/27
         </button>
-        <button type="button" className={`chip ${season === '2526' ? 'active' : ''}`} aria-pressed={season === '2526'} onClick={() => setSeason('2526')}>
+        <button
+          type="button"
+          className={`chip ${season === '2526' ? 'active' : ''}`}
+          aria-pressed={season === '2526'}
+          onClick={() => setSeason('2526')}
+        >
           Temp. 25/26
         </button>
       </div>

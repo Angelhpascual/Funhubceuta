@@ -3,7 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/infrastructure/supabase/adminClient', () => ({
   supabaseAdmin: { from: vi.fn() },
@@ -34,7 +35,18 @@ describe('GET /api/admin/news', () => {
   })
 
   it('returns news items excluding discarded', async () => {
-    const items = [{ id: '1', title: 'Test', source: 'faro', published_at: null, image_url: null, url: null, published: false, notify_queued: true }]
+    const items = [
+      {
+        id: '1',
+        title: 'Test',
+        source: 'faro',
+        published_at: null,
+        image_url: null,
+        url: null,
+        published: false,
+        notify_queued: true,
+      },
+    ]
     const limitMock = vi.fn().mockResolvedValue({ data: items, error: null })
     const eqMock = vi.fn().mockReturnValue({ order: vi.fn().mockReturnValue({ limit: limitMock }) })
     vi.mocked(supabaseAdmin.from).mockReturnValue({
@@ -98,7 +110,11 @@ describe('DELETE /api/admin/news', () => {
     vi.mocked(supabaseAdmin.from).mockReturnValue({ update: updateMock } as never)
     const req = makeRequest({ id: 'my-news-id' })
     await DELETE(req)
-    expect(updateMock).toHaveBeenCalledWith({ published: false, notify_queued: false, discarded: true })
+    expect(updateMock).toHaveBeenCalledWith({
+      published: false,
+      notify_queued: false,
+      discarded: true,
+    })
     expect(eqMock).toHaveBeenCalledWith('id', 'my-news-id')
   })
 })

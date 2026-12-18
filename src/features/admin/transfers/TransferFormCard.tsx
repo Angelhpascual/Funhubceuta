@@ -23,8 +23,19 @@ interface Props {
 }
 
 export function TransferFormCard({
-  formRef, fileInputRef, form, setForm, editingId, saving, uploading, msg,
-  showPlayerPicker, onSubmit, onCancelEdit, onPhotoUpload, onShowPicker,
+  formRef,
+  fileInputRef,
+  form,
+  setForm,
+  editingId,
+  saving,
+  uploading,
+  msg,
+  showPlayerPicker,
+  onSubmit,
+  onCancelEdit,
+  onPhotoUpload,
+  onShowPicker,
 }: Props) {
   return (
     <form
@@ -35,7 +46,8 @@ export function TransferFormCard({
       <div className="flex justify-between items-center mb-3.5">
         <span className={LABEL_CLS}>{editingId ? '✏️ Editando jugador' : 'Añadir movimiento'}</span>
         {editingId && (
-          <button type="button"
+          <button
+            type="button"
             onClick={onCancelEdit}
             className="text-[12px] font-bold text-ceuta-muted border border-ceuta-border rounded-lg px-3 py-1 cursor-pointer bg-transparent font-display"
           >
@@ -60,7 +72,8 @@ export function TransferFormCard({
 
       {showPlayerPicker && (
         <div className="mb-3.5">
-          <button type="button"
+          <button
+            type="button"
             onClick={onShowPicker}
             className="w-full py-[11px] rounded-[10px] border-2 border-ceuta-red bg-ceuta-red/[0.06] cursor-pointer font-display text-[13px] font-extrabold text-ceuta-red uppercase tracking-[0.06em] flex items-center justify-center gap-2"
           >
@@ -88,7 +101,11 @@ export function TransferFormCard({
             value={form.position}
             onChange={(e) => setForm({ ...form, position: e.target.value })}
           >
-            {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
+            {POSITIONS.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
           </select>
         </div>
         <div>
@@ -96,11 +113,14 @@ export function TransferFormCard({
           {form.type === 'rumor' ? (
             <div className="flex gap-2 h-[42px]">
               {([1, 2, 3] as const).map((v) => (
-                <button type="button"
+                <button
+                  type="button"
                   key={v}
                   onClick={() => setForm({ ...form, reliability: v })}
                   className={`flex-1 rounded-[10px] border-none cursor-pointer font-display text-[16px] font-extrabold ${
-                    form.reliability >= v ? 'bg-ceuta-black text-white' : 'bg-ceuta-bg-mid text-ceuta-muted'
+                    form.reliability >= v
+                      ? 'bg-ceuta-black text-white'
+                      : 'bg-ceuta-bg-mid text-ceuta-muted'
                   }`}
                 >
                   {'🔥'.repeat(v)}
@@ -144,7 +164,8 @@ export function TransferFormCard({
           onChange={onPhotoUpload}
         />
         <div className="flex gap-2 mb-2">
-          <button type="button"
+          <button
+            type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
             className={`flex-1 py-[10px] rounded-[10px] border-[1.5px] border-dashed border-ceuta-border bg-ceuta-bg-soft font-display text-[12px] font-bold uppercase tracking-[0.06em] cursor-pointer ${
@@ -204,7 +225,9 @@ export function TransferFormCard({
       </button>
 
       {msg && (
-        <p className={`text-center mt-[10px] text-[13px] font-bold ${msg.startsWith('✓') ? 'text-green-700' : 'text-ceuta-red'}`}>
+        <p
+          className={`text-center mt-[10px] text-[13px] font-bold ${msg.startsWith('✓') ? 'text-green-700' : 'text-ceuta-red'}`}
+        >
           {msg}
         </p>
       )}

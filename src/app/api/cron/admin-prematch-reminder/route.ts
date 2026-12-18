@@ -12,7 +12,9 @@ async function sendPrematchReminder() {
   try {
     const next = await repo.getNextMatch()
     if (!next) {
-      await logCron('admin-prematch-reminder', 'success', Date.now() - t0, { skipped: 'no-upcoming-match' })
+      await logCron('admin-prematch-reminder', 'success', Date.now() - t0, {
+        skipped: 'no-upcoming-match',
+      })
       return { skipped: 'no-upcoming-match' as const }
     }
 
@@ -24,7 +26,10 @@ async function sendPrematchReminder() {
     }
 
     const rival = next.isHome ? next.awayTeam : next.homeTeam
-    await notifyAdmin('⏰ Partido mañana', `vs ${rival} a las ${next.time}. El live se activará solo ~15 min antes.`)
+    await notifyAdmin(
+      '⏰ Partido mañana',
+      `vs ${rival} a las ${next.time}. El live se activará solo ~15 min antes.`
+    )
 
     const result = { sent: true as const, rival, time: next.time }
     await logCron('admin-prematch-reminder', 'success', Date.now() - t0, result)

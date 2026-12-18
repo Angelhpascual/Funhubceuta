@@ -25,29 +25,39 @@ vi.mock('@/infrastructure/supabase/MatchesSupabaseRepository', () => {
 // Tests drive kickoff via relative offsets from "now" rather than real Madrid
 // wall-clock dates — bypass the timezone math and treat the mocked `time`
 // field as the full kickoff instant directly.
-vi.mock('@/lib/madridTime', () => ({ madridDateTimeToUtc: (_date: string, time: string) => new Date(time) }))
+vi.mock('@/lib/madridTime', () => ({
+  madridDateTimeToUtc: (_date: string, time: string) => new Date(time),
+}))
 
 import { getConfig } from '@/infrastructure/supabase/AppConfigRepository'
 import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupabaseRepository'
 import { GET } from '../route'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockFetchByEspnId: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any).__fetchByEspnId
+const mockFetchByEspnId: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any)
+  .__fetchByEspnId
 
 function makeScoreboard(state: string, espnId = 'evt1') {
   return {
-    events: [{
-      id: espnId,
-      date: new Date(Date.now() - 30 * 60 * 1000).toISOString(), // 30 min ago
-      competitions: [{
-        status: { type: { state, description: state === 'in' ? 'In Progress' : 'Final' }, displayClock: "45'" },
-        competitors: [
-          { homeAway: 'home', score: '1', team: { id: '5404', displayName: 'AD Ceuta' } },
-          { homeAway: 'away', score: '0', team: { id: '100', displayName: 'Rival FC' } },
+    events: [
+      {
+        id: espnId,
+        date: new Date(Date.now() - 30 * 60 * 1000).toISOString(), // 30 min ago
+        competitions: [
+          {
+            status: {
+              type: { state, description: state === 'in' ? 'In Progress' : 'Final' },
+              displayClock: "45'",
+            },
+            competitors: [
+              { homeAway: 'home', score: '1', team: { id: '5404', displayName: 'AD Ceuta' } },
+              { homeAway: 'away', score: '0', team: { id: '100', displayName: 'Rival FC' } },
+            ],
+            venue: { fullName: 'Alfonso Murube' },
+          },
         ],
-        venue: { fullName: 'Alfonso Murube' },
-      }],
-    }],
+      },
+    ],
   }
 }
 
@@ -58,15 +68,21 @@ beforeEach(() => {
 })
 
 describe('GET /api/live (production — no mock)', () => {
-  beforeEach(() => { vi.stubEnv('VERCEL_ENV', 'production') })
-  afterEach(() => { vi.unstubAllEnvs() })
+  beforeEach(() => {
+    vi.stubEnv('VERCEL_ENV', 'production')
+  })
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
 
   it('keeps working when the cached copy cannot be read', async () => {
     vi.mocked(getConfig).mockImplementation(async (key) => {
       if (key === 'live_espn_cache') throw new Error('db down')
       return null
     })
-    vi.spyOn(global, 'fetch').mockImplementation(async () => new Response(JSON.stringify(makeScoreboard('pre'))))
+    vi.spyOn(global, 'fetch').mockImplementation(
+      async () => new Response(JSON.stringify(makeScoreboard('pre')))
+    )
     const res = await GET()
     expect(res.status).toBe(200)
     expect((await res.json()).match).not.toBeNull()
@@ -82,7 +98,9 @@ describe('GET /api/live (production — no mock)', () => {
 
   it('returns match:null when no Ceuta event found', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ events: [{ id: 'other', competitions: [], date: '' }] }), { status: 200 })
+      new Response(JSON.stringify({ events: [{ id: 'other', competitions: [], date: '' }] }), {
+        status: 200,
+      })
     )
     const res = await GET()
     const body = await res.json()
@@ -108,7 +126,10 @@ describe('GET /api/live (production — no mock)', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ plays: [] }), { status: 200 }))
 
     // DB says kickoff was 1h ago → valid live window
-    mockFetchByEspnId.mockResolvedValue({ date: 'unused', time: new Date(Date.now() - 60 * 60 * 1000).toISOString() })
+    mockFetchByEspnId.mockResolvedValue({
+      date: 'unused',
+      time: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+    })
 
     const res = await GET()
     const body = await res.json()
@@ -130,7 +151,10 @@ describe('GET /api/live (production — no mock)', () => {
       Promise.resolve(new Response(JSON.stringify(makeScoreboard('in')), { status: 200 }))
     )
     // DB says kickoff was 6h ago → stale signal
-    mockFetchByEspnId.mockResolvedValue({ date: 'unused', time: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString() })
+    mockFetchByEspnId.mockResolvedValue({
+      date: 'unused',
+      time: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+    })
 
     const res = await GET()
     const body = await res.json()
@@ -142,12 +166,35 @@ describe('GET /api/live (production — no mock)', () => {
     const fetchMock = vi.spyOn(global, 'fetch')
     fetchMock
       .mockResolvedValueOnce(new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({
-        rosters: [
-          { team: { id: '5404' }, roster: [{ starter: true, athlete: { displayName: 'Jugador Local', jersey: '9' }, position: { abbreviation: 'FW' } }] },
-          { team: { id: '100' }, roster: [{ starter: true, athlete: { displayName: 'Jugador Visitante', jersey: '7' }, position: { abbreviation: 'MF' } }] },
-        ],
-      }), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            rosters: [
+              {
+                team: { id: '5404' },
+                roster: [
+                  {
+                    starter: true,
+                    athlete: { displayName: 'Jugador Local', jersey: '9' },
+                    position: { abbreviation: 'FW' },
+                  },
+                ],
+              },
+              {
+                team: { id: '100' },
+                roster: [
+                  {
+                    starter: true,
+                    athlete: { displayName: 'Jugador Visitante', jersey: '7' },
+                    position: { abbreviation: 'MF' },
+                  },
+                ],
+              },
+            ],
+          }),
+          { status: 200 }
+        )
+      )
 
     const res = await GET()
     const body = await res.json()
@@ -175,7 +222,13 @@ describe('GET /api/live (production — no mock)', () => {
 describe('GET /api/live (dev mock)', () => {
   it('returns mocked match when live_match_mock config exists', async () => {
     vi.stubEnv('NODE_ENV', 'test') // non-production
-    const mockMatch = { state: 'in', homeTeam: 'Ceuta', awayTeam: 'Rival', homeScore: 2, awayScore: 0 }
+    const mockMatch = {
+      state: 'in',
+      homeTeam: 'Ceuta',
+      awayTeam: 'Rival',
+      homeScore: 2,
+      awayScore: 0,
+    }
     vi.mocked(getConfig).mockResolvedValue(JSON.stringify(mockMatch))
 
     const res = await GET()

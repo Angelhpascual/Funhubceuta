@@ -1,7 +1,9 @@
 function SkeletonNewsCard({ tall }: { tall?: boolean }) {
   return (
     <div className="bg-[var(--white)] border border-[var(--border)] rounded-[var(--radius)] overflow-hidden mb-3">
-      <div className={`animate-pulse bg-[var(--bg-mid)] w-full ${tall ? 'h-[180px]' : 'h-[120px]'}`} />
+      <div
+        className={`animate-pulse bg-[var(--bg-mid)] w-full ${tall ? 'h-[180px]' : 'h-[120px]'}`}
+      />
       <div className="p-3 space-y-2">
         <div className="flex items-center gap-2">
           <div className="h-[10px] w-14 animate-pulse rounded-[3px] bg-[var(--bg-mid)]" />
@@ -36,7 +38,10 @@ export default function Loading() {
       {/* Source chips */}
       <div className="flex gap-2 mb-4 overflow-hidden">
         {['w-10', 'w-14', 'w-9', 'w-16', 'w-11'].map((w, i) => (
-          <div key={i} className={`h-[30px] shrink-0 animate-pulse rounded-full bg-[var(--bg-mid)] ${w}`} />
+          <div
+            key={i}
+            className={`h-[30px] shrink-0 animate-pulse rounded-full bg-[var(--bg-mid)] ${w}`}
+          />
         ))}
       </div>
 

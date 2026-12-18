@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 
 import { checkAdminAuth } from '@/infrastructure/admin/auth'
@@ -38,9 +39,9 @@ describe('POST /api/admin/trigger', () => {
   })
 
   it('enqueues known actions via QStash', async () => {
-    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(
-      new Response('{}', { status: 200 })
-    )
+    const fetchSpy = vi
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(new Response('{}', { status: 200 }))
     const res = await POST(makeRequest({ action: 'news' }))
     expect(res.status).toBe(200)
     const body = await res.json()
@@ -61,7 +62,10 @@ describe('POST /api/admin/trigger', () => {
   })
 
   it('fails (500) when QStash rejects the publish, e.g. quota exceeded', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('quota exceeded', { status: 429 })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('quota exceeded', { status: 429 }))
+    )
     const res = await POST(makeRequest({ action: 'matches' }))
     vi.unstubAllGlobals()
     expect(res.status).toBe(500)
@@ -73,10 +77,12 @@ describe('POST /api/admin/trigger', () => {
       sendPush: vi.fn().mockResolvedValue({ sent: 8, total: 8 }),
     }))
     const { POST: freshPost } = await import('../route')
-    const res = await freshPost(makeRequest({
-      action: 'push',
-      payload: { title: 'Test', body: 'Body', tag: 'test', url: '/' },
-    }))
+    const res = await freshPost(
+      makeRequest({
+        action: 'push',
+        payload: { title: 'Test', body: 'Body', tag: 'test', url: '/' },
+      })
+    )
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.action).toBe('push')
@@ -89,29 +95,38 @@ describe('POST /api/admin/trigger', () => {
     const sendPush = vi.fn().mockResolvedValue({ sent: 8, total: 8 })
     vi.doMock('@/infrastructure/push/sendPush', () => ({ sendPush }))
     vi.doMock('@/app/api/cron/live/messages', () => ({
-      MSG: { goalDisallowed: vi.fn((team: string) => ({ title: `title-${team}`, body: `body-${team}` })) },
+      MSG: {
+        goalDisallowed: vi.fn((team: string) => ({ title: `title-${team}`, body: `body-${team}` })),
+      },
     }))
     const { POST: freshPost } = await import('../route')
 
-    const res = await freshPost(makeRequest({ action: 'goal-disallowed', payload: { team: 'rival' } }))
+    const res = await freshPost(
+      makeRequest({ action: 'goal-disallowed', payload: { team: 'rival' } })
+    )
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.team).toBe('rival')
-    expect(sendPush).toHaveBeenCalledWith(expect.objectContaining({ title: 'title-rival', body: 'body-rival', tag: 'goal-disallowed' }))
+    expect(sendPush).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'title-rival', body: 'body-rival', tag: 'goal-disallowed' })
+    )
 
     vi.doUnmock('@/infrastructure/push/sendPush')
     vi.doUnmock('@/app/api/cron/live/messages')
   })
 
   it('creates the close-finished-matches QStash schedule once, then reports it already exists on a second call (idempotent setup)', async () => {
-    const getConfig = vi.fn()
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce('scd_existing')
+    const getConfig = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce('scd_existing')
     const setConfig = vi.fn().mockResolvedValue(undefined)
     vi.doMock('@/infrastructure/supabase/AppConfigRepository', () => ({ getConfig, setConfig }))
     const scheduleCreate = vi.fn().mockResolvedValue({ scheduleId: 'scd_new' })
     vi.doMock('@upstash/qstash', () => ({
-      Client: class { schedules = { create: scheduleCreate, get: vi.fn().mockResolvedValue({ scheduleId: 'scd_existing' }) } },
+      Client: class {
+        schedules = {
+          create: scheduleCreate,
+          get: vi.fn().mockResolvedValue({ scheduleId: 'scd_existing' }),
+        }
+      },
     }))
     const { POST: freshPost } = await import('../route')
 
@@ -134,7 +149,9 @@ describe('POST /api/admin/trigger', () => {
     const sendPush = vi.fn().mockResolvedValue({ sent: 0, total: 0 })
     vi.doMock('@/infrastructure/push/sendPush', () => ({ sendPush }))
     vi.doMock('@/app/api/cron/live/messages', () => ({
-      MSG: { goalDisallowed: vi.fn((team: string) => ({ title: `title-${team}`, body: `body-${team}` })) },
+      MSG: {
+        goalDisallowed: vi.fn((team: string) => ({ title: `title-${team}`, body: `body-${team}` })),
+      },
     }))
     const { POST: freshPost } = await import('../route')
 
@@ -152,7 +169,12 @@ describe('POST /api/admin/trigger', () => {
     vi.doMock('@/infrastructure/supabase/AppConfigRepository', () => ({ getConfig, setConfig }))
     const scheduleCreate = vi.fn().mockResolvedValue({ scheduleId: 'scd_new' })
     vi.doMock('@upstash/qstash', () => ({
-      Client: class { schedules = { create: scheduleCreate, get: vi.fn().mockRejectedValue(new Error('not found')) } },
+      Client: class {
+        schedules = {
+          create: scheduleCreate,
+          get: vi.fn().mockRejectedValue(new Error('not found')),
+        }
+      },
     }))
     const { POST: freshPost } = await import('../route')
     const res = await freshPost(makeRequest({ action: 'setup-squad-schedule' }))

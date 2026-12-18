@@ -2,8 +2,17 @@ import { createHash } from 'crypto'
 import { supabaseAdmin } from './adminClient'
 import { getAppEnv } from '@/lib/appEnv'
 
-export type { PredictionMatchMeta, PredictionResult, PredictionSession, UserPrediction } from '@/domain/predictions/PredictionSession'
-import type { PredictionMatchMeta, PredictionSession, UserPrediction } from '@/domain/predictions/PredictionSession'
+export type {
+  PredictionMatchMeta,
+  PredictionResult,
+  PredictionSession,
+  UserPrediction,
+} from '@/domain/predictions/PredictionSession'
+import type {
+  PredictionMatchMeta,
+  PredictionSession,
+  UserPrediction,
+} from '@/domain/predictions/PredictionSession'
 
 export async function getActivePredictionSession(): Promise<PredictionSession | null> {
   const { data } = await supabaseAdmin
@@ -17,7 +26,10 @@ export async function getActivePredictionSession(): Promise<PredictionSession | 
   return data as PredictionSession | null
 }
 
-export async function getUserPrediction(sessionId: string, fingerprint: string): Promise<UserPrediction | null> {
+export async function getUserPrediction(
+  sessionId: string,
+  fingerprint: string
+): Promise<UserPrediction | null> {
   const { data } = await supabaseAdmin
     .from('prediction_votes')
     .select('*')
@@ -101,10 +113,7 @@ export async function closePredictionSession(
         (vote.home_score < vote.away_score && homeResult < awayResult) ||
         (vote.home_score === vote.away_score && homeResult === awayResult)
       const points = exact ? 50 : correctWinner ? 15 : 0
-      await supabaseAdmin
-        .from('prediction_votes')
-        .update({ points })
-        .eq('id', vote.id)
+      await supabaseAdmin.from('prediction_votes').update({ points }).eq('id', vote.id)
     }
   }
 
@@ -131,15 +140,17 @@ export async function getPredictionHistory() {
 
   if (!sessions) return []
 
-  const result = await Promise.all(sessions.map(async (s) => {
-    const { data: votes } = await supabaseAdmin
-      .from('prediction_votes')
-      .select('nickname, fingerprint, home_score, away_score, points')
-      .eq('session_id', s.id)
-      .eq('environment', getAppEnv())
-      .order('points', { ascending: false })
-    return { ...s, votes: votes ?? [] }
-  }))
+  const result = await Promise.all(
+    sessions.map(async (s) => {
+      const { data: votes } = await supabaseAdmin
+        .from('prediction_votes')
+        .select('nickname, fingerprint, home_score, away_score, points')
+        .eq('session_id', s.id)
+        .eq('environment', getAppEnv())
+        .order('points', { ascending: false })
+      return { ...s, votes: votes ?? [] }
+    })
+  )
 
   return result
 }

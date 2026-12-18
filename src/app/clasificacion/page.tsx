@@ -6,7 +6,8 @@ import { StandingsContentSkeleton } from '@/features/standings/StandingsContentS
 
 export const metadata: Metadata = {
   title: 'Clasificación | AD Ceuta FC Info',
-  description: 'Tabla de clasificación de la Liga Hypermotion. Posición, puntos, goles y racha del AD Ceuta FC.',
+  description:
+    'Tabla de clasificación de la Liga Hypermotion. Posición, puntos, goles y racha del AD Ceuta FC.',
 }
 
 export const revalidate = 300

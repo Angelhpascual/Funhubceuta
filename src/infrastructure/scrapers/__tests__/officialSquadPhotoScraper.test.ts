@@ -9,10 +9,13 @@ function mockBrowser(rawPlayers: { dorsal: string | null; photoUrl: string | nul
   const page = {
     setUserAgent: vi.fn().mockResolvedValue(undefined),
     goto: vi.fn().mockResolvedValue(undefined),
-    evaluate: vi.fn().mockResolvedValue(
-      rawPlayers
-        .filter((p) => p.dorsal !== null && p.photoUrl !== null && !p.photoUrl.includes('Default-photo'))
-    ),
+    evaluate: vi
+      .fn()
+      .mockResolvedValue(
+        rawPlayers.filter(
+          (p) => p.dorsal !== null && p.photoUrl !== null && !p.photoUrl.includes('Default-photo')
+        )
+      ),
   }
   const browser = {
     newPage: vi.fn().mockResolvedValue(page),
@@ -28,9 +31,13 @@ beforeEach(() => {
 
 describe('scrapeOfficialSquadPhotos', () => {
   it('returns dorsal + photoUrl pairs', async () => {
-    mockBrowser([{ dorsal: '9', photoUrl: 'https://adceutafc.com/wp-content/uploads/9_Player.webp' }])
+    mockBrowser([
+      { dorsal: '9', photoUrl: 'https://adceutafc.com/wp-content/uploads/9_Player.webp' },
+    ])
     const result = await scrapeOfficialSquadPhotos()
-    expect(result).toEqual([{ dorsal: 9, photoUrl: 'https://adceutafc.com/wp-content/uploads/9_Player.webp' }])
+    expect(result).toEqual([
+      { dorsal: 9, photoUrl: 'https://adceutafc.com/wp-content/uploads/9_Player.webp' },
+    ])
   })
 
   it('closes the browser even when scraping throws', async () => {

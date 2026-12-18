@@ -5,7 +5,9 @@
 // off from the real Madrid kickoff during CEST (UTC+2).
 export function madridDateTimeToUtc(dateStr: string, timeStr: string): Date {
   const naiveUtc = new Date(`${dateStr}T${timeStr}:00Z`)
-  const asMadridWallClock = new Date(naiveUtc.toLocaleString('en-US', { timeZone: 'Europe/Madrid' }))
+  const asMadridWallClock = new Date(
+    naiveUtc.toLocaleString('en-US', { timeZone: 'Europe/Madrid' })
+  )
   const asUtcWallClock = new Date(naiveUtc.toLocaleString('en-US', { timeZone: 'UTC' }))
   const madridOffsetMs = asMadridWallClock.getTime() - asUtcWallClock.getTime()
   return new Date(naiveUtc.getTime() - madridOffsetMs)

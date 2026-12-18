@@ -7,7 +7,13 @@ async function sign(payload: string, password: string): Promise<string> {
   // The service key makes a leaked cookie useless for guessing the password offline.
   const secret = `${password}:${process.env.SUPABASE_SERVICE_ROLE_KEY ?? ''}`
   const encoder = new TextEncoder()
-  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  )
   const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(payload))
   return Array.from(new Uint8Array(signature), (b) => b.toString(16).padStart(2, '0')).join('')
 }
@@ -25,7 +31,10 @@ export async function createSessionToken(password: string, issuedAt = Date.now()
 }
 
 /** Returns when the session was issued, or null if it is forged or expired. */
-export async function readSessionToken(token: string | undefined, password: string | undefined): Promise<number | null> {
+export async function readSessionToken(
+  token: string | undefined,
+  password: string | undefined
+): Promise<number | null> {
   if (!token || !password) return null
   const [issued, nonce, signature, ...rest] = token.split('.')
   if (!issued || !nonce || !signature || rest.length > 0) return null

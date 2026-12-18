@@ -11,11 +11,5 @@ export async function MatchesContent() {
     .filter((m) => m.status === 'finished')
     .sort((a, b) => b.date.localeCompare(a.date))
 
-  return (
-    <MatchesPage
-      upcoming={upcoming}
-      results={results}
-      previousSeason={previous}
-    />
-  )
+  return <MatchesPage upcoming={upcoming} results={results} previousSeason={previous} />
 }

@@ -6,7 +6,8 @@ import { MatchesContentSkeleton } from '@/features/matches/MatchesContentSkeleto
 
 export const metadata: Metadata = {
   title: 'Partidos | AD Ceuta FC Info',
-  description: 'Calendario y resultados del AD Ceuta FC en la Liga Hypermotion. Próximos partidos, jornadas y marcadores.',
+  description:
+    'Calendario y resultados del AD Ceuta FC en la Liga Hypermotion. Próximos partidos, jornadas y marcadores.',
 }
 
 export const revalidate = 300

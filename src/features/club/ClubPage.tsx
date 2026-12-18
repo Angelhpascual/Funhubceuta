@@ -53,9 +53,11 @@ export function ClubPage({
     <>
       <div className="chips mt-4 mb-3">
         {TABS.map((t) => (
-          <button type="button"
+          <button
+            type="button"
             key={t.id}
-            className={`chip ${tab === t.id ? 'active' : ''}`} aria-pressed={tab === t.id}
+            className={`chip ${tab === t.id ? 'active' : ''}`}
+            aria-pressed={tab === t.id}
             onClick={() => setTab(t.id)}
           >
             {t.label}
@@ -63,8 +65,24 @@ export function ClubPage({
         ))}
       </div>
 
-      {tab === 'stats' && <EstadisticasTab ceuta={ceuta} ceutaPrevious={ceutaPrevious} form={form} leaders={leaders} previousLeaders={previousLeaders} />}
-      {tab === 'plantilla' && <PlantillaTab grouped={grouped} total={total} previousGrouped={previousGrouped} previousTotal={previousTotal} loading={false} />}
+      {tab === 'stats' && (
+        <EstadisticasTab
+          ceuta={ceuta}
+          ceutaPrevious={ceutaPrevious}
+          form={form}
+          leaders={leaders}
+          previousLeaders={previousLeaders}
+        />
+      )}
+      {tab === 'plantilla' && (
+        <PlantillaTab
+          grouped={grouped}
+          total={total}
+          previousGrouped={previousGrouped}
+          previousTotal={previousTotal}
+          loading={false}
+        />
+      )}
       {tab === 'historia' && <HistoriaTab />}
       {tab === 'estadio' && <EstadioTab />}
       {tab === 'mascota' && <CaballatiTab />}

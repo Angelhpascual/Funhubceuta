@@ -8,7 +8,10 @@ export async function POST(request: Request) {
   try {
     const { sessionId, homeResult, awayResult } = await request.json()
     if (!sessionId || homeResult == null || awayResult == null) {
-      return NextResponse.json({ error: 'sessionId, homeResult y awayResult requeridos' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'sessionId, homeResult y awayResult requeridos' },
+        { status: 400 }
+      )
     }
     const { error } = await closePredictionSession(sessionId, homeResult, awayResult)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })

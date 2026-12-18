@@ -47,28 +47,28 @@ describe('renovados — etiqueta de fecha/destino', () => {
 
 describe('renovados — jugadores actuales del Ceuta', () => {
   const renovados: Transfer[] = [
-    makeTransfer({ id: '1', name: 'Pedro López',     position: 'POR', clubTo: 'Hasta 2028' }),
-    makeTransfer({ id: '2', name: 'Yann Bodiger',    position: 'MED', clubTo: 'Hasta 2028' }),
-    makeTransfer({ id: '3', name: 'José Juan Romero',position: 'ENT', clubTo: 'Temporada 26/27' }),
-    makeTransfer({ id: '4', name: 'Guille Vallejo',  position: 'POR', clubTo: 'Temporada 26/27' }),
+    makeTransfer({ id: '1', name: 'Pedro López', position: 'POR', clubTo: 'Hasta 2028' }),
+    makeTransfer({ id: '2', name: 'Yann Bodiger', position: 'MED', clubTo: 'Hasta 2028' }),
+    makeTransfer({ id: '3', name: 'José Juan Romero', position: 'ENT', clubTo: 'Temporada 26/27' }),
+    makeTransfer({ id: '4', name: 'Guille Vallejo', position: 'POR', clubTo: 'Temporada 26/27' }),
   ]
 
   it('todos son tipo renew', () => {
-    expect(renovados.every(t => t.type === 'renew')).toBe(true)
+    expect(renovados.every((t) => t.type === 'renew')).toBe(true)
   })
 
   it('Pedro López renueva hasta 2028', () => {
-    const t = renovados.find(t => t.name === 'Pedro López')!
+    const t = renovados.find((t) => t.name === 'Pedro López')!
     expect(renewLabel(t)).toBe('Hasta 2028')
   })
 
   it('Yann Bodiger renueva hasta 2028', () => {
-    const t = renovados.find(t => t.name === 'Yann Bodiger')!
+    const t = renovados.find((t) => t.name === 'Yann Bodiger')!
     expect(renewLabel(t)).toBe('Hasta 2028')
   })
 
   it('José Juan Romero — el míster sigue con nosotros 👑', () => {
-    const t = renovados.find(t => t.name === 'José Juan Romero')!
+    const t = renovados.find((t) => t.name === 'José Juan Romero')!
     expect(t.position).toBe('ENT')
     expect(renewLabel(t)).toBe('Temporada 26/27')
   })

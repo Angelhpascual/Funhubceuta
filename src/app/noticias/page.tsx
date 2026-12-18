@@ -22,7 +22,11 @@ const SOURCES: Record<string, { label: string; domain: string; color: string }> 
   ceutatv: { label: 'Ceuta Televisión', domain: 'ceutatv.com', color: 'var(--black)' },
   rtvc: { label: 'RTV Ceuta', domain: 'rtvce.es', color: 'var(--black)' },
   laverdad: { label: 'La Verdad de Ceuta', domain: 'laverdaddeceuta.com', color: 'var(--black)' },
-  ceutaactualidad: { label: 'Ceuta Actualidad', domain: 'ceutaactualidad.com', color: 'var(--black)' },
+  ceutaactualidad: {
+    label: 'Ceuta Actualidad',
+    domain: 'ceutaactualidad.com',
+    color: 'var(--black)',
+  },
   ceutaaldia: { label: 'Ceuta al Día', domain: 'ceutaldia.com', color: 'var(--black)' },
   marca: { label: 'Marca', domain: 'marca.com', color: 'var(--muted)' },
   mundodeportivo: { label: 'Mundo Deportivo', domain: 'mundodeportivo.com', color: 'var(--muted)' },
@@ -174,10 +178,18 @@ export default function NoticiasPage() {
         style={{ height: refreshing ? 44 : pullY > 0 ? pullY : 0 }}
       >
         <svg
-          width="20" height="20" viewBox="0 0 24 24" fill="none"
-          stroke="var(--red)" strokeWidth="2.5" strokeLinecap="round"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="var(--red)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
           className={refreshing ? 'animate-spin' : ''}
-          style={{ opacity: refreshing ? 1 : pullProgress, transform: `rotate(${pullProgress * 180}deg)` }}
+          style={{
+            opacity: refreshing ? 1 : pullProgress,
+            transform: `rotate(${pullProgress * 180}deg)`,
+          }}
         >
           <path d="M21 12a9 9 0 1 1-6.219-8.56" />
         </svg>
@@ -185,17 +197,23 @@ export default function NoticiasPage() {
 
       {/* ── HERO ── */}
       <div className="relative mt-2 overflow-hidden bg-ceuta-black px-[18px] pb-[52px] pt-[22px] text-white">
-        <div
-          className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px] [background:repeating-linear-gradient(-45deg,_var(--white)_0_14px,_var(--black)_14px_28px)] [clip-path:polygon(60px_0,_100%_0,_100%_100%,_0_100%)]"
-        />
-        <Link
-          href="/"
-          className="relative z-10 mb-3 flex w-fit items-center gap-1.5 text-white/70"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <div className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px] [background:repeating-linear-gradient(-45deg,_var(--white)_0_14px,_var(--black)_14px_28px)] [clip-path:polygon(60px_0,_100%_0,_100%_100%,_0_100%)]" />
+        <Link href="/" className="relative z-10 mb-3 flex w-fit items-center gap-1.5 text-white/70">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M19 12H5M12 5l-7 7 7 7" />
           </svg>
-          <span className="font-display text-[11px] font-bold uppercase tracking-[0.14em]">Volver</span>
+          <span className="font-display text-[11px] font-bold uppercase tracking-[0.14em]">
+            Volver
+          </span>
         </Link>
         <div className="flex items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.16em] text-ceuta-red">
           <div className="h-0.5 w-[18px] bg-ceuta-red" />
@@ -230,7 +248,14 @@ export default function NoticiasPage() {
                 >
                   {image ? (
                     <div className="relative size-[48px] shrink-0 overflow-hidden rounded-[8px]">
-                      <Image src={image} alt="" fill sizes="48px" quality={65} className="object-cover" />
+                      <Image
+                        src={image}
+                        alt=""
+                        fill
+                        sizes="48px"
+                        quality={65}
+                        className="object-cover"
+                      />
                     </div>
                   ) : (
                     <div className="flex size-[48px] shrink-0 items-center justify-center rounded-[8px] bg-ceuta-bg-soft font-display text-[10px] font-black uppercase text-ceuta-muted">
@@ -239,9 +264,21 @@ export default function NoticiasPage() {
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="mb-0.5 flex items-center gap-1.5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {src?.domain && <img src={`/api/proxy/favicon?domain=${src.domain}`} alt="" width={11} height={11} loading="lazy" decoding="async" className="rounded-[2px]" />}
-                      <span className={`font-display text-[9.5px] font-bold uppercase tracking-[0.1em] ${tone.text}`}>
+                      {src?.domain && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={`/api/proxy/favicon?domain=${src.domain}`}
+                          alt=""
+                          width={11}
+                          height={11}
+                          loading="lazy"
+                          decoding="async"
+                          className="rounded-[2px]"
+                        />
+                      )}
+                      <span
+                        className={`font-display text-[9.5px] font-bold uppercase tracking-[0.1em] ${tone.text}`}
+                      >
                         {src?.label ?? n.source}
                       </span>
                     </div>
@@ -252,7 +289,17 @@ export default function NoticiasPage() {
                       {timeAgo(n.publishedAt)}
                     </div>
                   </div>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ceuta-muted">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="shrink-0 text-ceuta-muted"
+                  >
                     <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
                 </a>
@@ -271,7 +318,8 @@ export default function NoticiasPage() {
       {/* Sticky: siempre visible sin llegar al fondo */}
       {!loading && hasMore && !loadingMore && news.length > 0 && (
         <div className="sticky bottom-0 z-10 px-3 pb-3 pt-6 [background:linear-gradient(to_bottom,_transparent,_white_40%)]">
-          <button type="button"
+          <button
+            type="button"
             onClick={loadNextPage}
             className="w-full rounded-[14px] border-2 border-ceuta-black bg-white py-4 font-display text-[12px] font-black uppercase tracking-[0.12em] text-ceuta-black shadow-[4px_4px_0_var(--red)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--red)] transition-all"
           >
@@ -282,7 +330,16 @@ export default function NoticiasPage() {
 
       {loadingMore && (
         <div className="flex items-center justify-center py-4">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" strokeWidth="2.5" strokeLinecap="round" className="animate-spin">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--red)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            className="animate-spin"
+          >
             <path d="M21 12a9 9 0 1 1-6.219-8.56" />
           </svg>
         </div>

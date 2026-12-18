@@ -40,4 +40,3 @@ export async function dispatchGroup(request: Request, group: DispatchGroup) {
   }
   return NextResponse.json({ ok: true, ...details })
 }
-

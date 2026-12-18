@@ -32,11 +32,17 @@ function readCache(): CachedState | null {
 function writeCache(value: CachedState) {
   try {
     sessionStorage.setItem(CACHE_KEY, JSON.stringify({ value, ts: Date.now() }))
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 function resolve(s: CachedState): NavSlotState {
-  const slotMode: 'live' | 'tienda' | 'mercado' = s.liveActive ? 'live' : s.tiendaActive ? 'tienda' : 'mercado'
+  const slotMode: 'live' | 'tienda' | 'mercado' = s.liveActive
+    ? 'live'
+    : s.tiendaActive
+      ? 'tienda'
+      : 'mercado'
   return {
     liveActive: s.liveActive,
     slotHref: slotMode === 'live' ? '/live' : slotMode === 'tienda' ? '/merchan' : '/mercado',
@@ -67,9 +73,11 @@ async function requestNavSlot(url: string): Promise<CachedState | null> {
  */
 export function loadNavSlot(fresh = false): Promise<CachedState | null> {
   if (inFlight && !fresh) return inFlight
-  const request = requestNavSlot(fresh ? `/api/nav-slot?t=${Date.now()}` : '/api/nav-slot').finally(() => {
-    if (inFlight === request) inFlight = null
-  })
+  const request = requestNavSlot(fresh ? `/api/nav-slot?t=${Date.now()}` : '/api/nav-slot').finally(
+    () => {
+      if (inFlight === request) inFlight = null
+    }
+  )
   inFlight = request
   return request
 }
@@ -105,7 +113,11 @@ export function useNavSlot(): NavSlotState {
     // The installed app stays open in the background: check again on return, or
     // someone who opened it before kickoff would never see the Live tab.
     const onVisible = () => {
-      if (document.visibilityState === 'visible' && (!memCache || Date.now() - memCache.ts >= CACHE_TTL)) refresh()
+      if (
+        document.visibilityState === 'visible' &&
+        (!memCache || Date.now() - memCache.ts >= CACHE_TTL)
+      )
+        refresh()
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => {
@@ -120,6 +132,10 @@ export function useNavSlot(): NavSlotState {
 /** Llamar desde admin al cambiar toggle o live — limpia caché y notifica al hook */
 export function invalidateNavSlotCache() {
   memCache = null
-  try { sessionStorage.removeItem(CACHE_KEY) } catch { /* ignore */ }
+  try {
+    sessionStorage.removeItem(CACHE_KEY)
+  } catch {
+    /* ignore */
+  }
   window.dispatchEvent(new Event(NAV_SLOT_CHANGED))
 }

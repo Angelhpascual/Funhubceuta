@@ -7,7 +7,9 @@ vi.mock('@/infrastructure/supabase/PredictionRepository', () => ({
 import { getPredictionSeasonRanking } from '@/infrastructure/supabase/PredictionRepository'
 import { GET } from '../route'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('GET /api/predictions/season', () => {
   it('returns ranking list', async () => {

@@ -9,7 +9,8 @@ export const CRON_SECRET_HEADER = 'x-cron-secret'
 // with the TEST_SECRET header (see callCron) and no signature. `?secret=` still
 // works for calls made by hand. Accept any of them.
 export async function verifyCronRequest(request: Request): Promise<boolean> {
-  const secret = request.headers.get(CRON_SECRET_HEADER) ?? new URL(request.url).searchParams.get('secret')
+  const secret =
+    request.headers.get(CRON_SECRET_HEADER) ?? new URL(request.url).searchParams.get('secret')
   if (secret && secret === process.env.TEST_SECRET) return true
 
   // Missing signing keys (an env without them) must read as "not authorized"
@@ -20,7 +21,10 @@ export async function verifyCronRequest(request: Request): Promise<boolean> {
   try {
     const receiver = new Receiver({ currentSigningKey, nextSigningKey })
     const body = await request.text()
-    return await receiver.verify({ signature: request.headers.get('Upstash-Signature') ?? '', body })
+    return await receiver.verify({
+      signature: request.headers.get('Upstash-Signature') ?? '',
+      body,
+    })
   } catch {
     return false
   }

@@ -41,7 +41,11 @@ async function enqueueViaQStash(path: string): Promise<{ queued: true }> {
 // already exist (idempotent via a stored config key), so a new recurring
 // cron can be wired up from the admin panel without needing direct access
 // to QSTASH_TOKEN outside the deployed app.
-async function ensureSchedule(configKey: string, path: string, cron: string): Promise<Record<string, unknown>> {
+async function ensureSchedule(
+  configKey: string,
+  path: string,
+  cron: string
+): Promise<Record<string, unknown>> {
   const { getConfig, setConfig } = await import('@/infrastructure/supabase/AppConfigRepository')
   const existing = await getConfig(configKey)
   const { Client } = await import('@upstash/qstash')
@@ -49,7 +53,10 @@ async function ensureSchedule(configKey: string, path: string, cron: string): Pr
   if (existing) {
     // The stored id may point at a schedule that was deleted in QStash since:
     // only trust it if it still exists, otherwise fall through and recreate.
-    const alive = await client.schedules.get(existing).then(() => true, () => false)
+    const alive = await client.schedules.get(existing).then(
+      () => true,
+      () => false
+    )
     if (alive) return { already: true, scheduleId: existing }
   }
 
@@ -73,7 +80,11 @@ const ACTIONS: Record<string, () => Promise<Record<string, unknown>>> = {
   'player-stats': async () => callCron('/api/cron/player-stats'),
   'close-finished-matches': async () => callCron('/api/cron/close-finished-matches'),
   'setup-close-finished-matches-schedule': async () =>
-    ensureSchedule('close_finished_matches_qstash_schedule_id', '/api/cron/close-finished-matches', '*/20 * * * *'),
+    ensureSchedule(
+      'close_finished_matches_qstash_schedule_id',
+      '/api/cron/close-finished-matches',
+      '*/20 * * * *'
+    ),
   // squad had no QStash schedule at all — it only ever ran from this admin
   // panel's manual "sync now" button, so the roster (and its photo backfill)
   // silently went two months stale between manual triggers with nothing in
@@ -90,7 +101,9 @@ export async function POST(request: Request) {
   const body = await request.json()
   const { action, payload } = body as {
     action: string
-    payload?: { title: string; body: string; tag: string; url: string } & { team?: 'ceuta' | 'rival' }
+    payload?: { title: string; body: string; tag: string; url: string } & {
+      team?: 'ceuta' | 'rival'
+    }
   }
 
   // Gol anulado — ESPN no reporta este evento en el feed (ni keyEvents ni
@@ -102,7 +115,12 @@ export async function POST(request: Request) {
     const { sendPush } = await import('@/infrastructure/push/sendPush')
     const team = payload?.team === 'rival' ? 'rival' : 'ceuta'
     const msg = MSG.goalDisallowed(team)
-    const result = await sendPush({ title: msg.title, body: msg.body, tag: 'goal-disallowed', url: '/live' })
+    const result = await sendPush({
+      title: msg.title,
+      body: msg.body,
+      tag: 'goal-disallowed',
+      url: '/live',
+    })
     return NextResponse.json({ ok: true, action, team, result })
   }
 

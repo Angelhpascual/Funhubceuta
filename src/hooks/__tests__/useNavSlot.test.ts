@@ -1,10 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { loadNavSlot } from '../useNavSlot'
 
-beforeEach(() => { vi.restoreAllMocks() })
+beforeEach(() => {
+  vi.restoreAllMocks()
+})
 
 function mockFetch(body: unknown, status = 200) {
-  return vi.spyOn(global, 'fetch').mockImplementation(async () => new Response(JSON.stringify(body), { status }))
+  return vi
+    .spyOn(global, 'fetch')
+    .mockImplementation(async () => new Response(JSON.stringify(body), { status }))
 }
 
 describe('loadNavSlot', () => {

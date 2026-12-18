@@ -4,7 +4,13 @@ import { useEffect, useRef } from 'react'
 
 const WORDS = ['ORGULLO', 'CABALLA']
 
-export function LoadingScreen({ fadeOut, onFadeOutDone }: { fadeOut?: boolean; onFadeOutDone?: () => void }) {
+export function LoadingScreen({
+  fadeOut,
+  onFadeOutDone,
+}: {
+  fadeOut?: boolean
+  onFadeOutDone?: () => void
+}) {
   const boxRef = useRef<HTMLSpanElement>(null)
 
   // Hide the HTML pre-loader once our React loader is ready (don't remove — React owns the node)

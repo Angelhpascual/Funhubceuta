@@ -16,7 +16,9 @@ function SkeletonProductCard() {
 export function StoreContentSkeleton() {
   return (
     <div className="px-4 pt-4 pb-8 grid grid-cols-2 gap-3">
-      {Array.from({ length: 6 }).map((_, i) => <SkeletonProductCard key={i} />)}
+      {Array.from({ length: 6 }).map((_, i) => (
+        <SkeletonProductCard key={i} />
+      ))}
     </div>
   )
 }

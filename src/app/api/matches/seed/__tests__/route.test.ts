@@ -5,7 +5,9 @@ vi.mock('@/infrastructure/scrapers/adceutaScraper', () => ({
 }))
 const { upsertMatches } = vi.hoisted(() => ({ upsertMatches: vi.fn() }))
 vi.mock('@/infrastructure/supabase/MatchesSupabaseRepository', () => ({
-  MatchesSupabaseRepository: class { upsertMatches = upsertMatches },
+  MatchesSupabaseRepository: class {
+    upsertMatches = upsertMatches
+  },
 }))
 vi.mock('@/lib/constants', () => ({
   CURRENT_MATCH_SEASON: '2026-27',

@@ -35,7 +35,10 @@ export const POST = withApi(async (request: Request) => {
 
   for (const row of rows ?? []) {
     // Already in Supabase Storage — skip
-    if (isStoredNewsImage(row.image_url)) { skipped++; continue }
+    if (isStoredNewsImage(row.image_url)) {
+      skipped++
+      continue
+    }
 
     // Determine source URL: use existing image_url or fetch OG from article URL
     let sourceUrl: string | null = row.image_url ?? null
@@ -43,7 +46,10 @@ export const POST = withApi(async (request: Request) => {
       sourceUrl = await fetchOgImage(row.url)
     }
 
-    if (!sourceUrl) { failed++; continue }
+    if (!sourceUrl) {
+      failed++
+      continue
+    }
 
     const filename = newsImageFilename(row.source, row.external_id)
     const storedUrl = await downloadAndUploadImage(sourceUrl, filename)

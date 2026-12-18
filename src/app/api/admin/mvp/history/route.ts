@@ -17,7 +17,12 @@ export const GET = withApi(async () => {
 
   const sessionIds = (sessions ?? []).map((s: { id: string }) => s.id)
 
-  let votes: { session_id: string; candidate_id: string; fingerprint: string; created_at: string }[] = []
+  let votes: {
+    session_id: string
+    candidate_id: string
+    fingerprint: string
+    created_at: string
+  }[] = []
   if (sessionIds.length > 0) {
     const { data } = await supabaseAdmin
       .from('mvp_votes')
@@ -35,43 +40,53 @@ export const GET = withApi(async () => {
     .eq('status', 'closed')
     .not('winner_name', 'is', null)
 
-  const winCounts: Record<string, { name: string; wins: number; votes: number; photo_url?: string }> = {}
+  const winCounts: Record<
+    string,
+    { name: string; wins: number; votes: number; photo_url?: string }
+  > = {}
   for (const s of rankingData ?? []) {
     if (!s.winner_name) continue
     const key = s.winner_name
     if (!winCounts[key]) {
-      const photo = (s.candidates as { name: string; photo_url?: string }[])?.find(c => c.name === key)?.photo_url
+      const photo = (s.candidates as { name: string; photo_url?: string }[])?.find(
+        (c) => c.name === key
+      )?.photo_url
       winCounts[key] = { name: key, wins: 0, votes: 0, photo_url: photo }
     }
     winCounts[key].wins++
     winCounts[key].votes += s.winner_votes ?? 0
   }
-  const seasonRanking = Object.values(winCounts).sort((a, b) => b.wins - a.wins || b.votes - a.votes)
+  const seasonRanking = Object.values(winCounts).sort(
+    (a, b) => b.wins - a.wins || b.votes - a.votes
+  )
 
-  const history = (sessions ?? []).map((s: {
-    id: string
-    match_label: string
-    winner_name: string | null
-    winner_votes: number | null
-    closed_at: string | null
-    candidates: { id: string; name: string; number: number; position: string }[]
-  }) => {
-    const sessionVotes = votes.filter(v => v.session_id === s.id)
-    return {
-      id: s.id,
-      match_label: s.match_label,
-      winner_name: s.winner_name,
-      winner_votes: s.winner_votes,
-      closed_at: s.closed_at,
-      candidates: s.candidates ?? [],
-      votes: sessionVotes.map(v => ({
-        candidate_id: v.candidate_id,
-        candidate_name: s.candidates?.find((c: { id: string }) => c.id === v.candidate_id)?.name ?? '?',
-        fingerprint: v.fingerprint,
-        created_at: v.created_at,
-      })),
+  const history = (sessions ?? []).map(
+    (s: {
+      id: string
+      match_label: string
+      winner_name: string | null
+      winner_votes: number | null
+      closed_at: string | null
+      candidates: { id: string; name: string; number: number; position: string }[]
+    }) => {
+      const sessionVotes = votes.filter((v) => v.session_id === s.id)
+      return {
+        id: s.id,
+        match_label: s.match_label,
+        winner_name: s.winner_name,
+        winner_votes: s.winner_votes,
+        closed_at: s.closed_at,
+        candidates: s.candidates ?? [],
+        votes: sessionVotes.map((v) => ({
+          candidate_id: v.candidate_id,
+          candidate_name:
+            s.candidates?.find((c: { id: string }) => c.id === v.candidate_id)?.name ?? '?',
+          fingerprint: v.fingerprint,
+          created_at: v.created_at,
+        })),
+      }
     }
-  })
+  )
 
   return NextResponse.json({ history, seasonRanking })
 })

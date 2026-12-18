@@ -19,7 +19,11 @@ export interface EspnMatchResult {
 // once ESPN has the final score, instead of depending on the club's own
 // site (whose scraper can lag days behind or never publish a given result).
 export async function fetchEspnMatchResult(espnEventId: string): Promise<EspnMatchResult | null> {
-  const res = await fetchWithTimeout(`${ESPN_BASE}/summary?event=${espnEventId}`, { cache: 'no-store' }, 15_000)
+  const res = await fetchWithTimeout(
+    `${ESPN_BASE}/summary?event=${espnEventId}`,
+    { cache: 'no-store' },
+    15_000
+  )
   if (!res.ok) return null
 
   const data = await res.json()

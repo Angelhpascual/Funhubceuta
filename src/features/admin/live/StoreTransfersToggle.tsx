@@ -18,20 +18,21 @@ export function StoreTransfersToggle({ storeActive, savingStore, onToggle }: Pro
             {storeActive === null ? '…' : storeActive ? 'Tienda activa' : 'Mercado activo'}
           </div>
           <p className="mt-0.5 text-[12px] leading-snug text-ceuta-muted">
-            {storeActive
-              ? 'Nav muestra "Tienda" → /merchan'
-              : 'Nav muestra "Mercado" → /mercado'}
+            {storeActive ? 'Nav muestra "Tienda" → /merchan' : 'Nav muestra "Mercado" → /mercado'}
           </p>
         </div>
-        <button type="button"
+        <button
+          type="button"
           onClick={onToggle}
           disabled={savingStore || storeActive === null}
           className={`relative flex h-8 w-14 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${storeActive ? 'bg-[#f2c300]' : 'bg-[#111111]'}`}
           aria-label="Toggle tienda/mercado"
         >
-          <span className={`absolute size-6 rounded-full bg-white shadow transition-transform ${
-            storeActive ? 'translate-x-7' : 'translate-x-1'
-          }`} />
+          <span
+            className={`absolute size-6 rounded-full bg-white shadow transition-transform ${
+              storeActive ? 'translate-x-7' : 'translate-x-1'
+            }`}
+          />
         </button>
       </div>
     </div>

@@ -5,14 +5,22 @@ vi.mock('../adminClient', () => ({ supabaseAdmin: { from: vi.fn() } }))
 
 import { supabase } from '../client'
 import { supabaseAdmin } from '../adminClient'
-import { getRecentNotifTitles, markNotifyQueued, getSubscriberCount } from '../NotificationRepository'
+import {
+  getRecentNotifTitles,
+  markNotifyQueued,
+  getSubscriberCount,
+} from '../NotificationRepository'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('getRecentNotifTitles', () => {
   it('returns array of article_title strings', async () => {
     const selectMock = vi.fn().mockReturnValue({
-      gte: vi.fn().mockResolvedValue({ data: [{ article_title: 'Ceuta gana' }, { article_title: 'Empate' }] }),
+      gte: vi.fn().mockResolvedValue({
+        data: [{ article_title: 'Ceuta gana' }, { article_title: 'Empate' }],
+      }),
     })
     vi.mocked(supabase.from).mockReturnValue({ select: selectMock } as never)
 

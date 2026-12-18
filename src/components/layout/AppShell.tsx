@@ -7,7 +7,10 @@ import { BottomNav } from '@/components/layout/BottomNav'
 import { isSSRRoute } from '@/components/layout/nav.config'
 import { useHtmlLoader } from '@/hooks/useHtmlLoader'
 
-const InstallModal = dynamic(() => import('@/components/ui/InstallModal').then((m) => m.InstallModal), { ssr: false })
+const InstallModal = dynamic(
+  () => import('@/components/ui/InstallModal').then((m) => m.InstallModal),
+  { ssr: false }
+)
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()

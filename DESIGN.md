@@ -11,18 +11,18 @@ Usa siempre las variables CSS — **nunca valores hexadecimales hardcodeados**.
 
 ### Colores de marca
 
-| Variable      | Valor     | Uso                                                    |
-| ------------- | --------- | ------------------------------------------------------ |
-| `--red`       | `#DA1A22` | Color primario. Acciones, acentos, victorias, play-off |
-| `--red-dark`  | `#A8141B` | Estado hover / pressed del rojo                        |
-| `--red-soft`  | `#FCE9EA` | Fila destacada del AD Ceuta en la tabla                |
-| `--gold`      | `#F4C300` | **SOLO logros y ascenso directo. No decorativo.**      |
-| `--gold-soft` | `#FFF6CC` | Fondo suave de elementos dorados                       |
-| `--gold-dark` | `#7A6100` | Texto dorado legible sobre fondo claro                 |
-| `--green`     | `#1E7F47` | Confirmación: guardado, publicado, voto registrado     |
-| `--green-soft`| `#E4F3EA` | Fondo suave de confirmación                            |
-| `--black`     | `#0E0E0E` | Texto principal, superficies oscuras, descenso         |
-| `--white`     | `#FFFFFF` | Lienzo de la app                                       |
+| Variable       | Valor     | Uso                                                    |
+| -------------- | --------- | ------------------------------------------------------ |
+| `--red`        | `#DA1A22` | Color primario. Acciones, acentos, victorias, play-off |
+| `--red-dark`   | `#A8141B` | Estado hover / pressed del rojo                        |
+| `--red-soft`   | `#FCE9EA` | Fila destacada del AD Ceuta en la tabla                |
+| `--gold`       | `#F4C300` | **SOLO logros y ascenso directo. No decorativo.**      |
+| `--gold-soft`  | `#FFF6CC` | Fondo suave de elementos dorados                       |
+| `--gold-dark`  | `#7A6100` | Texto dorado legible sobre fondo claro                 |
+| `--green`      | `#1E7F47` | Confirmación: guardado, publicado, voto registrado     |
+| `--green-soft` | `#E4F3EA` | Fondo suave de confirmación                            |
+| `--black`      | `#0E0E0E` | Texto principal, superficies oscuras, descenso         |
+| `--white`      | `#FFFFFF` | Lienzo de la app                                       |
 
 ### Neutros y superficies
 
@@ -198,15 +198,15 @@ La pestaña activa: icono/etiqueta en negro + **indicador rojo centrado pegado a
 
 ## Auditoría de diseño (pendiente de resolver)
 
-| #   | Prioridad   | Problema                                               | Fix                                                                 |
-| --- | ----------- | ------------------------------------------------------ | ------------------------------------------------------------------- |
-| 1   | ~~Alta~~ ✅ | Nombre del club inconsistente                          | Usar `AD Ceuta FC` / `AD Ceuta`                                     |
-| 2   | ~~Alta~~ ✅ | Indicador rojo de la nav «flotando»                    | Corregido: `.nav-item.active::before` ya usa `position:absolute; top:0` dentro de `.nav-item{position:relative}` (`globals.css`) |
-| 3   | ~~Alta~~ ✅ | Empty state «Próximos partidos» sin diseño             | Corregido: escudo atenuado + mensaje en condensada (`PartidosPage.tsx`) |
-| 4   | ~~Alta~~ ✅ | Forma reciente mezcla V/E/D con W/L                    | Corregido: V blanco · E negro · D rojo                              |
-| 5   | ~~Media~~ ✅ | El oro tiene dos significados (logro + partido título) | Corregido: las palabras destacadas de las cabeceras van en rojo; el oro queda para logros y ascenso |
+| #   | Prioridad    | Problema                                               | Fix                                                                                                                                                |
+| --- | ------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | ~~Alta~~ ✅  | Nombre del club inconsistente                          | Usar `AD Ceuta FC` / `AD Ceuta`                                                                                                                    |
+| 2   | ~~Alta~~ ✅  | Indicador rojo de la nav «flotando»                    | Corregido: `.nav-item.active::before` ya usa `position:absolute; top:0` dentro de `.nav-item{position:relative}` (`globals.css`)                   |
+| 3   | ~~Alta~~ ✅  | Empty state «Próximos partidos» sin diseño             | Corregido: escudo atenuado + mensaje en condensada (`PartidosPage.tsx`)                                                                            |
+| 4   | ~~Alta~~ ✅  | Forma reciente mezcla V/E/D con W/L                    | Corregido: V blanco · E negro · D rojo                                                                                                             |
+| 5   | ~~Media~~ ✅ | El oro tiene dos significados (logro + partido título) | Corregido: las palabras destacadas de las cabeceras van en rojo; el oro queda para logros y ascenso                                                |
 | 6   | ~~Media~~ ✅ | Resalte de fila AD Ceuta vs barra de play-off          | Corregido: fondo neutro (`bg-ceuta-bg-soft`) en vez de rojo suave; la barra izquierda roja gruesa sigue marcando la fila (`ClasificacionPage.tsx`) |
-| 7   | ~~Media~~ ✅ | Truncado de nombres a mitad de palabra                 | Corregido: `line-clamp-2` en vez de `truncate` (`ClasificacionPage.tsx`) |
-| 8   | ~~Baja~~ ✅  | Contraste de metadatos                                 | Corregido: `--muted` oscurecido a `#6B6960` (`globals.css`)         |
-| 9   | Baja        | Barra superior solo muestra escudo                     | Opcional: escudo + «AD CEUTA» en condensada                         |
-| 10  | Baja        | Bordes de resultado sin leyenda                        | Decidir si son redundantes con el badge o se mantienen              |
+| 7   | ~~Media~~ ✅ | Truncado de nombres a mitad de palabra                 | Corregido: `line-clamp-2` en vez de `truncate` (`ClasificacionPage.tsx`)                                                                           |
+| 8   | ~~Baja~~ ✅  | Contraste de metadatos                                 | Corregido: `--muted` oscurecido a `#6B6960` (`globals.css`)                                                                                        |
+| 9   | Baja         | Barra superior solo muestra escudo                     | Opcional: escudo + «AD CEUTA» en condensada                                                                                                        |
+| 10  | Baja         | Bordes de resultado sin leyenda                        | Decidir si son redundantes con el badge o se mantienen                                                                                             |

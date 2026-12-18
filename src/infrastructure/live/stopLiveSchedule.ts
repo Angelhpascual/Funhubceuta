@@ -13,7 +13,9 @@ export async function stopLiveSchedule(): Promise<void> {
       const { Client } = await import('@upstash/qstash')
       const client = new Client({ token: process.env.QSTASH_TOKEN! })
       await client.schedules.delete(scheduleId)
-    } catch { /* best effort */ }
+    } catch {
+      /* best effort */
+    }
     await deleteConfig('live_qstash_schedule_id')
   }
   await setConfig('live_active', 'false')

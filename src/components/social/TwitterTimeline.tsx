@@ -40,9 +40,7 @@ export function SocialLinks() {
     <div className="mx-3 overflow-hidden rounded-[14px] border-2 border-ceuta-black bg-white">
       {/* header */}
       <div className="relative overflow-hidden bg-ceuta-black px-[18px] py-[14px]">
-        <div
-          className="pointer-events-none absolute bottom-0 right-0 top-0 w-[80px] [background:repeating-linear-gradient(-45deg,_white_0_8px,_var(--black)_8px_16px)] [clip-path:polygon(30px_0,_100%_0,_100%_100%,_0_100%)]"
-        />
+        <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-[80px] [background:repeating-linear-gradient(-45deg,_white_0_8px,_var(--black)_8px_16px)] [clip-path:polygon(30px_0,_100%_0,_100%_100%,_0_100%)]" />
         <div className="flex items-center gap-2">
           <div className="h-0.5 w-[14px] bg-ceuta-red" />
           <span className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-ceuta-red">

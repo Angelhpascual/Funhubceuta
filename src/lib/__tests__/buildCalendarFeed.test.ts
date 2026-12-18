@@ -29,7 +29,9 @@ describe('buildCalendarFeed', () => {
   })
 
   it('builds the correct away-team summary', () => {
-    const feed = buildCalendarFeed([makeMatch({ is_home: false, home_team: 'Burgos', away_team: 'Ceuta' })])
+    const feed = buildCalendarFeed([
+      makeMatch({ is_home: false, home_team: 'Burgos', away_team: 'Ceuta' }),
+    ])
     expect(feed).toContain('SUMMARY:Burgos vs AD Ceuta')
   })
 

@@ -6,7 +6,11 @@ import { fetchPlayerById, fetchPlayerStatsByName } from '@/lib/serverFetches'
 
 export const revalidate = 3600
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
   const { id } = await params
   const player = await fetchPlayerById(id, CURRENT_SEASON)
   if (!player) return { title: 'Jugador | AD Ceuta FC Info' }

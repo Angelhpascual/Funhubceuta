@@ -19,7 +19,6 @@ const parser = new XMLParser({
   processEntities: true,
 })
 
-
 function extractMediaUrl(obj: unknown): string | null {
   if (!obj || typeof obj !== 'object') return null
   const url = (obj as Record<string, unknown>)['@_url']
@@ -120,8 +119,8 @@ const EXCLUDE_TERMS = [
 // Title patterns from press that are generic roundup/preview content, not real club news.
 // These slip through keyword filters because they mention the club in passing.
 export const EXCLUDE_TITLE_PATTERNS = [
-  /\bjornada\s+\d+/i,          // "previa jornada 32", "resumen jornada 32"
-  /previa\b.*\bjornada\b/i,    // "previa de la jornada"
+  /\bjornada\s+\d+/i, // "previa jornada 32", "resumen jornada 32"
+  /previa\b.*\bjornada\b/i, // "previa de la jornada"
   /jornada\b.*\bprevia\b/i,
   /\bclasificaci[oó]n\b.*\bjornada\b/i,
   /\bjornada\b.*\bclasificaci[oó]n\b/i,
@@ -197,23 +196,41 @@ export async function fetchSource(source: RssSource): Promise<ParsedArticle[]> {
       externalId: extractGuid(item),
       title: (() => {
         const t = item.title
-        const raw = typeof t === 'string' ? t
-          : t && typeof t === 'object' ? String((t as Record<string, unknown>)['__cdata'] ?? (t as Record<string, unknown>)['#text'] ?? '')
-          : String(t ?? '')
+        const raw =
+          typeof t === 'string'
+            ? t
+            : t && typeof t === 'object'
+              ? String(
+                  (t as Record<string, unknown>)['__cdata'] ??
+                    (t as Record<string, unknown>)['#text'] ??
+                    ''
+                )
+              : String(t ?? '')
         return decodeEntities(raw.replace(/<[^>]+>/g, '').trim())
       })(),
       description: (() => {
         const d = item.description
         const raw =
-          typeof d === 'string' ? d
-          : d && typeof d === 'object' ? String((d as Record<string, unknown>)['__cdata'] ?? (d as Record<string, unknown>)['#text'] ?? '')
-          : ''
+          typeof d === 'string'
+            ? d
+            : d && typeof d === 'object'
+              ? String(
+                  (d as Record<string, unknown>)['__cdata'] ??
+                    (d as Record<string, unknown>)['#text'] ??
+                    ''
+                )
+              : ''
         return raw ? decodeEntities(raw.replace(/<[^>]+>/g, '').trim()).slice(0, 300) : null
       })(),
       url: (() => {
         const l = item.link
         if (Array.isArray(l)) return String(l[0] ?? '')
-        if (l && typeof l === 'object') return String((l as Record<string, unknown>)['#text'] ?? (l as Record<string, unknown>)['__cdata'] ?? '')
+        if (l && typeof l === 'object')
+          return String(
+            (l as Record<string, unknown>)['#text'] ??
+              (l as Record<string, unknown>)['__cdata'] ??
+              ''
+          )
         return String(l ?? '')
       })(),
       imageUrl: extractImage(item),

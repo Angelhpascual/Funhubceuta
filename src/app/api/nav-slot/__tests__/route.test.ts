@@ -9,8 +9,12 @@ function mockConfig(values: Record<string, string | null>) {
   vi.mocked(getConfig).mockImplementation(async (key: string) => values[key] ?? null)
 }
 
-beforeEach(() => { vi.resetAllMocks() })
-afterEach(() => { vi.unstubAllEnvs() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
 
 describe('GET /api/nav-slot', () => {
   it('tells an anonymous visitor that a match is live (regression: fans read this from an admin-only route and never saw the Live tab)', async () => {

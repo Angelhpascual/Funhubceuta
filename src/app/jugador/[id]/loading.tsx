@@ -32,7 +32,10 @@ export default function Loading() {
         <div className="h-[11px] w-28 rounded-[3px] bg-[var(--bg-mid)]" />
         <div className="grid grid-cols-2 gap-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="rounded-[12px] border border-[var(--border)] bg-[var(--white)] p-4 space-y-1.5">
+            <div
+              key={i}
+              className="rounded-[12px] border border-[var(--border)] bg-[var(--white)] p-4 space-y-1.5"
+            >
               <div className="h-7 w-10 rounded-[4px] bg-[var(--bg-mid)]" />
               <div className="h-[10px] w-16 rounded-[3px] bg-[var(--bg-mid)]" />
             </div>

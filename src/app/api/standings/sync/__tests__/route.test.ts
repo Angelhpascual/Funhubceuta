@@ -145,13 +145,17 @@ describe('standings/sync POST', () => {
   it('logs success via logCron', async () => {
     mockEspnFetch(true)
     await POST(new Request('http://localhost/api/standings/sync', { method: 'POST' }))
-    expect(logCron).toHaveBeenCalledWith('standings-sync', 'success', expect.any(Number), { teams: 1 })
+    expect(logCron).toHaveBeenCalledWith('standings-sync', 'success', expect.any(Number), {
+      teams: 1,
+    })
   })
 
   it('logs failure via logCron and still returns 500', async () => {
     mockEspnFetch(false)
     await POST(new Request('http://localhost/api/standings/sync', { method: 'POST' }))
-    expect(logCron).toHaveBeenCalledWith('standings-sync', 'error', expect.any(Number), { error: expect.stringContaining('503') })
+    expect(logCron).toHaveBeenCalledWith('standings-sync', 'error', expect.any(Number), {
+      error: expect.stringContaining('503'),
+    })
   })
 
   it('rejects a production call with no valid secret and no QStash signature (regression: this check used to run but never act on its result)', async () => {
@@ -166,7 +170,9 @@ describe('standings/sync POST', () => {
     vi.stubEnv('NODE_ENV', 'production')
     mockEspnFetch(true)
     mockVerify.mockResolvedValue(false)
-    const res = await POST(new Request('http://localhost/api/standings/sync?secret=test-secret', { method: 'POST' }))
+    const res = await POST(
+      new Request('http://localhost/api/standings/sync?secret=test-secret', { method: 'POST' })
+    )
     expect(res.status).toBe(200)
     vi.unstubAllEnvs()
   })

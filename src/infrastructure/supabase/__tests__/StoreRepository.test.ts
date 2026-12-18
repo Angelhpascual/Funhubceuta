@@ -11,7 +11,9 @@ import { getStoreProducts } from '../StoreRepository'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockFrom: ReturnType<typeof vi.fn> = (supabase as any).__from
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 function mockQuery(result: { data: unknown; error: unknown }) {
   const order = vi.fn().mockResolvedValue(result)
@@ -26,7 +28,9 @@ describe('getStoreProducts', () => {
     const { select, eq, order } = mockQuery({ data: [], error: null })
     await getStoreProducts()
     expect(mockFrom).toHaveBeenCalledWith('merchan_products')
-    expect(select).toHaveBeenCalledWith('id, name, price, url, image, category, tag, featured, sort_order')
+    expect(select).toHaveBeenCalledWith(
+      'id, name, price, url, image, category, tag, featured, sort_order'
+    )
     expect(eq).toHaveBeenCalledWith('active', true)
     expect(order).toHaveBeenCalledWith('sort_order', { ascending: true })
   })

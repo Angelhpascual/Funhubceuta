@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-vi.mock('@/infrastructure/supabase/AppConfigRepository', () => ({ getConfig: vi.fn(), setConfig: vi.fn() }))
+vi.mock('@/infrastructure/supabase/AppConfigRepository', () => ({
+  getConfig: vi.fn(),
+  setConfig: vi.fn(),
+}))
 vi.mock('@/infrastructure/push/notifyAdmin', () => ({ notifyAdmin: vi.fn() }))
 vi.mock('@/infrastructure/supabase/logCron', () => ({ logCron: vi.fn() }))
 
@@ -22,7 +25,11 @@ describe('runCron', () => {
   })
 
   it('logs, alerts and rethrows when the body throws', async () => {
-    await expect(runCron('x', async () => { throw new Error('boom') })).rejects.toThrow('boom')
+    await expect(
+      runCron('x', async () => {
+        throw new Error('boom')
+      })
+    ).rejects.toThrow('boom')
     expect(logCron).toHaveBeenCalledWith('x', 'error', expect.any(Number), { error: 'Error: boom' })
     expect(notifyAdmin).toHaveBeenCalledWith('⚠️ Cron x falla', expect.stringContaining('boom'))
   })

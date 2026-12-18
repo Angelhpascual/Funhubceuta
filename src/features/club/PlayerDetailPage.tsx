@@ -8,13 +8,33 @@ import { flag } from '@/lib/nationality'
 import { proxyImage } from '@/lib/proxyImage'
 
 const NATIONAL_TEAMS = new Set([
-  'españa','france','marruecos','argelia','mali','guinea','guinea bisáu','senegal',
-  'argentina','colombia','uruguay','brasil','portugal','ghana','nigeria','camerún',
-  'burkina faso','costa de marfil','estados unidos','mexico',
+  'españa',
+  'france',
+  'marruecos',
+  'argelia',
+  'mali',
+  'guinea',
+  'guinea bisáu',
+  'senegal',
+  'argentina',
+  'colombia',
+  'uruguay',
+  'brasil',
+  'portugal',
+  'ghana',
+  'nigeria',
+  'camerún',
+  'burkina faso',
+  'costa de marfil',
+  'estados unidos',
+  'mexico',
 ])
 
 function isNationalTeam(club: string): boolean {
-  const base = club.toLowerCase().replace(/ sub-\d+$/, '').trim()
+  const base = club
+    .toLowerCase()
+    .replace(/ sub-\d+$/, '')
+    .trim()
   return NATIONAL_TEAMS.has(base)
 }
 
@@ -58,24 +78,24 @@ export function PlayerDetailPage({ player, stats }: Props) {
 
   return (
     <div id="app-root">
-        {/* ── TOP BAR ── */}
-        <div className="pd-topbar">
-          <Link href="/club?tab=plantilla" className="pd-back-btn">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
-            Plantilla
-          </Link>
-        </div>
+      {/* ── TOP BAR ── */}
+      <div className="pd-topbar">
+        <Link href="/club?tab=plantilla" className="pd-back-btn">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+          Plantilla
+        </Link>
+      </div>
 
-        <div className="scroll-area">
+      <div className="scroll-area">
         {/* ── HERO ── */}
         <div className="pd-hero">
           <div className="pd-hero-bignum">{player.dorsal ?? ''}</div>
@@ -211,7 +231,8 @@ export function PlayerDetailPage({ player, stats }: Props) {
                 {(player.career_history as CareerEntry[]).map((entry, i) => {
                   const isCurrent = i === 0
                   const isNational = isNationalTeam(entry.club)
-                  const isAbsolute = isNational && !entry.club.includes('SUB-') && !entry.club.includes('Mexico')
+                  const isAbsolute =
+                    isNational && !entry.club.includes('SUB-') && !entry.club.includes('Mexico')
                   return (
                     <div key={i} className={`pd-tl-item${isCurrent ? ' pd-tl-item--current' : ''}`}>
                       <div className="pd-tl-marker">
@@ -231,13 +252,17 @@ export function PlayerDetailPage({ player, stats }: Props) {
                               className="pd-tl-crest-img"
                             />
                           ) : (
-                            <div className="pd-tl-crest">{entry.club.slice(0, 3).toUpperCase()}</div>
+                            <div className="pd-tl-crest">
+                              {entry.club.slice(0, 3).toUpperCase()}
+                            </div>
                           )
                         })()}
                         <div className="pd-tl-info">
                           <div className="pd-tl-club">{entry.club}</div>
                           {isNational && (
-                            <div className={`mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-display text-[9px] font-black uppercase tracking-[0.1em] ${isAbsolute ? 'bg-ceuta-red text-white' : 'bg-ceuta-bg-soft text-ceuta-muted border border-ceuta-border'}`}>
+                            <div
+                              className={`mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-display text-[9px] font-black uppercase tracking-[0.1em] ${isAbsolute ? 'bg-ceuta-red text-white' : 'bg-ceuta-bg-soft text-ceuta-muted border border-ceuta-border'}`}
+                            >
                               {isAbsolute ? '🌍 Internacional' : '🌍 Sub'}
                             </div>
                           )}
@@ -250,7 +275,7 @@ export function PlayerDetailPage({ player, stats }: Props) {
             </>
           )}
         </div>
-        </div>
+      </div>
     </div>
   )
 }

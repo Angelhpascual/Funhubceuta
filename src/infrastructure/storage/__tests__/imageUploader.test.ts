@@ -1,9 +1,13 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
-vi.mock('@/infrastructure/supabase/logCron', () => ({ logCron: vi.fn().mockResolvedValue(undefined) }))
+vi.mock('@/infrastructure/supabase/logCron', () => ({
+  logCron: vi.fn().mockResolvedValue(undefined),
+}))
 
 const uploadMock = vi.fn().mockResolvedValue({ error: null })
-const getPublicUrlMock = vi.fn().mockReturnValue({ data: { publicUrl: 'https://x.supabase.co/stored.webp' } })
+const getPublicUrlMock = vi
+  .fn()
+  .mockReturnValue({ data: { publicUrl: 'https://x.supabase.co/stored.webp' } })
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     storage: { from: () => ({ upload: uploadMock, getPublicUrl: getPublicUrlMock }) },
@@ -31,7 +35,7 @@ beforeEach(() => {
 })
 
 describe('downloadAndUploadImage', () => {
-  it('decodes HTML entities in the source URL before fetching (regression: a URL stored with a literal &amp; before RssFetcher\'s own decode fix retried the same broken URL forever)', async () => {
+  it("decodes HTML entities in the source URL before fetching (regression: a URL stored with a literal &amp; before RssFetcher's own decode fix retried the same broken URL forever)", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       arrayBuffer: () => Promise.resolve(new ArrayBuffer(4)),

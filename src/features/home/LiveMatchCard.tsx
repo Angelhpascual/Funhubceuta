@@ -25,9 +25,7 @@ function MatchCardShell({ children, relative }: { children: React.ReactNode; rel
       className={`mx-3 overflow-hidden rounded-[14px] bg-ceuta-black px-[18px] pb-[18px] pt-5 text-white ${relative ? 'relative' : ''}`}
     >
       {/* diagonal stripes */}
-      <div
-        className="pointer-events-none absolute bottom-0 right-0 top-0 w-[110px] [background:repeating-linear-gradient(-45deg,_transparent_0_7px,_rgba(255,255,255,0.04)_7px_14px)]"
-      />
+      <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-[110px] [background:repeating-linear-gradient(-45deg,_transparent_0_7px,_rgba(255,255,255,0.04)_7px_14px)]" />
       {children}
     </div>
   )
@@ -38,7 +36,11 @@ function Competition() {
     <div className="flex items-center gap-2">
       <span className="inline-block size-[6px] rounded-full bg-ceuta-red" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/liga-hypermotion-white.webp" alt="Liga Hypermotion" className="h-[12px] w-auto opacity-70" />
+      <img
+        src="/liga-hypermotion-white.webp"
+        alt="Liga Hypermotion"
+        className="h-[12px] w-auto opacity-70"
+      />
     </div>
   )
 }
@@ -72,7 +74,9 @@ export function LiveMatchCard() {
   useEffect(() => {
     fetch('/api/matches/next')
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.match) setNextMatch(d.match) })
+      .then((d) => {
+        if (d?.match) setNextMatch(d.match)
+      })
       .catch(() => {})
   }, [])
 
@@ -104,7 +108,9 @@ export function LiveMatchCard() {
               <div className="h-3 w-16 animate-pulse rounded bg-white/10" />
             </div>
             <div className="text-center">
-              <div className="font-display text-[12px] font-black tracking-[0.16em] text-ceuta-muted">VS</div>
+              <div className="font-display text-[12px] font-black tracking-[0.16em] text-ceuta-muted">
+                VS
+              </div>
               <div className="mt-2 h-6 w-14 animate-pulse rounded bg-white/10 mx-auto" />
             </div>
             <div className="flex flex-col items-center gap-2">
@@ -116,14 +122,16 @@ export function LiveMatchCard() {
       )
     return (
       <div className="mx-3">
-        <NextMatchBanner match={{
-          homeTeam: nextMatch.homeTeam,
-          awayTeam: nextMatch.awayTeam,
-          date: nextMatch.date,
-          time: nextMatch.time ?? null,
-          isHome: nextMatch.isHome,
-          ticketsUrl: nextMatch.ticketsUrl,
-        }} />
+        <NextMatchBanner
+          match={{
+            homeTeam: nextMatch.homeTeam,
+            awayTeam: nextMatch.awayTeam,
+            date: nextMatch.date,
+            time: nextMatch.time ?? null,
+            isHome: nextMatch.isHome,
+            ticketsUrl: nextMatch.ticketsUrl,
+          }}
+        />
       </div>
     )
   }

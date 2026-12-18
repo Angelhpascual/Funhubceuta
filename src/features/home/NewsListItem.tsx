@@ -29,16 +29,16 @@ export function NewsListItem({ item, index }: { item: NewsItem; index: number })
           />
         </div>
       ) : (
-        <div className={`relative size-[88px] shrink-0 overflow-hidden rounded-[8px] ${THUMB_COLORS[index % THUMB_COLORS.length]}`} />
+        <div
+          className={`relative size-[88px] shrink-0 overflow-hidden rounded-[8px] ${THUMB_COLORS[index % THUMB_COLORS.length]}`}
+        />
       )}
       <div className="min-w-0 flex-1">
         <SourceTag source={item.source} />
         <div className="mt-1 font-display text-[16px] font-bold uppercase leading-[1.2] tracking-[0.01em] text-ceuta-black">
           {item.title}
         </div>
-        <div className="mt-[5px] text-[11.5px] text-ceuta-muted">
-          {timeAgo(item.publishedAt)}
-        </div>
+        <div className="mt-[5px] text-[11.5px] text-ceuta-muted">{timeAgo(item.publishedAt)}</div>
       </div>
     </a>
   )

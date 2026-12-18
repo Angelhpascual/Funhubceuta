@@ -9,7 +9,11 @@ import { logCron } from '@/infrastructure/supabase/logCron'
 import { alertCronProblem } from '@/infrastructure/cron/runCron'
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
 import { ESPN_BASE as ESPN } from '@/lib/constants'
-import { findCeutaEvent, parseMatchCore, guardMatchState } from '@/infrastructure/espn/parseLiveMatch'
+import {
+  findCeutaEvent,
+  parseMatchCore,
+  guardMatchState,
+} from '@/infrastructure/espn/parseLiveMatch'
 
 // If live is on but the self-chaining tick has been silent this long, the chain
 // broke (a failed enqueue, a dropped message): restart it.
@@ -23,18 +27,27 @@ const repo = new MatchesSupabaseRepository()
 // The DB fixture comes from scraping the club site and can be missing, stale or
 // have no kickoff time (28-29 Nov: Granada–Ceuta never made it into the DB as an
 // upcoming match, so live mode never activated and nothing was pushed).
-async function espnMatchStatus(): Promise<{ state: 'pre' | 'in' | 'post'; kickoff: Date | null } | null> {
+async function espnMatchStatus(): Promise<{
+  state: 'pre' | 'in' | 'post'
+  kickoff: Date | null
+} | null> {
   const res = await fetchWithTimeout(`${ESPN}/scoreboard`, { cache: 'no-store' }, 15_000)
   if (!res.ok) return null
   const event = findCeutaEvent(await res.json())
   const core = event ? parseMatchCore(event) : null
   if (!core) return null
-  const kickoff = core.startDate && Number.isFinite(new Date(core.startDate).getTime()) ? new Date(core.startDate) : null
+  const kickoff =
+    core.startDate && Number.isFinite(new Date(core.startDate).getTime())
+      ? new Date(core.startDate)
+      : null
   return { state: guardMatchState(core.state, kickoff ? kickoff.toISOString() : null), kickoff }
 }
 
 function inWindow(kickoff: Date, now = Date.now()) {
-  return now >= kickoff.getTime() - PRE_KICKOFF_WINDOW_MS && now <= kickoff.getTime() + POST_KICKOFF_SAFETY_WINDOW_MS
+  return (
+    now >= kickoff.getTime() - PRE_KICKOFF_WINDOW_MS &&
+    now <= kickoff.getTime() + POST_KICKOFF_SAFETY_WINDOW_MS
+  )
 }
 
 async function autoActivateLive() {
@@ -67,7 +80,10 @@ async function autoActivateLive() {
       // DB has no usable fixture for now (none, stale, or no kickoff time):
       // ask ESPN directly before giving up.
       const espn = await espnMatchStatus().catch(() => null)
-      if (espn && (espn.state === 'in' || (espn.state === 'pre' && espn.kickoff && inWindow(espn.kickoff)))) {
+      if (
+        espn &&
+        (espn.state === 'in' || (espn.state === 'pre' && espn.kickoff && inWindow(espn.kickoff)))
+      ) {
         shouldActivate = true
         source = 'espn'
       }
@@ -78,7 +94,9 @@ async function autoActivateLive() {
           await alertCronProblem(
             'auto-activate-live',
             'empty',
-            next ? 'El próximo partido en la BD no tiene hora válida.' : 'No hay próximo partido en la BD; el directo solo se activará si ESPN lo muestra.'
+            next
+              ? 'El próximo partido en la BD no tiene hora válida.'
+              : 'No hay próximo partido en la BD; el directo solo se activará si ESPN lo muestra.'
           )
         }
         // Regardless of the above: ESPN itself may know a kickoff that's
@@ -97,7 +115,10 @@ async function autoActivateLive() {
           )
         }
         const result = next
-          ? { skipped: 'outside-window' as const, kickoff: dbKickoffValid ? dbKickoff!.toISOString() : null }
+          ? {
+              skipped: 'outside-window' as const,
+              kickoff: dbKickoffValid ? dbKickoff!.toISOString() : null,
+            }
           : { skipped: 'no-upcoming-match' as const }
         await logCron('auto-activate-live', 'success', Date.now() - t0, result)
         return result

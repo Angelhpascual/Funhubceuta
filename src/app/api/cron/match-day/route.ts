@@ -5,7 +5,11 @@ import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { sendPush } from '@/infrastructure/push/sendPush'
 import { MSG } from '../live/messages'
-import { findCeutaEvent, parseMatchCore, resolveMatchState } from '@/infrastructure/espn/parseLiveMatch'
+import {
+  findCeutaEvent,
+  parseMatchCore,
+  resolveMatchState,
+} from '@/infrastructure/espn/parseLiveMatch'
 import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupabaseRepository'
 import { madridDateString } from '@/lib/madridTime'
 import { getConfig, setConfig } from '@/infrastructure/supabase/AppConfigRepository'
@@ -86,7 +90,10 @@ async function runMatchDay() {
     }
     const sent = await sendMatchDayPush(match)
     if (match && sent > 0) await setConfig(sentKey, new Date().toISOString())
-    await logCron('match-day', 'success', Date.now() - t0, { match: match ? 'found' : 'none', sent })
+    await logCron('match-day', 'success', Date.now() - t0, {
+      match: match ? 'found' : 'none',
+      sent,
+    })
     return { match: match ? 'found' : 'none', sent }
   } catch (err) {
     await logCron('match-day', 'error', Date.now() - t0, { error: String(err) })
