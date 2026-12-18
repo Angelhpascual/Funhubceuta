@@ -6,11 +6,21 @@ export function ClubContentSkeleton() {
     <div className="animate-pulse pb-8">
       {/* Chips — estáticos con texto real para evitar salto visual */}
       <div className="chips mt-4 mb-3">
-        <button type="button" className="chip active" disabled>Estadísticas</button>
-        <button type="button" className="chip" disabled>Plantilla</button>
-        <button type="button" className="chip" disabled>Historia</button>
-        <button type="button" className="chip" disabled>Estadio</button>
-        <button type="button" className="chip" disabled>Mascota</button>
+        <button type="button" className="chip active" disabled>
+          Estadísticas
+        </button>
+        <button type="button" className="chip" disabled>
+          Plantilla
+        </button>
+        <button type="button" className="chip" disabled>
+          Historia
+        </button>
+        <button type="button" className="chip" disabled>
+          Estadio
+        </button>
+        <button type="button" className="chip" disabled>
+          Mascota
+        </button>
       </div>
 
       {/* Hero stat card (negro) */}
@@ -39,7 +49,10 @@ export function ClubContentSkeleton() {
       {/* WDL + Goals grid */}
       <div className="mx-4 mt-3 grid grid-cols-2 gap-3">
         {[0, 1].map((i) => (
-          <div key={i} className="rounded-[14px] border border-[var(--border)] bg-[var(--white)] p-4 space-y-3">
+          <div
+            key={i}
+            className="rounded-[14px] border border-[var(--border)] bg-[var(--white)] p-4 space-y-3"
+          >
             <div className="h-[10px] w-20 rounded-[3px] bg-[var(--bg-mid)]" />
             <div className="mx-auto size-[90px] rounded-full bg-[var(--bg-mid)]" />
             <div className="space-y-2">
@@ -59,7 +72,10 @@ export function ClubContentSkeleton() {
       <div className="mx-4 mt-3 space-y-3">
         <div className="h-[11px] w-40 rounded-[3px] bg-[var(--bg-mid)]" />
         {[0, 1, 2].map((i) => (
-          <div key={i} className="flex items-center gap-4 rounded-[14px] border border-[var(--border)] bg-[var(--white)] p-4">
+          <div
+            key={i}
+            className="flex items-center gap-4 rounded-[14px] border border-[var(--border)] bg-[var(--white)] p-4"
+          >
             <div className="ml-2 size-[56px] shrink-0 rounded-full bg-[var(--bg-mid)]" />
             <div className="flex-1 space-y-1.5">
               <div className="h-[10px] w-20 rounded-[3px] bg-[var(--bg-mid)]" />

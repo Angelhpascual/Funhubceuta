@@ -14,7 +14,8 @@ import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupa
 import { GET } from '../route'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockFetchScheduled: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any).__fetchScheduled
+const mockFetchScheduled: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any)
+  .__fetchScheduled
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -22,11 +23,19 @@ beforeEach(() => {
 
 describe('GET /api/calendar.ics', () => {
   it('returns a public, unauthenticated text/calendar feed', async () => {
-    mockFetchScheduled.mockResolvedValue([{
-      id: 'uuid-1', home_team: 'Ceuta', away_team: 'Real Valladolid',
-      date: '2026-09-20', time: '16:15', weekday: 'Domingo', is_home: true,
-      venue: 'Alfonso Murube', espn_event_id: 'espn-123',
-    }])
+    mockFetchScheduled.mockResolvedValue([
+      {
+        id: 'uuid-1',
+        home_team: 'Ceuta',
+        away_team: 'Real Valladolid',
+        date: '2026-09-20',
+        time: '16:15',
+        weekday: 'Domingo',
+        is_home: true,
+        venue: 'Alfonso Murube',
+        espn_event_id: 'espn-123',
+      },
+    ])
 
     const res = await GET()
     const text = await res.text()

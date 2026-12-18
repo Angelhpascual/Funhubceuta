@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const { publishJSON } = vi.hoisted(() => ({ publishJSON: vi.fn() }))
 vi.mock('@upstash/qstash', () => ({
-  Client: function (this: Record<string, unknown>) { this.publishJSON = publishJSON },
+  Client: function (this: Record<string, unknown>) {
+    this.publishJSON = publishJSON
+  },
 }))
 vi.mock('@/infrastructure/cron/auth', () => ({
   verifyCronRequest: vi.fn(),
@@ -41,7 +43,11 @@ describe('POST /api/cron/dispatch', () => {
     expect(res.status).toBe(200)
     expect(publishJSON).toHaveBeenCalledTimes(DISPATCH_GROUPS.weekly.length)
     for (const job of DISPATCH_GROUPS.weekly) {
-      expect(publishJSON).toHaveBeenCalledWith({ url: `https://x.test${job.path}`, body: {}, delay: job.delay })
+      expect(publishJSON).toHaveBeenCalledWith({
+        url: `https://x.test${job.path}`,
+        body: {},
+        delay: job.delay,
+      })
     }
   })
 
@@ -57,6 +63,10 @@ describe('POST /api/cron/dispatch', () => {
     const res = await POST_WEEKLY(req())
     expect(res.status).toBe(500)
     expect(publishJSON).toHaveBeenCalledTimes(DISPATCH_GROUPS.weekly.length)
-    expect(alertCronProblem).toHaveBeenCalledWith('dispatch', 'error', expect.stringContaining(DISPATCH_GROUPS.weekly[0].path))
+    expect(alertCronProblem).toHaveBeenCalledWith(
+      'dispatch',
+      'error',
+      expect.stringContaining(DISPATCH_GROUPS.weekly[0].path)
+    )
   })
 })

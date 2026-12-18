@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('sharp', () => {
   const chain = {
@@ -68,7 +69,9 @@ describe('POST /api/admin/upload-photo', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const mockGetPublicUrl = (client.storage as any).__getPublicUrl
     mockUpload.mockResolvedValue({ error: null })
-    mockGetPublicUrl.mockReturnValue({ data: { publicUrl: 'https://supabase.co/public/path.webp' } })
+    mockGetPublicUrl.mockReturnValue({
+      data: { publicUrl: 'https://supabase.co/public/path.webp' },
+    })
 
     const file = new File([new Uint8Array([0xff, 0xd8])], 'photo.jpg', { type: 'image/jpeg' })
     const req = new Request('http://localhost/api/admin/upload-photo', {

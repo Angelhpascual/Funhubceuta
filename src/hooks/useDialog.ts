@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
 
 /**
  * Keyboard behaviour every dialog needs: focus moves inside, Tab stays inside,
@@ -12,7 +13,9 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 export function useDialog<T extends HTMLElement>(onClose: () => void, open = true) {
   const ref = useRef<T>(null)
   const closeRef = useRef(onClose)
-  useEffect(() => { closeRef.current = onClose })
+  useEffect(() => {
+    closeRef.current = onClose
+  })
 
   useEffect(() => {
     const dialog = ref.current
@@ -28,8 +31,13 @@ export function useDialog<T extends HTMLElement>(onClose: () => void, open = tru
       const last = items[items.length - 1]
       const current = document.activeElement
       if (!first) e.preventDefault()
-      else if (e.shiftKey && (current === first || current === dialog)) { e.preventDefault(); last.focus() }
-      else if (!e.shiftKey && current === last) { e.preventDefault(); first.focus() }
+      else if (e.shiftKey && (current === first || current === dialog)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && current === last) {
+        e.preventDefault()
+        first.focus()
+      }
     }
     document.addEventListener('keydown', onKeyDown)
     return () => {

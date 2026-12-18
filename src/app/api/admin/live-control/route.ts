@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import { Client } from '@upstash/qstash'
 import { setConfig, getConfig, deleteConfig } from '@/infrastructure/supabase/AppConfigRepository'
 import type { LiveMatch } from '@/domain/match/LiveMatch'
 import { checkAdminAuth, unauthorizedResponse } from '@/infrastructure/admin/auth'
@@ -10,24 +9,34 @@ import { getAppEnv } from '@/lib/appEnv'
 const QSTASH_SCHEDULE_KEY = 'live_qstash_schedule_id'
 const LIVE_ACTIVE_KEY = 'live_active'
 
-function qstash() {
-  return new Client({ token: process.env.QSTASH_TOKEN! })
-}
-
 export async function GET() {
   if (!(await checkAdminAuth())) return unauthorizedResponse()
   const active = await getConfig(LIVE_ACTIVE_KEY)
   const scheduleId = await getConfig(QSTASH_SCHEDULE_KEY)
   const lastResultRaw = await getConfig('live_last_result')
-  let lastResult: { homeTeam: string; awayTeam: string; homeScore: number; awayScore: number; savedAt: string } | null = null
+  let lastResult: {
+    homeTeam: string
+    awayTeam: string
+    homeScore: number
+    awayScore: number
+    savedAt: string
+  } | null = null
   if (lastResultRaw) {
     try {
       const r = JSON.parse(lastResultRaw)
       const ageDays = (Date.now() - new Date(r.savedAt ?? 0).getTime()) / 86_400_000
       if (ageDays < 3) {
-        lastResult = { homeTeam: r.homeTeam, awayTeam: r.awayTeam, homeScore: r.homeScore, awayScore: r.awayScore, savedAt: r.savedAt }
+        lastResult = {
+          homeTeam: r.homeTeam,
+          awayTeam: r.awayTeam,
+          homeScore: r.homeScore,
+          awayScore: r.awayScore,
+          savedAt: r.savedAt,
+        }
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
   return NextResponse.json({ active: active === 'true', scheduleId, lastResult })
 }
@@ -44,7 +53,9 @@ export async function PATCH(req: Request) {
         const result = { ...mock, state: 'post' as const, savedAt: new Date().toISOString() }
         await setConfig('live_last_result', JSON.stringify(result))
         return NextResponse.json({ ok: true })
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
     return NextResponse.json({ ok: false, error: 'No hay partido preparado' }, { status: 400 })
   }

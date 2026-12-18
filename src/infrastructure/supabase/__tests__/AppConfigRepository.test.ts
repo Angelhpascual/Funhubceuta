@@ -16,7 +16,9 @@ beforeEach(() => {
   vi.stubEnv('VERCEL_ENV', 'production')
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co')
 })
-afterEach(() => { vi.unstubAllEnvs() })
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
 
 describe('AppConfigRepository', () => {
   describe('getConfig', () => {

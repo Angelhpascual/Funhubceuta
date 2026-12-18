@@ -38,12 +38,14 @@ export function MatchesClient({ matches }: { matches: Match[] }) {
     setRows((r) => ({ ...r, [id]: { ...r[id], saving: false, saved, failed: !saved } }))
   }
 
-  const rival = (m: Match) => m.is_home ? m.away_team : m.home_team
+  const rival = (m: Match) => (m.is_home ? m.away_team : m.home_team)
 
   return (
     <div className="min-h-screen bg-ceuta-black p-4 pb-24">
       <div className="mb-6">
-        <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-ceuta-red">Admin</div>
+        <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-ceuta-red">
+          Admin
+        </div>
         <div className="font-display text-[24px] font-black uppercase text-white">Calendario</div>
         <div className="mt-1 text-[13px] text-white/60">
           Actualiza el día y hora de cada partido conforme se confirmen
@@ -91,7 +93,8 @@ export function MatchesClient({ matches }: { matches: Match[] }) {
                   onChange={(e) => update(m.id, 'time', e.target.value)}
                   className="w-[90px] rounded-[8px] border border-white/10 bg-white/10 px-3 py-2 text-[13px] text-white outline-none focus:ring-1 focus:ring-ceuta-red [color-scheme:dark]"
                 />
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => save(m.id)}
                   disabled={row.saving}
                   className="rounded-[8px] bg-ceuta-red px-4 py-2 font-display text-[12px] font-black uppercase text-white disabled:opacity-50 shrink-0"

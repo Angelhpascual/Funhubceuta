@@ -5,7 +5,10 @@ import { NextResponse } from 'next/server'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupabaseRepository'
-import { closeFinishedMatchesFromEspn, persistCeutaForm } from '@/infrastructure/matches/closeFinishedMatches'
+import {
+  closeFinishedMatchesFromEspn,
+  persistCeutaForm,
+} from '@/infrastructure/matches/closeFinishedMatches'
 
 const repo = new MatchesSupabaseRepository()
 

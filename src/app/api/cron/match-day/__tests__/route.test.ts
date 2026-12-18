@@ -6,14 +6,21 @@ vi.mock('@/infrastructure/supabase/logCron', () => ({ logCron: vi.fn() }))
 vi.mock('@/infrastructure/push/sendPush', () => ({ sendPush: vi.fn() }))
 vi.mock('@upstash/qstash', () => {
   const verify = vi.fn()
-  return { Receiver: class { verify = verify; static __verify = verify } }
+  return {
+    Receiver: class {
+      verify = verify
+      static __verify = verify
+    },
+  }
 })
 const { fetchByEspnId, madridDateString } = vi.hoisted(() => ({
   fetchByEspnId: vi.fn().mockResolvedValue(null),
   madridDateString: vi.fn(),
 }))
 vi.mock('@/infrastructure/supabase/MatchesSupabaseRepository', () => ({
-  MatchesSupabaseRepository: function () { return { fetchByEspnId } },
+  MatchesSupabaseRepository: function () {
+    return { fetchByEspnId }
+  },
 }))
 // Tests drive kickoff via relative offsets from "now" rather than real Madrid
 // wall-clock dates — bypass the timezone math and treat the mocked `time`
@@ -22,7 +29,10 @@ vi.mock('@/lib/madridTime', () => ({
   madridDateTimeToUtc: (_date: string, time: string) => new Date(time),
   madridDateString,
 }))
-vi.mock('@/infrastructure/supabase/AppConfigRepository', () => ({ getConfig: vi.fn(), setConfig: vi.fn() }))
+vi.mock('@/infrastructure/supabase/AppConfigRepository', () => ({
+  getConfig: vi.fn(),
+  setConfig: vi.fn(),
+}))
 
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { sendPush } from '@/infrastructure/push/sendPush'
@@ -33,20 +43,27 @@ import { GET, POST } from '../route'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockVerify: ReturnType<typeof vi.fn> = (Receiver as any).__verify
 
-function makeScoreboard(state = 'pre', { hoursAhead = 2, type = {} }: { hoursAhead?: number; type?: Record<string, unknown> } = {}) {
+function makeScoreboard(
+  state = 'pre',
+  { hoursAhead = 2, type = {} }: { hoursAhead?: number; type?: Record<string, unknown> } = {}
+) {
   return {
-    events: [{
-      id: 'evt1',
-      date: new Date(Date.now() + hoursAhead * 60 * 60 * 1000).toISOString(),
-      competitions: [{
-        status: { type: { state, ...type } },
-        competitors: [
-          { homeAway: 'home', team: { displayName: 'AD Ceuta' } },
-          { homeAway: 'away', team: { displayName: 'Rival FC' } },
+    events: [
+      {
+        id: 'evt1',
+        date: new Date(Date.now() + hoursAhead * 60 * 60 * 1000).toISOString(),
+        competitions: [
+          {
+            status: { type: { state, ...type } },
+            competitors: [
+              { homeAway: 'home', team: { displayName: 'AD Ceuta' } },
+              { homeAway: 'away', team: { displayName: 'Rival FC' } },
+            ],
+            venue: { fullName: 'Alfonso Murube' },
+          },
         ],
-        venue: { fullName: 'Alfonso Murube' },
-      }],
-    }],
+      },
+    ],
   }
 }
 
@@ -78,11 +95,16 @@ describe('cron/match-day GET', () => {
     const body = await res.json()
     expect(body.match).toBe('none')
     expect(body.sent).toBe(0)
-    expect(logCron).toHaveBeenCalledWith('match-day', 'success', expect.any(Number), { match: 'none', sent: 0 })
+    expect(logCron).toHaveBeenCalledWith('match-day', 'success', expect.any(Number), {
+      match: 'none',
+      sent: 0,
+    })
   })
 
   it('does not push twice on the same day (QStash retry)', async () => {
-    vi.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 }))
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 })
+    )
     vi.mocked(getConfig).mockResolvedValue('2026-09-20T08:00:00Z')
     const res = await GET(new NextRequest('http://localhost'))
     const body = await res.json()
@@ -91,7 +113,9 @@ describe('cron/match-day GET', () => {
   })
 
   it('records the daily send so a retry is skipped', async () => {
-    vi.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 }))
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 })
+    )
     await GET(new NextRequest('http://localhost'))
     expect(setConfig).toHaveBeenCalledWith('match_day_sent:2026-09-20', expect.any(String))
   })
@@ -126,7 +150,10 @@ describe('cron/match-day GET', () => {
     )
     // DB says kickoff is still 2 hours away — guardMatchState should downgrade
     // the corrupt 'post' back to 'pre' so the reminder still fires.
-    fetchByEspnId.mockResolvedValue({ date: 'unused', time: new Date(Date.now() + 2 * 3_600_000).toISOString() })
+    fetchByEspnId.mockResolvedValue({
+      date: 'unused',
+      time: new Date(Date.now() + 2 * 3_600_000).toISOString(),
+    })
 
     const res = await GET(new NextRequest('http://localhost'))
     const body = await res.json()
@@ -148,16 +175,26 @@ describe('cron/match-day GET', () => {
 
   it('does not push for a postponed match', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify(makeScoreboard('post', { type: { name: 'STATUS_POSTPONED', completed: false } })), { status: 200 })
+      new Response(
+        JSON.stringify(
+          makeScoreboard('post', { type: { name: 'STATUS_POSTPONED', completed: false } })
+        ),
+        { status: 200 }
+      )
     )
-    fetchByEspnId.mockResolvedValue({ date: 'unused', time: new Date(Date.now() + 2 * 3_600_000).toISOString() })
+    fetchByEspnId.mockResolvedValue({
+      date: 'unused',
+      time: new Date(Date.now() + 2 * 3_600_000).toISOString(),
+    })
     const res = await GET(new NextRequest('http://localhost'))
     expect((await res.json()).match).toBe('none')
     expect(sendPush).not.toHaveBeenCalled()
   })
 
   it('still pushes when the stored match has no kickoff time', async () => {
-    vi.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 }))
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(makeScoreboard('pre')), { status: 200 })
+    )
     fetchByEspnId.mockResolvedValue({ date: '2026-09-20', time: '' })
     const res = await GET(new NextRequest('http://localhost'))
     expect((await res.json()).match).toBe('found')
@@ -166,14 +203,21 @@ describe('cron/match-day GET', () => {
   it('logs error and rethrows on ESPN failure', async () => {
     vi.spyOn(global, 'fetch').mockRejectedValue(new Error('network'))
     await expect(GET(undefined as never)).rejects.toThrow('network')
-    expect(logCron).toHaveBeenCalledWith('match-day', 'error', expect.any(Number), expect.any(Object))
+    expect(logCron).toHaveBeenCalledWith(
+      'match-day',
+      'error',
+      expect.any(Number),
+      expect.any(Object)
+    )
   })
 })
 
 describe('cron/match-day POST', () => {
   it('returns 401 for invalid QStash signature', async () => {
     mockVerify.mockRejectedValue(new Error('bad sig'))
-    const res = await POST(new NextRequest('http://localhost/api/cron/match-day', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new NextRequest('http://localhost/api/cron/match-day', { method: 'POST', body: '{}' })
+    )
     expect(res.status).toBe(401)
   })
 
@@ -182,11 +226,13 @@ describe('cron/match-day POST', () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ events: [] }), { status: 200 })
     )
-    const res = await POST(new NextRequest('http://localhost/api/cron/match-day', {
-      method: 'POST',
-      headers: { 'Upstash-Signature': 'valid' },
-      body: '{}',
-    }))
+    const res = await POST(
+      new NextRequest('http://localhost/api/cron/match-day', {
+        method: 'POST',
+        headers: { 'Upstash-Signature': 'valid' },
+        body: '{}',
+      })
+    )
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.ok).toBe(true)

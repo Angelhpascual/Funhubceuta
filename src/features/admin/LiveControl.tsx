@@ -50,7 +50,7 @@ export function LiveControl({ isProduction }: { isProduction: boolean }) {
       body: JSON.stringify({ scenario }),
     })
     // Send push notification if this scenario has one
-    const s = SCENARIOS.find(sc => sc.id === scenario)
+    const s = SCENARIOS.find((sc) => sc.id === scenario)
     if (s?.push) {
       await fetch('/api/admin/live-push', {
         method: 'POST',
@@ -66,7 +66,10 @@ export function LiveControl({ isProduction }: { isProduction: boolean }) {
     setStatus('loading')
     try {
       const res = await fetch('/api/admin/live-control')
-      if (!res.ok) { setStatus('error'); return }
+      if (!res.ok) {
+        setStatus('error')
+        return
+      }
       const data = await res.json()
       setStatus(data.active ? 'active' : 'idle')
       setScheduleId(data.scheduleId ?? null)
@@ -77,10 +80,11 @@ export function LiveControl({ isProduction }: { isProduction: boolean }) {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- false positive: 'loading' is already the initial state; the rest changes after an await
     load()
     fetch('/api/admin/merchan-toggle')
-      .then(r => r.json())
-      .then(d => setStoreActive(d.mercadoActive === false))
+      .then((r) => r.json())
+      .then((d) => setStoreActive(d.mercadoActive === false))
       .catch(() => {})
   }, [])
 
@@ -200,7 +204,8 @@ export function LiveControl({ isProduction }: { isProduction: boolean }) {
           )}
         </div>
 
-        <button type="button"
+        <button
+          type="button"
           onClick={isActive ? deactivate : activate}
           disabled={acting || status === 'loading'}
           className={`w-full rounded-[10px] py-2.5 font-display text-[12px] font-black uppercase tracking-[0.08em] transition-opacity disabled:opacity-40 ${
@@ -219,9 +224,7 @@ export function LiveControl({ isProduction }: { isProduction: boolean }) {
         {status === 'error' && (
           <p className="mt-2 text-[11px] text-white/60">Error al cargar estado</p>
         )}
-        {actionError && (
-          <p className="mt-2 text-[11px] font-bold text-white">⚠️ {actionError}</p>
-        )}
+        {actionError && <p className="mt-2 text-[11px] font-bold text-white">⚠️ {actionError}</p>}
       </div>
 
       {/* ── Estado del banner de inicio ── */}
@@ -271,7 +274,8 @@ export function LiveControl({ isProduction }: { isProduction: boolean }) {
                 Muestra el resultado del último partido en el banner
               </div>
             </div>
-            <button type="button"
+            <button
+              type="button"
               onClick={toggleResult}
               disabled={clearingResult || status === 'loading'}
               className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 disabled:opacity-40 ${

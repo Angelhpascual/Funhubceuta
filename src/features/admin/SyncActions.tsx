@@ -2,8 +2,14 @@
 
 import { useState, useRef } from 'react'
 import {
-  callTrigger, useCronPoller, buildResult, SyncCard, useMountedRef,
-  IDLE, type SyncState, type SetSyncState,
+  callTrigger,
+  useCronPoller,
+  buildResult,
+  SyncCard,
+  useMountedRef,
+  IDLE,
+  type SyncState,
+  type SetSyncState,
 } from './adminActionsShared'
 
 export function SyncActions() {
@@ -55,8 +61,15 @@ export function SyncActions() {
     } catch (e) {
       clearInterval(phaseInterval)
       stopElapsed()
-      set({ status: 'error', phase: '', result: { lines: [(e as Error).message], ok: false }, elapsed: 0 })
-      setTimeout(() => { if (mountedRef.current) set(IDLE) }, 8000)
+      set({
+        status: 'error',
+        phase: '',
+        result: { lines: [(e as Error).message], ok: false },
+        elapsed: 0,
+      })
+      setTimeout(() => {
+        if (mountedRef.current) set(IDLE)
+      }, 8000)
       return
     }
 
@@ -68,11 +81,16 @@ export function SyncActions() {
       const raw = directResult as Record<string, unknown>
       const d = (raw.result ?? raw) as Record<string, unknown>
       if (typeof d.optimized === 'number') lines.push(`${d.optimized} fotos optimizadas`)
-      if (typeof d.recovered === 'number' && d.recovered > 0) lines.push(`${d.recovered} fotos recuperadas`)
+      if (typeof d.recovered === 'number' && d.recovered > 0)
+        lines.push(`${d.recovered} fotos recuperadas`)
       if (typeof d.pending === 'number' && d.pending > 0) lines.push(`${d.pending} pendientes`)
       if (typeof d.failed === 'number' && d.failed > 0) lines.push(`⚠️ ${d.failed} fallidas`)
       if (typeof d.teams === 'number') lines.push(`${d.teams} equipos actualizados`)
-      if (typeof d.count === 'object' && d.count && 'matches' in (d.count as Record<string, unknown>)) {
+      if (
+        typeof d.count === 'object' &&
+        d.count &&
+        'matches' in (d.count as Record<string, unknown>)
+      ) {
         lines.push(`${(d.count as Record<string, unknown>).matches} partidos sincronizados`)
       } else if (typeof d.count === 'number') {
         lines.push(`${d.count} jugadores sincronizados`)
@@ -83,8 +101,15 @@ export function SyncActions() {
       }
       if (lines.length === 0) lines.push('OK')
       const hasError = typeof d.failed === 'number' && d.failed > 0
-      set({ status: hasError ? 'error' : 'ok', phase: '', result: { lines, ok: !hasError }, elapsed: 0 })
-      setTimeout(() => { if (mountedRef.current) set(IDLE) }, 15000)
+      set({
+        status: hasError ? 'error' : 'ok',
+        phase: '',
+        result: { lines, ok: !hasError },
+        elapsed: 0,
+      })
+      setTimeout(() => {
+        if (mountedRef.current) set(IDLE)
+      }, 15000)
       return
     }
 
@@ -96,13 +121,22 @@ export function SyncActions() {
         stopElapsed()
         const result = buildResult(log)
         set({ status: result.ok ? 'ok' : 'error', phase: '', result, elapsed: 0 })
-        setTimeout(() => { if (mountedRef.current) set(IDLE) }, 10000)
+        setTimeout(() => {
+          if (mountedRef.current) set(IDLE)
+        }, 10000)
       },
       () => {
         clearInterval(phaseInterval)
         stopElapsed()
-        set({ status: 'error', phase: '', result: { lines: ['Sin respuesta del servidor'], ok: false }, elapsed: 0 })
-        setTimeout(() => { if (mountedRef.current) set(IDLE) }, 8000)
+        set({
+          status: 'error',
+          phase: '',
+          result: { lines: ['Sin respuesta del servidor'], ok: false },
+          elapsed: 0,
+        })
+        setTimeout(() => {
+          if (mountedRef.current) set(IDLE)
+        }, 8000)
       }
     )
   }
@@ -115,65 +149,91 @@ export function SyncActions() {
           label="Noticias"
           description="Scraper RSS + imágenes. Encola para notificación."
           state={syncNews}
-          onClick={() => triggerSync(setSyncNews, 'news', 'news', [
-            'Lanzando scraper…',
-            'Procesando fuentes RSS…',
-            'Descargando imágenes…',
-            'Finalizando…',
-          ])}
+          onClick={() =>
+            triggerSync(setSyncNews, 'news', 'news', [
+              'Lanzando scraper…',
+              'Procesando fuentes RSS…',
+              'Descargando imágenes…',
+              'Finalizando…',
+            ])
+          }
         />
         <SyncCard
           emoji="🖼️"
           label="Optimizar fotos noticias"
           description="Migra y convierte a WebP las imágenes externas de noticias."
           state={syncNewsImages}
-          onClick={() => triggerSync(setSyncNewsImages, 'backfill-news-images', 'backfill-images', [
-            'Buscando fotos externas en noticias…',
-            'Descargando y convirtiendo a WebP…',
-            'Actualizando base de datos…',
-          ], { direct: true })}
+          onClick={() =>
+            triggerSync(
+              setSyncNewsImages,
+              'backfill-news-images',
+              'backfill-images',
+              [
+                'Buscando fotos externas en noticias…',
+                'Descargando y convirtiendo a WebP…',
+                'Actualizando base de datos…',
+              ],
+              { direct: true }
+            )
+          }
         />
         <SyncCard
           emoji="🗓️"
           label="Partidos y resultados"
           description="Próximos partidos, últimos resultados y racha (últimos 5)."
           state={syncMatches}
-          onClick={() => triggerSync(setSyncMatches, 'matches', 'matches', [
-            'Consultando calendario…',
-            'Actualizando resultados…',
-            'Recalculando racha…',
-          ])}
+          onClick={() =>
+            triggerSync(setSyncMatches, 'matches', 'matches', [
+              'Consultando calendario…',
+              'Actualizando resultados…',
+              'Recalculando racha…',
+            ])
+          }
         />
         <SyncCard
           emoji="📊"
           label="Clasificación"
           description="Actualiza la tabla de LaLiga Hypermotion desde ESPN."
           state={syncStandings}
-          onClick={() => triggerSync(setSyncStandings, 'standings', 'standings', [
-            'Consultando ESPN…',
-            'Actualizando clasificación…',
-          ], { direct: true })}
+          onClick={() =>
+            triggerSync(
+              setSyncStandings,
+              'standings',
+              'standings',
+              ['Consultando ESPN…', 'Actualizando clasificación…'],
+              { direct: true }
+            )
+          }
         />
         <SyncCard
           emoji="👕"
           label="Plantilla"
           description="Re-scrapea la plantilla oficial (LaLiga) para la temporada actual."
           state={syncSquad}
-          onClick={() => triggerSync(setSyncSquad, 'squad', 'squad', [
-            'Abriendo plantilla oficial…',
-            'Leyendo jugadores…',
-            'Actualizando base de datos…',
-          ], { direct: true })}
+          onClick={() =>
+            triggerSync(
+              setSyncSquad,
+              'squad',
+              'squad',
+              ['Abriendo plantilla oficial…', 'Leyendo jugadores…', 'Actualizando base de datos…'],
+              { direct: true }
+            )
+          }
         />
         <SyncCard
           emoji="⚽"
           label="Stats de jugadores"
           description="Goles, asistencias, tarjetas y paradas desde ESPN."
           state={syncPlayerStats}
-          onClick={() => triggerSync(setSyncPlayerStats, 'player-stats', 'player-stats', [
-            'Consultando ESPN…',
-            'Actualizando rankings…',
-          ], { direct: true })}
+          onClick={() =>
+            triggerSync(
+              setSyncPlayerStats,
+              'player-stats',
+              'player-stats',
+              ['Consultando ESPN…', 'Actualizando rankings…'],
+              { direct: true }
+            )
+          }
         />
       </div>
     </section>

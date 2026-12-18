@@ -16,7 +16,9 @@ import { GET } from '../route'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockGetAllTeams: ReturnType<typeof vi.fn> = (TeamsSupabaseRepository as any).__getAllTeams
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('GET /api/teams', () => {
   it('returns list of teams', async () => {

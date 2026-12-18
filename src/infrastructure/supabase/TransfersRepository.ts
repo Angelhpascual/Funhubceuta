@@ -34,7 +34,9 @@ function mapRow(row: Record<string, unknown>): Transfer {
 export async function getTransfers(): Promise<Transfer[]> {
   const { data, error } = await supabase
     .from('transfers')
-    .select('id, name, position, type, club_from, club_to, reliability, photo_url, notes, created_at')
+    .select(
+      'id, name, position, type, club_from, club_to, reliability, photo_url, notes, created_at'
+    )
     .order('created_at', { ascending: false })
 
   if (error || !data) return []
@@ -67,7 +69,9 @@ export async function deleteTransfer(id: string): Promise<void> {
   await supabaseAdmin.from('transfers').delete().eq('id', id)
 }
 
-export async function getTransfersWithExternalPhotos(): Promise<{ id: string; photo_url: string }[]> {
+export async function getTransfersWithExternalPhotos(): Promise<
+  { id: string; photo_url: string }[]
+> {
   const { data } = await supabaseAdmin
     .from('transfers')
     .select('id, photo_url')
@@ -84,14 +88,17 @@ export async function updateTransfer(
   id: string,
   input: Partial<Omit<Transfer, 'id' | 'createdAt'>>
 ): Promise<void> {
-  await supabaseAdmin.from('transfers').update({
-    name: input.name,
-    position: input.position,
-    type: input.type,
-    club_from: input.clubFrom,
-    club_to: input.clubTo,
-    reliability: input.reliability,
-    photo_url: input.photoUrl,
-    notes: input.notes,
-  }).eq('id', id)
+  await supabaseAdmin
+    .from('transfers')
+    .update({
+      name: input.name,
+      position: input.position,
+      type: input.type,
+      club_from: input.clubFrom,
+      club_to: input.clubTo,
+      reliability: input.reliability,
+      photo_url: input.photoUrl,
+      notes: input.notes,
+    })
+    .eq('id', id)
 }

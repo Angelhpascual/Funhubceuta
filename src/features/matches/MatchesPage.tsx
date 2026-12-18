@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useState, useEffect } from 'react'
 import { getLocalLogo } from '@/data/teamLogos'
 import { shortTeamName } from './matchUtils'
@@ -21,38 +22,18 @@ interface MatchRow {
   espn_event_id: string | null
 }
 
-function TeamCrest({ name, size = 54 }: { name: string; size?: number }) {
+function SmallCrest({ name }: { name: string }) {
   const logo = getLocalLogo(name)
   return (
-    <div
-      className="rounded-full flex items-center justify-center flex-shrink-0 bg-white/[0.06] border border-white/[0.14]"
-      style={{ width: size, height: size }}
-    >
-      {logo
+    <div className="size-8 rounded-full flex items-center justify-center flex-shrink-0 bg-[var(--bg-soft)] border border-[var(--border)]">
+      {logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={logo} alt={name} className="object-contain" style={{ width: size * 0.74, height: size * 0.74 }} />
-        : <span className="font-display font-black text-white/85" style={{ fontSize: size * 0.3 }}>
-            {name.slice(0, 3).toUpperCase()}
-          </span>
-      }
-    </div>
-  )
-}
-
-function SmallCrest({ name, size = 32 }: { name: string; size?: number }) {
-  const logo = getLocalLogo(name)
-  return (
-    <div
-      className="rounded-full flex items-center justify-center flex-shrink-0 bg-[var(--bg-soft)] border border-[var(--border)]"
-      style={{ width: size, height: size }}
-    >
-      {logo
-        // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={logo} alt={name} className="object-contain" style={{ width: size * 0.68, height: size * 0.68 }} />
-        : <span className="font-display font-black text-[var(--muted)]" style={{ fontSize: size * 0.3 }}>
-            {name.slice(0, 3).toUpperCase()}
-          </span>
-      }
+        <img src={logo} alt={name} className="size-[21.76px] object-contain" />
+      ) : (
+        <span className="font-display text-[9.6px] font-black text-[var(--muted)]">
+          {name.slice(0, 3).toUpperCase()}
+        </span>
+      )}
     </div>
   )
 }
@@ -60,15 +41,17 @@ function SmallCrest({ name, size = 32 }: { name: string; size?: number }) {
 function NextMatchCard({ m }: { m: MatchRow }) {
   return (
     <div className="mb-4">
-      <NextMatchBanner match={{
-        homeTeam: m.home_team,
-        awayTeam: m.away_team,
-        date: m.date,
-        time: m.time ?? null,
-        isHome: m.is_home,
-        matchday: m.matchday,
-        ticketsUrl: m.tickets_url,
-      }} />
+      <NextMatchBanner
+        match={{
+          homeTeam: m.home_team,
+          awayTeam: m.away_team,
+          date: m.date,
+          time: m.time ?? null,
+          isHome: m.is_home,
+          matchday: m.matchday,
+          ticketsUrl: m.tickets_url,
+        }}
+      />
     </div>
   )
 }
@@ -79,22 +62,31 @@ function UpcomingRow({ m }: { m: MatchRow }) {
     <div className="mx-0 mb-2 bg-white border border-[var(--border)] rounded-[var(--radius)] px-[14px] py-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
       {/* Home */}
       <div className="flex items-center gap-2 min-w-0">
-        <SmallCrest name={m.home_team} size={32} />
+        <SmallCrest name={m.home_team} />
         <div className="min-w-0">
           <div className="font-display font-bold text-[13px] uppercase tracking-[0.02em] leading-tight truncate">
             {shortTeamName(m.home_team)}
           </div>
-          <div className="font-display text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mt-0.5">Local</div>
+          <div className="font-display text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mt-0.5">
+            Local
+          </div>
         </div>
       </div>
 
       {/* Center */}
       <div className="text-center min-w-[74px]">
         <div className="font-display font-black text-[12px] uppercase tracking-[0.05em] leading-tight">
-          {new Date(m.date).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}
+          {new Date(m.date).toLocaleDateString('es-ES', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            timeZone: 'UTC',
+          })}
         </div>
         {m.time && m.time !== '' ? (
-          <div className="font-display font-black text-[17px] text-[var(--red)] leading-tight mt-0.5">{m.time}</div>
+          <div className="font-display font-black text-[17px] text-[var(--red)] leading-tight mt-0.5">
+            {m.time}
+          </div>
         ) : (
           <div className="mt-1 inline-block font-display text-[7.5px] font-bold uppercase tracking-[0.08em] bg-ceuta-gold-soft text-ceuta-gold-dark rounded-[3px] px-[5px] py-[2px]">
             Por confirmar
@@ -113,9 +105,11 @@ function UpcomingRow({ m }: { m: MatchRow }) {
           <div className="font-display font-bold text-[13px] uppercase tracking-[0.02em] leading-tight truncate">
             {shortTeamName(m.away_team)}
           </div>
-          <div className="font-display text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mt-0.5">Visitante</div>
+          <div className="font-display text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mt-0.5">
+            Visitante
+          </div>
         </div>
-        <SmallCrest name={m.away_team} size={32} />
+        <SmallCrest name={m.away_team} />
       </div>
     </div>
   )
@@ -126,32 +120,52 @@ function ResultCard({ r }: { r: MatchRow }) {
     <div className="mx-0 mb-2 bg-white border border-[var(--border)] rounded-[var(--radius)] px-[14px] py-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
       {/* Home */}
       <div className="flex items-center gap-2 min-w-0">
-        <SmallCrest name={r.home_team} size={32} />
+        <SmallCrest name={r.home_team} />
         <div className="min-w-0">
           <div className="font-display font-bold text-[13px] uppercase tracking-[0.02em] leading-tight truncate">
             {shortTeamName(r.home_team)}
           </div>
-          <div className="font-display text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mt-0.5">Local</div>
+          <div className="font-display text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mt-0.5">
+            Local
+          </div>
         </div>
       </div>
 
       {/* Score */}
       <div className="text-center min-w-[74px]">
         <div className="font-display font-black text-[11.5px] uppercase tracking-[0.05em] text-[var(--muted)] leading-tight">
-          {new Date(r.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' })}
+          {new Date(r.date).toLocaleDateString('es-ES', {
+            day: 'numeric',
+            month: 'short',
+            timeZone: 'UTC',
+          })}
         </div>
         <div className="font-display font-black text-[24px] text-[var(--black)] leading-tight mt-0.5 tracking-[0.04em]">
-          {r.home_score}<span className="text-[16px] text-[var(--muted)] mx-[3px]">–</span>{r.away_score}
+          {r.home_score}
+          <span className="text-[16px] text-[var(--muted)] mx-[3px]">–</span>
+          {r.away_score}
         </div>
         {r.espn_event_id && (
           <Link
             href={`/alineacion?eventId=${r.espn_event_id}&match=${encodeURIComponent(`${shortTeamName(r.home_team)} vs ${shortTeamName(r.away_team)}`)}&score=${r.home_score}-${r.away_score}`}
             className="mt-1 inline-flex items-center gap-1 border border-[var(--border)] rounded-[5px] px-[7px] py-[3px] no-underline bg-[var(--bg-soft)]"
           >
-            <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="var(--black)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M3 15h18M9 3v18" />
+            <svg
+              width="8"
+              height="8"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--black)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M3 9h18M3 15h18M9 3v18" />
             </svg>
-            <span className="font-display text-[8.5px] font-black uppercase tracking-[0.08em] text-[var(--black)]">Alineación</span>
+            <span className="font-display text-[8.5px] font-black uppercase tracking-[0.08em] text-[var(--black)]">
+              Alineación
+            </span>
           </Link>
         )}
         {!r.espn_event_id && (
@@ -167,9 +181,11 @@ function ResultCard({ r }: { r: MatchRow }) {
           <div className="font-display font-bold text-[13px] uppercase tracking-[0.02em] leading-tight truncate">
             {shortTeamName(r.away_team)}
           </div>
-          <div className="font-display text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mt-0.5">Visitante</div>
+          <div className="font-display text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mt-0.5">
+            Visitante
+          </div>
         </div>
-        <SmallCrest name={r.away_team} size={32} />
+        <SmallCrest name={r.away_team} />
       </div>
     </div>
   )
@@ -206,8 +222,8 @@ export function MatchesPage({ upcoming = [], results = [], previousSeason = [] }
     for (const m of matches) {
       const label = new Date(m.date)
         .toLocaleString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-        .replace(/^\w/, c => c.toUpperCase())
-      const existing = groups.find(g => g.label === label)
+        .replace(/^\w/, (c) => c.toUpperCase())
+      const existing = groups.find((g) => g.label === label)
       if (existing) existing.matches.push(m)
       else groups.push({ label, matches: [m] })
     }
@@ -220,10 +236,12 @@ export function MatchesPage({ upcoming = [], results = [], previousSeason = [] }
   return (
     <>
       <div className="chips mt-4 mb-2">
-        {tabs.map(t => (
-          <button type="button"
+        {tabs.map((t) => (
+          <button
+            type="button"
             key={t.id}
-            className={`chip ${tab === t.id ? 'active' : ''}`} aria-pressed={tab === t.id}
+            className={`chip ${tab === t.id ? 'active' : ''}`}
+            aria-pressed={tab === t.id}
             onClick={() => changeMatchesTab(t.id)}
           >
             {t.l}
@@ -236,7 +254,13 @@ export function MatchesPage({ upcoming = [], results = [], previousSeason = [] }
           <>
             {upcoming.length === 0 ? (
               <div className="flex flex-col items-center gap-3 py-16 text-center">
-                <img src="/escudo.webp" alt="" className="h-16 w-16 object-contain opacity-15 grayscale" />
+                <Image
+                  src="/escudo.webp"
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="h-16 w-16 object-contain opacity-15 grayscale"
+                />
                 <p className="font-display text-[13px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
                   No hay próximos partidos
                 </p>
@@ -250,10 +274,12 @@ export function MatchesPage({ upcoming = [], results = [], previousSeason = [] }
                 <NextMatchCard m={upcoming[0]} />
 
                 {/* Remaining by month */}
-                {upcomingGroups.map(group => (
+                {upcomingGroups.map((group) => (
                   <div key={group.label}>
                     <div className="month-label">{group.label}</div>
-                    {group.matches.map((m, i) => <UpcomingRow key={i} m={m} />)}
+                    {group.matches.map((m, i) => (
+                      <UpcomingRow key={i} m={m} />
+                    ))}
                   </div>
                 ))}
               </>
@@ -283,10 +309,12 @@ export function MatchesPage({ upcoming = [], results = [], previousSeason = [] }
                 No hay datos de la temporada anterior
               </p>
             ) : (
-              prevByMonth.map(group => (
+              prevByMonth.map((group) => (
                 <div key={group.label}>
                   <div className="month-label">{group.label}</div>
-                  {group.matches.map((r, i) => <ResultCard key={i} r={r} />)}
+                  {group.matches.map((r, i) => (
+                    <ResultCard key={i} r={r} />
+                  ))}
                 </div>
               ))
             )}

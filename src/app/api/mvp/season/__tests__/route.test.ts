@@ -7,7 +7,9 @@ vi.mock('@/infrastructure/supabase/MvpRepository', () => ({
 import { getMvpSeasonRanking } from '@/infrastructure/supabase/MvpRepository'
 import { GET } from '../route'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('GET /api/mvp/season', () => {
   it('returns ranking', async () => {

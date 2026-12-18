@@ -35,7 +35,7 @@ const VENUES: Record<string, string> = {
 export const POST = withApi(async () => {
   if (!(await checkAdminAuth())) return unauthorizedResponse()
 
-  const updates = await Promise.allSettled(
+  await Promise.allSettled(
     Object.entries(VENUES).map(([name, venue]) =>
       supabaseAdmin
         .from('teams')

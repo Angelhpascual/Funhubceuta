@@ -8,11 +8,15 @@ vi.mock('@/lib/constants', () => ({ CURRENT_SEASON: '2025-2026' }))
 import { fetchLeadersBySeason } from '@/infrastructure/supabase/PlayerStatsRepository'
 import { GET } from '../player-leaders/route'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('GET /api/stats/player-leaders', () => {
   it('returns leaders data', async () => {
-    const leaders = { goals: { label: 'Goles', icon: '⚽', leaders: [{ name: 'Jugador', value: 5, photo: '' }] } }
+    const leaders = {
+      goals: { label: 'Goles', icon: '⚽', leaders: [{ name: 'Jugador', value: 5, photo: '' }] },
+    }
     vi.mocked(fetchLeadersBySeason).mockResolvedValue(leaders)
     const res = await GET()
     expect(res.status).toBe(200)

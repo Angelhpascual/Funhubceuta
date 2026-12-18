@@ -3,6 +3,9 @@
 import { useRef, useCallback, useEffect } from 'react'
 import type React from 'react'
 
+// One delay per dot of the 'working…' indicator.
+const BOUNCE_DELAY = ['[animation-delay:0s]', '[animation-delay:0.15s]', '[animation-delay:0.3s]']
+
 export type Status = 'idle' | 'running' | 'ok' | 'error'
 
 type CronLog = {
@@ -50,7 +53,9 @@ export function useCronPoller() {
             clearInterval(intervalRef.current!)
             onDone(found)
           }
-        } catch { /* keep polling */ }
+        } catch {
+          /* keep polling */
+        }
       }, 2500)
     },
     []
@@ -80,7 +85,8 @@ export function buildResult(log: CronLog): { lines: string[]; ok: boolean } {
   if (typeof d.updated === 'number') lines.push(`${d.updated} jugadores actualizados`)
   // Backfill news images
   if (typeof d.optimized === 'number') lines.push(`${d.optimized} fotos optimizadas`)
-  if (typeof d.recovered === 'number' && d.recovered > 0) lines.push(`${d.recovered} fotos recuperadas`)
+  if (typeof d.recovered === 'number' && d.recovered > 0)
+    lines.push(`${d.recovered} fotos recuperadas`)
   if (typeof d.pending === 'number' && d.pending > 0) lines.push(`${d.pending} pendientes`)
   // Legacy field name
   if (typeof d.optimizedNewImages === 'number' && d.optimizedNewImages > 0) {
@@ -105,7 +111,10 @@ export type SyncState = {
 export const IDLE: SyncState = { status: 'idle', phase: '', result: null, elapsed: 0 }
 
 export function SyncCard({
-  emoji, label, description, state,
+  emoji,
+  label,
+  description,
+  state,
   onClick,
 }: {
   emoji: string
@@ -119,13 +128,19 @@ export function SyncCard({
   const isError = state.status === 'error'
 
   return (
-    <div className={`rounded-[14px] border-2 transition-colors ${
-      isError ? 'border-ceuta-red bg-red-50' :
-      state.status === 'ok' ? 'border-green-500 bg-green-50' :
-      busy ? 'border-ceuta-black bg-white' :
-      'border-ceuta-border bg-white'
-    }`}>
-      <button type="button"
+    <div
+      className={`rounded-[14px] border-2 transition-colors ${
+        isError
+          ? 'border-ceuta-red bg-red-50'
+          : state.status === 'ok'
+            ? 'border-green-500 bg-green-50'
+            : busy
+              ? 'border-ceuta-black bg-white'
+              : 'border-ceuta-border bg-white'
+      }`}
+    >
+      <button
+        type="button"
         onClick={onClick}
         disabled={busy}
         className="w-full text-left p-4 disabled:cursor-not-allowed"
@@ -134,11 +149,17 @@ export function SyncCard({
           <div className="flex items-center gap-3">
             <span className="text-[22px] leading-none">{busy ? '⏳' : emoji}</span>
             <div>
-              <div className={`text-[14px] font-bold ${
-                isError ? 'text-ceuta-red' :
-                state.status === 'ok' ? 'text-green-700' :
-                'text-ceuta-black'
-              }`}>{label}</div>
+              <div
+                className={`text-[14px] font-bold ${
+                  isError
+                    ? 'text-ceuta-red'
+                    : state.status === 'ok'
+                      ? 'text-green-700'
+                      : 'text-ceuta-black'
+                }`}
+              >
+                {label}
+              </div>
               <div className="text-[11px] text-ceuta-muted mt-0.5">{description}</div>
             </div>
           </div>
@@ -163,8 +184,7 @@ export function SyncCard({
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="w-1.5 h-1.5 rounded-full bg-ceuta-black animate-bounce"
-                  style={{ animationDelay: `${i * 0.15}s` }}
+                  className={`w-1.5 h-1.5 rounded-full bg-ceuta-black animate-bounce ${BOUNCE_DELAY[i]}`}
                 />
               ))}
             </div>
@@ -180,8 +200,12 @@ export function SyncCard({
       {done && state.result && (
         <div className="px-4 pb-4 space-y-1">
           {state.result.lines.map((line, i) => (
-            <div key={i} className={`text-[12px] font-medium ${isError ? 'text-ceuta-red' : 'text-green-700'}`}>
-              {i === 0 && (isError ? '✗ ' : '✓ ')}{line}
+            <div
+              key={i}
+              className={`text-[12px] font-medium ${isError ? 'text-ceuta-red' : 'text-green-700'}`}
+            >
+              {i === 0 && (isError ? '✗ ' : '✓ ')}
+              {line}
             </div>
           ))}
         </div>
@@ -194,7 +218,12 @@ export function SyncCard({
  * triggerSync/sendPush/registerDevice doesn't call setState after unmount. */
 export function useMountedRef() {
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   return mountedRef
 }
 

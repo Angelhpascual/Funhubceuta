@@ -10,8 +10,8 @@ function isExitRumor(t: Pick<Transfer, 'clubFrom'>): boolean {
 const REL_TEXT: Record<number, string> = { 3: 'Muy fiable', 2: 'Posible', 1: 'Especulación' }
 
 const ROUTE_LABEL: Record<string, string> = {
-  in:    'Procede de',
-  out:   'Destino',
+  in: 'Procede de',
+  out: 'Destino',
   renew: 'Renueva hasta',
   rumor: 'Suena desde',
 }
@@ -97,25 +97,25 @@ describe('transfer counts per tab', () => {
   ]
 
   it('counts in transfers correctly', () => {
-    expect(transfers.filter(t => t.type === 'in').length).toBe(2)
+    expect(transfers.filter((t) => t.type === 'in').length).toBe(2)
   })
 
   it('counts out transfers correctly', () => {
-    expect(transfers.filter(t => t.type === 'out').length).toBe(1)
+    expect(transfers.filter((t) => t.type === 'out').length).toBe(1)
   })
 
   it('counts renew transfers correctly', () => {
-    expect(transfers.filter(t => t.type === 'renew').length).toBe(1)
+    expect(transfers.filter((t) => t.type === 'renew').length).toBe(1)
   })
 
   it('counts rumor transfers correctly', () => {
-    expect(transfers.filter(t => t.type === 'rumor').length).toBe(2)
+    expect(transfers.filter((t) => t.type === 'rumor').length).toBe(2)
   })
 
   it('filters correctly by active tab', () => {
-    const filtered = transfers.filter(t => t.type === 'rumor')
+    const filtered = transfers.filter((t) => t.type === 'rumor')
     expect(filtered).toHaveLength(2)
-    expect(filtered.every(t => t.type === 'rumor')).toBe(true)
+    expect(filtered.every((t) => t.type === 'rumor')).toBe(true)
   })
 })
 

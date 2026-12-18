@@ -21,12 +21,21 @@ function makeRequest(params = '') {
   return new Request(`http://localhost/api/news${params}`)
 }
 
-beforeEach(() => { mockGetLatest.mockReset() })
+beforeEach(() => {
+  mockGetLatest.mockReset()
+})
 
 describe('GET /api/news', () => {
   it('returns news array', async () => {
     mockGetLatest.mockResolvedValue([
-      { id: '1', title: 'Ceuta gana', source: 'oficial', url: 'https://x.com', imageUrl: null, publishedAt: '2026-01-01' },
+      {
+        id: '1',
+        title: 'Ceuta gana',
+        source: 'oficial',
+        url: 'https://x.com',
+        imageUrl: null,
+        publishedAt: '2026-01-01',
+      },
     ])
     const res = await GET(makeRequest())
     expect(res.status).toBe(200)

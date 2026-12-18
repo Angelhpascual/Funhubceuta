@@ -17,11 +17,16 @@ export function BottomNav() {
         const isLiveTab = isDynamicSlot && liveActive
         const href = isDynamicSlot ? slotHref : n.id
         const label = isDynamicSlot ? slotLabel : n.label
-        const icon = isLiveTab ? LIVE_ICON : isDynamicSlot && slotMode === 'tienda' ? TIENDA_ICON : n.icon
+        const icon = isLiveTab
+          ? LIVE_ICON
+          : isDynamicSlot && slotMode === 'tienda'
+            ? TIENDA_ICON
+            : n.icon
         const isActive = pathname === href || (isDynamicSlot && pathname === slotHref)
 
         return (
-          <button type="button"
+          <button
+            type="button"
             key={n.id}
             className={`nav-item ${isActive ? 'active' : ''} ${isLiveTab ? 'text-[var(--red)]' : ''}`}
             aria-current={isActive ? 'page' : undefined}
@@ -35,8 +40,12 @@ export function BottomNav() {
                   <span className="relative inline-flex size-1.5 rounded-full bg-[var(--red)]" />
                 </span>
               </span>
-            ) : icon}
-            <span className="nav-label" suppressHydrationWarning>{label}</span>
+            ) : (
+              icon
+            )}
+            <span className="nav-label" suppressHydrationWarning>
+              {label}
+            </span>
           </button>
         )
       })}

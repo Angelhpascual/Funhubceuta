@@ -12,7 +12,9 @@ async function sendPrematchReminder() {
   try {
     const next = await repo.getNextMatch()
     if (!next) {
-      await logCron('admin-prematch-reminder', 'success', Date.now() - t0, { skipped: 'no-upcoming-match' })
+      await logCron('admin-prematch-reminder', 'success', Date.now() - t0, {
+        skipped: 'no-upcoming-match',
+      })
       return { skipped: 'no-upcoming-match' as const }
     }
 
@@ -24,7 +26,10 @@ async function sendPrematchReminder() {
     }
 
     const rival = next.isHome ? next.awayTeam : next.homeTeam
-    await notifyAdmin('⏰ Partido mañana', `vs ${rival} a las ${next.time}. El live se activará solo ~15 min antes.`)
+    await notifyAdmin(
+      '⏰ Partido mañana',
+      `vs ${rival} a las ${next.time}. El live se activará solo ~15 min antes.`
+    )
 
     const result = { sent: true as const, rival, time: next.time }
     await logCron('admin-prematch-reminder', 'success', Date.now() - t0, result)
@@ -43,7 +48,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true, testMode: testMode || undefined, ...result })
 }
 
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   if (process.env.NODE_ENV === 'production') {
     return NextResponse.json({ error: 'Use POST in production' }, { status: 405 })
   }

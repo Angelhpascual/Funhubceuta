@@ -3,66 +3,81 @@ import { stripAccents } from '@/lib/stripAccents'
 // Static local logos bundled at build time — instant, no network request
 // Generated from ESPN teamlogos, optimized to 64x64 WebP
 const LOGOS: Record<string, string> = {
-  albacete:     '/logos/albacete.webp',
-  almeria:      '/logos/almeria.webp',
-  burgos:       '/logos/burgos.webp',
-  sabadell:     '/logos/sabadell.webp',
-  castellon:    '/logos/castellon.webp',
-  ceuta:        '/logos/ceuta.webp',
-  cadiz:        '/logos/cadiz.webp',
-  cordoba:      '/logos/cordoba.webp',
-  eibar:        '/logos/eibar.webp',
-  eldense:      '/logos/eldense.webp',
-  andorra:      '/logos/andorra.webp',
-  girona:       '/logos/girona.webp',
-  granada:      '/logos/granada.webp',
-  laspalmas:    '/logos/laspalmas.webp',
-  leganes:      '/logos/leganes.webp',
-  mallorca:     '/logos/mallorca.webp',
+  albacete: '/logos/albacete.webp',
+  almeria: '/logos/almeria.webp',
+  burgos: '/logos/burgos.webp',
+  sabadell: '/logos/sabadell.webp',
+  castellon: '/logos/castellon.webp',
+  ceuta: '/logos/ceuta.webp',
+  cadiz: '/logos/cadiz.webp',
+  cordoba: '/logos/cordoba.webp',
+  eibar: '/logos/eibar.webp',
+  eldense: '/logos/eldense.webp',
+  andorra: '/logos/andorra.webp',
+  girona: '/logos/girona.webp',
+  granada: '/logos/granada.webp',
+  laspalmas: '/logos/laspalmas.webp',
+  leganes: '/logos/leganes.webp',
+  mallorca: '/logos/mallorca.webp',
   celtafortuna: '/logos/celtafortuna.webp',
-  oviedo:       '/logos/oviedo.webp',
-  realsociedad2:'/logos/realsociedad2.webp',
-  valladolid:   '/logos/valladolid.webp',
-  sporting:     '/logos/sporting.webp',
-  tenerife:     '/logos/tenerife.webp',
+  oviedo: '/logos/oviedo.webp',
+  realsociedad2: '/logos/realsociedad2.webp',
+  valladolid: '/logos/valladolid.webp',
+  sporting: '/logos/sporting.webp',
+  tenerife: '/logos/tenerife.webp',
   // Equipos temporada 25/26 (ascendidos/descendidos)
-  malaga:       '/logos/malaga.webp',
-  racing:       '/logos/racing.webp',
-  deportivo:    '/logos/deportivo.webp',
-  huesca:       '/logos/huesca.webp',
-  mirandes:     '/logos/mirandes.webp',
-  zaragoza:     '/logos/zaragoza.webp',
-  leonesa:      '/logos/leonesa.webp',
+  malaga: '/logos/malaga.webp',
+  racing: '/logos/racing.webp',
+  deportivo: '/logos/deportivo.webp',
+  huesca: '/logos/huesca.webp',
+  mirandes: '/logos/mirandes.webp',
+  zaragoza: '/logos/zaragoza.webp',
+  leonesa: '/logos/leonesa.webp',
   // Equipos de categorías inferiores (trayectoria jugadores)
-  algeciras:    '/logos/algeciras.webp',
-  guijuelo:     '/logos/guijuelo.webp',
-  marbella:     '/logos/marbella.webp',
-  numancia:     '/logos/numancia.webp',
-  sanse:        '/logos/sanse.webp',
-  unionistas:   '/logos/unionistas.webp',
+  algeciras: '/logos/algeciras.webp',
+  guijuelo: '/logos/guijuelo.webp',
+  marbella: '/logos/marbella.webp',
+  numancia: '/logos/numancia.webp',
+  sanse: '/logos/sanse.webp',
+  unionistas: '/logos/unionistas.webp',
   villanovense: '/logos/villanovense.webp',
-  cacereno:     '/logos/cacereno.webp',
-  llagostera:   '/logos/llagostera.webp',
-  teruel:       '/logos/teruel.webp',
-  elche:        '/logos/elche.webp',
+  cacereno: '/logos/cacereno.webp',
+  llagostera: '/logos/llagostera.webp',
+  teruel: '/logos/teruel.webp',
+  elche: '/logos/elche.webp',
   // Equipos europeos y fichajes/salidas mercado
-  espanyol:     '/logos/espanyol.webp',
-  moreirense:   '/logos/moreirense.webp',
-  hercules:     '/logos/hercules.webp',
-  cskasonfia:   '/logos/cska-sofia.webp',
-  juventudt:    '/logos/juventud-torremolinos.webp',
-  badajoz:      '/logos/badajoz.webp',
+  espanyol: '/logos/espanyol.webp',
+  moreirense: '/logos/moreirense.webp',
+  hercules: '/logos/hercules.webp',
+  cskasonfia: '/logos/cska-sofia.webp',
+  juventudt: '/logos/juventud-torremolinos.webp',
+  badajoz: '/logos/badajoz.webp',
 }
 
-const STOPWORDS = new Set(['fc', 'cf', 'ad', 'sd', 'ud', 'cd', 'rc', 'real', 'atletico', 'deportivo', 'club', 'balompie'])
+const STOPWORDS = new Set([
+  'fc',
+  'cf',
+  'ad',
+  'sd',
+  'ud',
+  'cd',
+  'rc',
+  'real',
+  'atletico',
+  'deportivo',
+  'club',
+  'balompie',
+])
 
 function norm(s: string): string {
   return stripAccents(s.toLowerCase()).replace(/[^a-z0-9]/g, '')
 }
 
 function keywords(name: string): string[] {
-  return stripAccents(name.toLowerCase()).replace(/[^a-z0-9\s]/g, '')
-    .split(/\s+/).filter(w => w.length > 2 && !STOPWORDS.has(w))
+  return stripAccents(name.toLowerCase())
+    .replace(/[^a-z0-9\s]/g, '')
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w))
 }
 
 // Name aliases for teams whose ESPN name doesn't map cleanly
@@ -103,7 +118,7 @@ const ALIASES: Record<string, string> = {
   'san sebastian de los reyes': 'sanse',
   'unionistas de salamanca': 'unionistas',
   'cd villanovense': 'villanovense',
-  'cacereno': 'cacereno',
+  cacereno: 'cacereno',
   'cp cacereno': 'cacereno',
   'cd llagostera': 'llagostera',
   'ue llagostera': 'llagostera',
@@ -141,7 +156,9 @@ export function getLocalLogo(name: string | null | undefined): string | null {
   if (!name) return null
 
   // Try alias first
-  const aliasKey = stripAccents(name.toLowerCase()).replace(/[^a-z0-9\s]/g, '').trim()
+  const aliasKey = stripAccents(name.toLowerCase())
+    .replace(/[^a-z0-9\s]/g, '')
+    .trim()
   if (ALIASES[aliasKey]) return LOGOS[ALIASES[aliasKey]] ?? null
 
   // Try exact slug match

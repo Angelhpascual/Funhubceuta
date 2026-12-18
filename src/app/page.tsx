@@ -20,11 +20,12 @@ function AppInner() {
   const [refreshKey, setRefreshKey] = useState(0)
 
   const handleRefresh = useCallback(async () => {
-    setRefreshKey(k => k + 1)
-    await new Promise(r => setTimeout(r, 600))
+    setRefreshKey((k) => k + 1)
+    await new Promise((r) => setTimeout(r, 600))
   }, [])
 
-  const { pullY, refreshing, onTouchStart, onTouchMove, onTouchEnd } = usePullToRefresh(handleRefresh)
+  const { pullY, refreshing, onTouchStart, onTouchMove, onTouchEnd } =
+    usePullToRefresh(handleRefresh)
 
   // Safari bfcache: when restored from cache, force a full reload so React re-initialises
   useEffect(() => {
@@ -43,14 +44,20 @@ function AppInner() {
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
     >
-      {loaderVisible && <LoadingScreen fadeOut={ready} onFadeOutDone={() => setLoaderVisible(false)} />}
+      {loaderVisible && (
+        <LoadingScreen fadeOut={ready} onFadeOutDone={() => setLoaderVisible(false)} />
+      )}
 
       {/* Modal views — slide over the main content */}
       {modal === 'anthem' && (
         <>
           <div className="topbar home-topbar-mobile">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/escudo.webp" alt="AD Ceuta" className="absolute left-1/2 -translate-x-1/2 w-10 h-10 object-contain" />
+            <img
+              src="/escudo.webp"
+              alt="AD Ceuta"
+              className="absolute left-1/2 -translate-x-1/2 w-10 h-10 object-contain"
+            />
           </div>
           <div className="scroll-area">
             <AnthemPage onBack={() => setModal(null)} />
@@ -61,7 +68,11 @@ function AppInner() {
       {/* Main app */}
       <div className={modal ? 'hidden' : 'contents'}>
         <div className="topbar home-topbar-mobile">
-          <Link href="/" aria-label="AD Ceuta, inicio" className="absolute left-1/2 -translate-x-1/2">
+          <Link
+            href="/"
+            aria-label="AD Ceuta, inicio"
+            className="absolute left-1/2 -translate-x-1/2"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/escudo.webp" alt="" className="w-10 h-10 object-contain" />
           </Link>
@@ -75,15 +86,25 @@ function AppInner() {
               top: 'var(--top-h)',
               height: PULL_MAX,
               transform: `translateY(${refreshing ? 0 : pullY - PULL_MAX}px)`,
-              transition: refreshing || pullY > 0 ? 'none' : 'transform 0.25s cubic-bezier(0.25,0.46,0.45,0.94)',
+              transition:
+                refreshing || pullY > 0
+                  ? 'none'
+                  : 'transform 0.25s cubic-bezier(0.25,0.46,0.45,0.94)',
             }}
           >
             <svg
-              width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="white" strokeWidth="2.5" strokeLinecap="round"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="white"
+              strokeWidth="2.5"
+              strokeLinecap="round"
               style={{
                 opacity: refreshing ? 1 : Math.min(pullY / PULL_THRESHOLD, 1),
-                transform: refreshing ? undefined : `rotate(${Math.min(pullY / PULL_THRESHOLD, 1) * 220}deg)`,
+                transform: refreshing
+                  ? undefined
+                  : `rotate(${Math.min(pullY / PULL_THRESHOLD, 1) * 220}deg)`,
                 animation: refreshing ? 'spin 0.7s linear infinite' : undefined,
                 transition: refreshing ? undefined : 'opacity 0.1s',
               }}
@@ -94,7 +115,11 @@ function AppInner() {
         )}
 
         <div className="scroll-area">
-          <HomePage key={refreshKey} onReady={() => setReady(true)} onOpenAnthem={() => setModal('anthem')} />
+          <HomePage
+            key={refreshKey}
+            onReady={() => setReady(true)}
+            onOpenAnthem={() => setModal('anthem')}
+          />
         </div>
 
         <HomeBottomNav />

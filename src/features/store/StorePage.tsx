@@ -16,14 +16,22 @@ type StoreProduct = {
 }
 
 const MERCHAN_CATEGORIES = [
-  { id: 'equipaciones',  label: 'Equipaciones' },
+  { id: 'equipaciones', label: 'Equipaciones' },
   { id: 'entrenamiento', label: 'Entrenamiento' },
-  { id: 'paseo',         label: 'Paseo' },
+  { id: 'paseo', label: 'Paseo' },
   { id: 'merchandising', label: 'Merchandising' },
 ] as const
 
 const IconExt = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="w-[13px] h-[13px]">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="w-[13px] h-[13px]"
+  >
     <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
     <polyline points="15 3 21 3 21 9" />
     <line x1="10" y1="14" x2="21" y2="3" />
@@ -45,10 +53,7 @@ function FeaturedCard({ product }: { product: StoreProduct }) {
         <span className="absolute top-[10px] left-[10px] bg-[var(--gold)] text-[var(--black)] font-display font-extrabold text-[10px] tracking-[0.1em] uppercase px-[9px] py-[5px] rounded-[6px] z-[2]">
           Destacado
         </span>
-        <div
-          className="absolute inset-x-0 bottom-0 px-[15px] pt-10 pb-[15px] z-[1]"
-          style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.5) 55%, transparent 100%)' }}
-        >
+        <div className="absolute inset-x-0 bottom-0 px-[15px] pt-10 pb-[15px] z-[1] [background:linear-gradient(to_top,_rgba(0,0,0,0.88)_0%,_rgba(0,0,0,0.5)_55%,_transparent_100%)]">
           <div className="font-display font-extrabold text-[22px] leading-none uppercase text-white">
             {shortenProductName(product.name)}
           </div>
@@ -57,7 +62,8 @@ function FeaturedCard({ product }: { product: StoreProduct }) {
           </div>
           <div className="flex items-center gap-3 mt-3">
             <span className="font-display font-black text-[24px] text-white">
-              {product.price.split(',')[0]}<small className="text-[14px] font-bold">,{product.price.split(',')[1]}</small>
+              {product.price.split(',')[0]}
+              <small className="text-[14px] font-bold">,{product.price.split(',')[1]}</small>
             </span>
             <a
               href={product.url}
@@ -95,19 +101,22 @@ function ProductCard({ product }: { product: StoreProduct }) {
         loading="lazy"
       />
       {product.tag && (
-        <span className={`absolute top-2 left-2 z-10 font-display font-extrabold text-[9px] tracking-[0.1em] uppercase px-[7px] py-[4px] rounded-[5px] ${product.tag === 'nuevo' ? 'bg-[var(--red)] text-white' : 'bg-[var(--black)] text-white'}`}>
+        <span
+          className={`absolute top-2 left-2 z-10 font-display font-extrabold text-[9px] tracking-[0.1em] uppercase px-[7px] py-[4px] rounded-[5px] ${product.tag === 'nuevo' ? 'bg-[var(--red)] text-white' : 'bg-[var(--black)] text-white'}`}
+        >
           {TAG_LABELS[product.tag]}
         </span>
       )}
-      <div className="absolute inset-x-0 bottom-0 z-10 px-[11px] pt-8 pb-[11px]"
-        style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.4) 60%, transparent 100%)' }}
-      >
+      <div className="absolute inset-x-0 bottom-0 z-10 px-[11px] pt-8 pb-[11px] [background:linear-gradient(to_top,_rgba(0,0,0,0.82)_0%,_rgba(0,0,0,0.4)_60%,_transparent_100%)]">
         <div className="font-display font-extrabold text-[13px] leading-[1.1] uppercase text-white line-clamp-2">
           {shortName}
         </div>
         <div className="flex items-center justify-between mt-[7px] gap-2">
           <span className="font-display font-black text-[16px] text-white">
-            {product.price.split(',')[0]}<small className="text-[10px] font-bold opacity-80">,{product.price.split(',')[1]}</small>
+            {product.price.split(',')[0]}
+            <small className="text-[10px] font-bold opacity-80">
+              ,{product.price.split(',')[1]}
+            </small>
           </span>
           <span className="shrink-0 flex items-center gap-[5px] bg-[var(--red)] text-white font-display font-extrabold text-[10px] tracking-[0.06em] uppercase px-[9px] py-[6px] rounded-[7px]">
             Comprar <IconExt />
@@ -119,8 +128,10 @@ function ProductCard({ product }: { product: StoreProduct }) {
 }
 
 const ALL_CAT = 'Todo'
-const CATS = [ALL_CAT, ...MERCHAN_CATEGORIES.map(c => c.label)]
-const CAT_MAP: Record<string, string> = Object.fromEntries(MERCHAN_CATEGORIES.map(c => [c.label, c.id]))
+const CATS = [ALL_CAT, ...MERCHAN_CATEGORIES.map((c) => c.label)]
+const CAT_MAP: Record<string, string> = Object.fromEntries(
+  MERCHAN_CATEGORIES.map((c) => [c.label, c.id])
+)
 
 export default function StorePage() {
   const [activeCat, setActiveCat] = useState(ALL_CAT)
@@ -129,16 +140,15 @@ export default function StorePage() {
 
   useEffect(() => {
     fetch('/api/merchan')
-      .then(r => r.json())
-      .then(data => setProducts(data.products ?? []))
+      .then((r) => r.json())
+      .then((data) => setProducts(data.products ?? []))
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [])
 
-  const featured = products.find(p => p.featured)
-  const filtered = activeCat === ALL_CAT
-    ? products
-    : products.filter(p => p.category === CAT_MAP[activeCat])
+  const featured = products.find((p) => p.featured)
+  const filtered =
+    activeCat === ALL_CAT ? products : products.filter((p) => p.category === CAT_MAP[activeCat])
 
   return (
     <div>
@@ -147,8 +157,14 @@ export default function StorePage() {
 
       {/* Chips */}
       <div className="chips sticky top-0 z-[100] bg-white/80 backdrop-blur-md pt-4 pb-4 mt-4 border-b border-[var(--border)]">
-        {CATS.map(c => (
-          <button type="button" key={c} className={`chip ${activeCat === c ? 'active' : ''}`} aria-pressed={activeCat === c} onClick={() => setActiveCat(c)}>
+        {CATS.map((c) => (
+          <button
+            type="button"
+            key={c}
+            className={`chip ${activeCat === c ? 'active' : ''}`}
+            aria-pressed={activeCat === c}
+            onClick={() => setActiveCat(c)}
+          >
             {c}
           </button>
         ))}
@@ -168,24 +184,35 @@ export default function StorePage() {
       {loading ? (
         <div className="grid grid-cols-2 gap-3 px-3 pt-[10px]">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="aspect-[3/4] rounded-[18px] bg-[var(--bg-soft)] animate-pulse" />
+            <div
+              key={i}
+              className="aspect-[3/4] rounded-[18px] bg-[var(--bg-soft)] animate-pulse"
+            />
           ))}
         </div>
       ) : (
         <div key={activeCat} className="grid grid-cols-2 gap-3 px-3 pt-[10px] isolate">
-          {filtered.map(p => <ProductCard key={p.id} product={p} />)}
+          {filtered.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
         </div>
       )}
 
       {/* Store note */}
       <div className="relative mx-3 mt-[18px] mb-2 bg-[var(--black)] rounded-[16px] px-[17px] py-4 text-white flex items-center gap-[14px] overflow-hidden">
-        <div
-          className="pointer-events-none absolute top-0 right-0 w-[120px] h-full opacity-[0.055]"
-          style={{ background: 'repeating-linear-gradient(-45deg, #fff 0 12px, transparent 12px 24px)' }}
-        />
+        <div className="pointer-events-none absolute top-0 right-0 w-[120px] h-full opacity-[0.055] [background:repeating-linear-gradient(-45deg,_#fff_0_12px,_transparent_12px_24px)]" />
         <div className="w-[42px] h-[42px] rounded-full bg-[var(--red)] flex items-center justify-center flex-shrink-0">
-          <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
-            <path d="M6 7h12l1 13H5L6 7z" /><path d="M9 10V6a3 3 0 016 0v4" />
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="white"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-5 h-5"
+          >
+            <path d="M6 7h12l1 13H5L6 7z" />
+            <path d="M9 10V6a3 3 0 016 0v4" />
           </svg>
         </div>
         <div>
@@ -193,7 +220,8 @@ export default function StorePage() {
             Pedidos en la tienda oficial
           </b>
           <p className="text-[12px] text-white/65 mt-[2px] leading-[1.4]">
-            El botón Comprar te lleva a la tienda del AD Ceuta FC: mismo precio, pago seguro y todo el beneficio para el club.
+            El botón Comprar te lleva a la tienda del AD Ceuta FC: mismo precio, pago seguro y todo
+            el beneficio para el club.
           </p>
         </div>
       </div>

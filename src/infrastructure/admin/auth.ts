@@ -16,7 +16,10 @@ export function isAdminPassword(candidate: unknown): candidate is string {
 
 export async function checkAdminAuth(): Promise<boolean> {
   const cookieStore = await cookies()
-  const issuedAt = await readSessionToken(cookieStore.get(ADMIN_COOKIE)?.value, process.env.ADMIN_PASSWORD)
+  const issuedAt = await readSessionToken(
+    cookieStore.get(ADMIN_COOKIE)?.value,
+    process.env.ADMIN_PASSWORD
+  )
   if (issuedAt === null) return false
   try {
     return issuedAt > Number((await getConfig(REVOKED_AT_KEY)) ?? 0)

@@ -11,7 +11,15 @@ beforeEach(() => vi.resetAllMocks())
 
 describe('GET /api/mvp/history', () => {
   it('returns history array', async () => {
-    const history = [{ id: 's1', match_label: 'Ceuta vs Rival', winner_name: 'Marcos', winner_votes: 120, closed_at: '2026-05-01' }]
+    const history = [
+      {
+        id: 's1',
+        match_label: 'Ceuta vs Rival',
+        winner_name: 'Marcos',
+        winner_votes: 120,
+        closed_at: '2026-05-01',
+      },
+    ]
     vi.mocked(getMvpHistory).mockResolvedValue(history as never)
 
     const res = await GET()

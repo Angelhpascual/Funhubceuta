@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/infrastructure/supabase/PredictionRepository', () => ({
   getPredictionHistory: vi.fn(),
@@ -10,7 +11,10 @@ vi.mock('@/infrastructure/supabase/PredictionRepository', () => ({
 }))
 
 import { checkAdminAuth } from '@/infrastructure/admin/auth'
-import { getPredictionHistory, getPredictionSeasonRanking } from '@/infrastructure/supabase/PredictionRepository'
+import {
+  getPredictionHistory,
+  getPredictionSeasonRanking,
+} from '@/infrastructure/supabase/PredictionRepository'
 import { GET } from '../route'
 
 beforeEach(() => {

@@ -11,9 +11,13 @@ export const GET = withApi(async () => {
   const session = await getActiveMvpSession()
   if (!session) return NextResponse.json({ session: null }, SHARED)
 
-  const tallies = session.status === 'open' || session.status === 'closed'
-    ? await getMvpVoteTallies(session.id, session.candidates.map((c) => c.id))
-    : []
+  const tallies =
+    session.status === 'open' || session.status === 'closed'
+      ? await getMvpVoteTallies(
+          session.id,
+          session.candidates.map((c) => c.id)
+        )
+      : []
 
   return NextResponse.json({ session, tallies }, SHARED)
 })

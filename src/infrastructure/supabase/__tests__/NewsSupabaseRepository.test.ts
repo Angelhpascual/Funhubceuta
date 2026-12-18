@@ -9,7 +9,9 @@ import { NewsSupabaseRepository } from '../NewsSupabaseRepository'
 
 const repo = new NewsSupabaseRepository()
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 const makeArticle = (externalId: string, source = 'faro') => ({
   externalId,
@@ -40,11 +42,14 @@ function mockNewsFrom(opts: {
   const eqMock = vi.fn().mockResolvedValue({ error: null })
   const updateMock = vi.fn().mockReturnValue({ eq: eqMock })
 
-  vi.mocked(supabaseAdmin.from).mockImplementation(() => ({
-    select: selectForIn,
-    upsert: upsertMock,
-    update: updateMock,
-  }) as never)
+  vi.mocked(supabaseAdmin.from).mockImplementation(
+    () =>
+      ({
+        select: selectForIn,
+        upsert: upsertMock,
+        update: updateMock,
+      }) as never
+  )
 
   return { inMock, upsertMock, upsertSelectMock, updateMock, eqMock }
 }
@@ -110,10 +115,7 @@ describe('upsertArticles', () => {
       insertedExternalIds: ['new'],
     })
 
-    const result = await repo.upsertArticles([
-      makeArticle('old'),
-      makeArticle('new'),
-    ])
+    const result = await repo.upsertArticles([makeArticle('old'), makeArticle('new')])
 
     expect(result).toHaveLength(1)
     expect(result[0].externalId).toBe('new')
@@ -121,9 +123,13 @@ describe('upsertArticles', () => {
 
   it('throws when the upsert reports an error', async () => {
     const { upsertMock } = mockNewsFrom({})
-    upsertMock.mockReturnValue({ select: vi.fn().mockResolvedValue({ data: null, error: { message: 'boom' } }) })
+    upsertMock.mockReturnValue({
+      select: vi.fn().mockResolvedValue({ data: null, error: { message: 'boom' } }),
+    })
 
-    await expect(repo.upsertArticles([makeArticle('err')])).rejects.toThrow('Failed to insert news: boom')
+    await expect(repo.upsertArticles([makeArticle('err')])).rejects.toThrow(
+      'Failed to insert news: boom'
+    )
   })
 })
 
@@ -162,8 +168,22 @@ describe('getAdminList', () => {
 
   it('returns list of news items with admin fields', async () => {
     const data = [
-      { id: '1', title: 'Ceuta gana', source: 'oficial', published_at: '2026-05-01', image_url: null, url: 'https://x.com' },
-      { id: '2', title: 'Empate', source: 'faro', published_at: '2026-04-30', image_url: 'https://img.com/1.jpg', url: 'https://y.com' },
+      {
+        id: '1',
+        title: 'Ceuta gana',
+        source: 'oficial',
+        published_at: '2026-05-01',
+        image_url: null,
+        url: 'https://x.com',
+      },
+      {
+        id: '2',
+        title: 'Empate',
+        source: 'faro',
+        published_at: '2026-04-30',
+        image_url: 'https://img.com/1.jpg',
+        url: 'https://y.com',
+      },
     ]
     const { limitMock, orderMock, eqMock } = makeAdminListMock(data)
 

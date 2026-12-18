@@ -12,7 +12,16 @@ beforeEach(() => vi.resetAllMocks())
 describe('GET /api/merchan', () => {
   it('returns products array', async () => {
     const products = [
-      { id: 1, name: 'Camiseta', price: '66,50 €', url: 'https://tienda.adceutafc.com/p', image: 'https://img.jpg', category: 'equipaciones', tag: null, featured: false },
+      {
+        id: 1,
+        name: 'Camiseta',
+        price: '66,50 €',
+        url: 'https://tienda.adceutafc.com/p',
+        image: 'https://img.jpg',
+        category: 'equipaciones',
+        tag: null,
+        featured: false,
+      },
     ]
     vi.mocked(getStoreProducts).mockResolvedValue(products as never)
 

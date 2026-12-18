@@ -19,7 +19,10 @@ export const LIVE_CHAIN_KEY = 'live_chain_id'
  *
  * Preview/local: no QStash, so this is a no-op (live there is driven by hand).
  */
-export async function enqueueLiveTick(delaySeconds = 60, chainId?: string): Promise<{ enqueued: boolean }> {
+export async function enqueueLiveTick(
+  delaySeconds = 60,
+  chainId?: string
+): Promise<{ enqueued: boolean }> {
   if (getAppEnv() !== 'production') return { enqueued: false }
   const client = new Client({ token: process.env.QSTASH_TOKEN! })
   const chain = chainId ?? crypto.randomUUID()

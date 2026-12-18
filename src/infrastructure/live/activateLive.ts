@@ -18,7 +18,7 @@ async function loadPreMock() {
 
   const homeTeam = data?.home_team ?? 'Rival'
   const awayTeam = data?.away_team ?? 'AD Ceuta FC'
-  const venue    = data?.venue ?? ''
+  const venue = data?.venue ?? ''
 
   // Combine date + time if available (e.g. "2026-08-15" + "20:00" → ISO string)
   // `date` may come back as a plain date ("2026-08-15") or a full timestamp
@@ -48,7 +48,11 @@ async function loadPreMock() {
   await setConfig('live_match_mock', JSON.stringify(mock))
 }
 
-export async function activateLive(): Promise<{ ok: true; scheduleId: string | null; already?: boolean }> {
+export async function activateLive(): Promise<{
+  ok: true
+  scheduleId: string | null
+  already?: boolean
+}> {
   // Always load next match mock on activate (sets crests, time, and pre state)
   await loadPreMock()
 

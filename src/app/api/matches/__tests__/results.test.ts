@@ -18,9 +18,13 @@ import { getConfig } from '@/infrastructure/supabase/AppConfigRepository'
 import { GET } from '../results/route'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockFetchRecentForm: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any).__fetchRecentForm
+const mockFetchRecentForm: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any)
+  .__fetchRecentForm
 
-beforeEach(() => { mockFetchRecentForm.mockReset(); vi.mocked(getConfig).mockReset() })
+beforeEach(() => {
+  mockFetchRecentForm.mockReset()
+  vi.mocked(getConfig).mockReset()
+})
 
 describe('GET /api/matches/results', () => {
   it('returns form from DB when matches exist', async () => {

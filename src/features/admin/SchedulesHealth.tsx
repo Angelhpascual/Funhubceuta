@@ -36,16 +36,23 @@ export function SchedulesHealth() {
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- false positive: state only changes after an await
     fetchHealth()
   }, [fetchHealth])
 
-  if (loading) return (
-    <div className="font-display text-[11px] text-ceuta-muted uppercase tracking-widest py-4">Comprobando schedules…</div>
-  )
+  if (loading)
+    return (
+      <div className="font-display text-[11px] text-ceuta-muted uppercase tracking-widest py-4">
+        Comprobando schedules…
+      </div>
+    )
 
-  if (error) return (
-    <div className="font-body text-[11px] text-ceuta-red bg-red-50 rounded-lg px-2 py-1.5">✗ {error}</div>
-  )
+  if (error)
+    return (
+      <div className="font-body text-[11px] text-ceuta-red bg-red-50 rounded-lg px-2 py-1.5">
+        ✗ {error}
+      </div>
+    )
 
   if (!health) return null
 
@@ -54,9 +61,13 @@ export function SchedulesHealth() {
   return (
     <div className="space-y-2.5">
       <div className="flex items-center gap-2">
-        <span className={`w-[6px] h-[6px] rounded-full shrink-0 ${allOk ? 'bg-ceuta-green' : 'bg-ceuta-red'}`} />
+        <span
+          className={`w-[6px] h-[6px] rounded-full shrink-0 ${allOk ? 'bg-ceuta-green' : 'bg-ceuta-red'}`}
+        />
         <span className="font-display text-[11px] font-bold tracking-[0.08em] uppercase text-ceuta-black">
-          {allOk ? 'Todos los crons activos' : `${health.missing.length + health.unexpected.length} incidencias`}
+          {allOk
+            ? 'Todos los crons activos'
+            : `${health.missing.length + health.unexpected.length} incidencias`}
         </span>
       </div>
 
@@ -66,7 +77,9 @@ export function SchedulesHealth() {
             Sin schedule activo
           </div>
           {health.missing.map((path) => (
-            <div key={path} className="font-body text-[11px] text-ceuta-black truncate">· {path}</div>
+            <div key={path} className="font-body text-[11px] text-ceuta-black truncate">
+              · {path}
+            </div>
           ))}
         </div>
       )}

@@ -92,7 +92,9 @@ export function resolveMatchState(
   core: Pick<EspnMatchCore, 'state' | 'completed' | 'startDate'>,
   dbMatch: { date: string; time: string } | null
 ): 'pre' | 'in' | 'post' {
-  const dbKickoff = dbMatch ? toIso(madridDateTimeToUtc(String(dbMatch.date).slice(0, 10), dbMatch.time)) : null
+  const dbKickoff = dbMatch
+    ? toIso(madridDateTimeToUtc(String(dbMatch.date).slice(0, 10), dbMatch.time))
+    : null
   const state = guardMatchState(core.state, dbKickoff ?? toIso(new Date(core.startDate)))
   return state === 'post' && !core.completed ? 'pre' : state
 }
@@ -105,13 +107,17 @@ export function parseLiveEvents(summary: unknown, homeTeamId: string): LiveEvent
 
   return plays
     .filter((p) => {
-      const t = (((p as Record<string, unknown>).type as Record<string, unknown> | undefined)
-        ?.text as string ?? '').toLowerCase()
+      const t = (
+        (((p as Record<string, unknown>).type as Record<string, unknown> | undefined)
+          ?.text as string) ?? ''
+      ).toLowerCase()
       return t.includes('goal') || t.includes('yellow') || t.includes('red')
     })
     .map((p) => {
       const play = p as Record<string, unknown>
-      const typeText = (((play.type as Record<string, unknown> | undefined)?.text as string) ?? '').toLowerCase()
+      const typeText = (
+        ((play.type as Record<string, unknown> | undefined)?.text as string) ?? ''
+      ).toLowerCase()
       const clock = play.clock as Record<string, unknown> | undefined
       const participants = play.participants as Record<string, unknown>[] | undefined
       const athlete = participants?.[0]?.athlete as Record<string, unknown> | undefined

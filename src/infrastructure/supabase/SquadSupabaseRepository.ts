@@ -24,7 +24,9 @@ function mapPlayer(p: Record<string, unknown>): Player {
   }
 }
 
-export async function fetchSquadBySeason(season: string): Promise<{ grouped: Group[]; total: number }> {
+export async function fetchSquadBySeason(
+  season: string
+): Promise<{ grouped: Group[]; total: number }> {
   const { data } = await supabase
     .from('squad')
     .select('*')
@@ -47,7 +49,9 @@ export async function fetchSquadBySeason(season: string): Promise<{ grouped: Gro
 export async function fetchPlayerById(id: string, season: string) {
   const { data } = await supabase
     .from('squad')
-    .select('id,dorsal,name,position,position_group,nationality,height,weight,birth_date,photo_url,career_history,bio')
+    .select(
+      'id,dorsal,name,position,position_group,nationality,height,weight,birth_date,photo_url,career_history,bio'
+    )
     .eq('id', id)
     .eq('season', season)
     .single()
@@ -57,7 +61,11 @@ export async function fetchPlayerById(id: string, season: string) {
 const SUPABASE_HOST_RE = /\.supabase\.co$/i
 function isStoredUrl(url: string | null | undefined): boolean {
   if (!url) return false
-  try { return SUPABASE_HOST_RE.test(new URL(url).hostname) } catch { return false }
+  try {
+    return SUPABASE_HOST_RE.test(new URL(url).hostname)
+  } catch {
+    return false
+  }
 }
 
 // LaLiga's plantilla page renders player names with inconsistent abbreviation
@@ -71,7 +79,12 @@ export async function upsertSquad(players: ScrapedPlayer[], season: string): Pro
     .from('squad')
     .select('id,name,dorsal,photo_url')
     .eq('season', season)
-  const existingRows = (existing ?? []) as { id: string; name: string; dorsal: number | null; photo_url: string | null }[]
+  const existingRows = (existing ?? []) as {
+    id: string
+    name: string
+    dorsal: number | null
+    photo_url: string | null
+  }[]
 
   const byDorsal = new Map<number, (typeof existingRows)[number]>()
   for (const row of existingRows) {
@@ -157,11 +170,14 @@ export async function overridePhotoUrlsByDorsal(
     const url = photosByDorsal.get(row.dorsal)
     if (!url) continue
     const alreadyCurrent = row.photo_url?.includes(`-${sourceUrlHash(url)}.webp`)
-    if (!alreadyCurrent) await supabaseAdmin.from('squad').update({ photo_url: url }).eq('id', row.id)
+    if (!alreadyCurrent)
+      await supabaseAdmin.from('squad').update({ photo_url: url }).eq('id', row.id)
   }
 }
 
-export async function getPlayersWithExternalPhotos(season: string): Promise<{ id: string; photo_url: string }[]> {
+export async function getPlayersWithExternalPhotos(
+  season: string
+): Promise<{ id: string; photo_url: string }[]> {
   const { data } = await supabaseAdmin
     .from('squad')
     .select('id,photo_url')
@@ -173,10 +189,7 @@ export async function getPlayersWithExternalPhotos(season: string): Promise<{ id
 }
 
 export async function fetchSquadNames(season: string): Promise<{ id: string; name: string }[]> {
-  const { data } = await supabase
-    .from('squad')
-    .select('id, name')
-    .eq('season', season)
+  const { data } = await supabase.from('squad').select('id, name').eq('season', season)
   return data ?? []
 }
 
@@ -185,10 +198,7 @@ export async function updateCareerHistory(
   career: unknown[],
   espnId: string
 ): Promise<void> {
-  await supabaseAdmin
-    .from('squad')
-    .update({ career_history: career, espn_id: espnId })
-    .eq('id', id)
+  await supabaseAdmin.from('squad').update({ career_history: career, espn_id: espnId }).eq('id', id)
 }
 
 export async function fetchPhotosByDorsal(season: string): Promise<Record<string, string>> {

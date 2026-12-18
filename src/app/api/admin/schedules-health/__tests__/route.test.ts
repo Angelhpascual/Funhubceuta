@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/infrastructure/cron/scheduleHealth', () => ({
   getScheduleHealth: vi.fn(),
@@ -25,7 +26,11 @@ describe('GET /api/admin/schedules-health', () => {
 
   it('returns the schedule health when authenticated', async () => {
     vi.mocked(checkAdminAuth).mockResolvedValue(true)
-    vi.mocked(getScheduleHealth).mockResolvedValue({ scheduled: [], missing: ['/api/cron/news'], unexpected: [] })
+    vi.mocked(getScheduleHealth).mockResolvedValue({
+      scheduled: [],
+      missing: ['/api/cron/news'],
+      unexpected: [],
+    })
 
     const res = await GET()
     const body = await res.json()

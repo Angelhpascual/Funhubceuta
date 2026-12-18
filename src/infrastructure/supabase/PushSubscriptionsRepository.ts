@@ -6,8 +6,12 @@ export interface PushSubscription {
   auth: string
 }
 
-export async function getAllSubscriptions(options: { adminOnly?: boolean; environment?: string } = {}): Promise<PushSubscription[]> {
-  let query = supabaseAdmin.from('push_subscriptions').select('endpoint, p256dh, auth')
+export async function getAllSubscriptions(
+  options: { adminOnly?: boolean; environment?: string } = {}
+): Promise<PushSubscription[]> {
+  let query = supabaseAdmin
+    .from('push_subscriptions')
+    .select('endpoint, p256dh, auth')
     .eq('environment', options.environment ?? 'production')
   if (options.adminOnly) query = query.eq('is_admin', true)
   const { data, error } = await query
@@ -19,18 +23,16 @@ export async function getAllSubscriptions(options: { adminOnly?: boolean; enviro
 export async function upsertSubscription(
   sub: PushSubscription & { user_agent?: string | null; environment?: string }
 ): Promise<void> {
-  const { error } = await supabaseAdmin
-    .from('push_subscriptions')
-    .upsert(
-      {
-        endpoint: sub.endpoint,
-        p256dh: sub.p256dh,
-        auth: sub.auth,
-        user_agent: sub.user_agent,
-        environment: sub.environment ?? 'production',
-      },
-      { onConflict: 'endpoint' }
-    )
+  const { error } = await supabaseAdmin.from('push_subscriptions').upsert(
+    {
+      endpoint: sub.endpoint,
+      p256dh: sub.p256dh,
+      auth: sub.auth,
+      user_agent: sub.user_agent,
+      environment: sub.environment ?? 'production',
+    },
+    { onConflict: 'endpoint' }
+  )
   if (error) throw new Error(`Failed to save push subscription: ${error.message}`)
 }
 

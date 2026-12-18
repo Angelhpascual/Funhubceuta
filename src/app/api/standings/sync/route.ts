@@ -97,7 +97,8 @@ async function syncFromEspnSafe() {
 }
 
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV === 'production' && !(await verifyCronRequest(request))) return cronUnauthorized()
+  if (process.env.NODE_ENV === 'production' && !(await verifyCronRequest(request)))
+    return cronUnauthorized()
 
   try {
     const count = await syncFromEspnSafe()

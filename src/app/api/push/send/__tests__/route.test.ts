@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: vi.fn(() => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })),
+  unauthorizedResponse: vi.fn(
+    () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
+  ),
 }))
 vi.mock('@/infrastructure/push/sendPush', () => ({ sendPush: vi.fn() }))
 
@@ -14,7 +16,9 @@ const payload = { title: 'Gol!', body: 'Ceuta marca' }
 const makeRequest = () =>
   new Request('http://localhost/api/push/send', { method: 'POST', body: JSON.stringify(payload) })
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('POST /api/push/send', () => {
   it('returns 401 when not authenticated', async () => {

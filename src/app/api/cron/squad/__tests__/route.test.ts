@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/infrastructure/scrapers/squadScraper', () => ({ scrapeSquad: vi.fn() }))
-vi.mock('@/infrastructure/scrapers/officialSquadPhotoScraper', () => ({ scrapeOfficialSquadPhotos: vi.fn() }))
+vi.mock('@/infrastructure/scrapers/officialSquadPhotoScraper', () => ({
+  scrapeOfficialSquadPhotos: vi.fn(),
+}))
 vi.mock('@/infrastructure/supabase/SquadSupabaseRepository', () => ({
   upsertSquad: vi.fn(),
   overridePhotoUrlsByDorsal: vi.fn(),
@@ -18,14 +20,27 @@ vi.mock('@/infrastructure/cron/auth', () => ({
 
 import { scrapeSquad } from '@/infrastructure/scrapers/squadScraper'
 import { scrapeOfficialSquadPhotos } from '@/infrastructure/scrapers/officialSquadPhotoScraper'
-import { upsertSquad, overridePhotoUrlsByDorsal } from '@/infrastructure/supabase/SquadSupabaseRepository'
+import {
+  upsertSquad,
+  overridePhotoUrlsByDorsal,
+} from '@/infrastructure/supabase/SquadSupabaseRepository'
 import { backfillSquadPhotos } from '@/infrastructure/squad/backfillSquadPhotos'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { verifyCronRequest } from '@/infrastructure/cron/auth'
 import { alertCronProblem } from '@/infrastructure/cron/runCron'
 import { GET, POST } from '../route'
 
-const player = { dorsal: 9, name: 'Test', position: 'Delantero', positionGroup: 'Delanteros', nationality: 'ESP', height: null, weight: null, birthDate: null, photoUrl: null }
+const player = {
+  dorsal: 9,
+  name: 'Test',
+  position: 'Delantero',
+  positionGroup: 'Delanteros',
+  nationality: 'ESP',
+  height: null,
+  weight: null,
+  birthDate: null,
+  photoUrl: null,
+}
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -65,11 +80,13 @@ describe('cron/squad GET', () => {
 
     expect(res.status).toBe(200)
     expect(logCron).toHaveBeenCalledWith('squad', 'error', expect.any(Number), {
-      players: 1, photosBackfilled: 1, photosFailed: 2,
+      players: 1,
+      photosBackfilled: 1,
+      photosFailed: 2,
     })
   })
 
-  it('overrides photo_url by dorsal with photos scraped from the official site (club wants its own photos over LaLiga\'s)', async () => {
+  it("overrides photo_url by dorsal with photos scraped from the official site (club wants its own photos over LaLiga's)", async () => {
     vi.mocked(scrapeSquad).mockResolvedValue([player])
     vi.mocked(upsertSquad).mockResolvedValue(undefined)
     vi.mocked(scrapeOfficialSquadPhotos).mockResolvedValue([
@@ -98,7 +115,8 @@ describe('cron/squad GET', () => {
     const body = await res.json()
     expect(body.ok).toBe(true)
     expect(logCron).toHaveBeenCalledWith('squad', 'error', expect.any(Number), {
-      stage: 'official-photos', error: 'site down',
+      stage: 'official-photos',
+      error: 'site down',
     })
     expect(backfillSquadPhotos).toHaveBeenCalled()
   })
@@ -110,7 +128,12 @@ describe('cron/squad GET', () => {
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.count).toBe(0)
-    expect(logCron).toHaveBeenCalledWith('squad', 'success', expect.any(Number), expect.objectContaining({ players: 0 }))
+    expect(logCron).toHaveBeenCalledWith(
+      'squad',
+      'success',
+      expect.any(Number),
+      expect.objectContaining({ players: 0 })
+    )
     expect(alertCronProblem).toHaveBeenCalledWith('squad', 'empty', expect.any(String))
   })
 
@@ -118,8 +141,12 @@ describe('cron/squad GET', () => {
     vi.mocked(scrapeSquad).mockResolvedValue([player])
     vi.mocked(upsertSquad).mockRejectedValue(new Error('DB error'))
     vi.mocked(logCron).mockResolvedValue(undefined)
-    await expect(GET(new NextRequest('http://localhost/api/cron/squad'))).rejects.toThrow('DB error')
-    expect(logCron).toHaveBeenCalledWith('squad', 'error', expect.any(Number), { error: 'DB error' })
+    await expect(GET(new NextRequest('http://localhost/api/cron/squad'))).rejects.toThrow(
+      'DB error'
+    )
+    expect(logCron).toHaveBeenCalledWith('squad', 'error', expect.any(Number), {
+      error: 'DB error',
+    })
   })
 })
 

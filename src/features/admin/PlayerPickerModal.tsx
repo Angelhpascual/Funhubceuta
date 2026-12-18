@@ -71,7 +71,8 @@ export function PlayerPickerModal({
             <span className="text-[13px] font-extrabold uppercase tracking-[0.08em] font-display">
               Seleccionar jugador
             </span>
-            <button type="button"
+            <button
+              type="button"
               onClick={onClose}
               aria-label="Cerrar"
               className="size-11 -mr-3 text-[18px] text-ceuta-muted leading-none"
@@ -97,7 +98,8 @@ export function PlayerPickerModal({
             <div className="p-8 text-center text-ceuta-muted text-[13px]">Sin resultados</div>
           ) : (
             filtered.map((p) => (
-              <button type="button"
+              <button
+                type="button"
                 key={p.id}
                 onClick={() => onSelect(p)}
                 className="flex items-center gap-3 w-full px-4 py-3 bg-transparent border-none border-b border-ceuta-border cursor-pointer text-left"
@@ -112,7 +114,9 @@ export function PlayerPickerModal({
                       className="object-cover object-top"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-[20px]">👤</div>
+                    <div className="w-full h-full flex items-center justify-center text-[20px]">
+                      👤
+                    </div>
                   )}
                 </div>
                 <div>
@@ -120,7 +124,8 @@ export function PlayerPickerModal({
                     {p.name}
                   </div>
                   <div className="text-[11px] text-ceuta-muted mt-0.5">
-                    {p.position}{p.dorsal != null ? ` · #${p.dorsal}` : ''}
+                    {p.position}
+                    {p.dorsal != null ? ` · #${p.dorsal}` : ''}
                   </div>
                 </div>
               </button>

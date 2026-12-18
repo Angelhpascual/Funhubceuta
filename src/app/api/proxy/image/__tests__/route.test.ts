@@ -15,7 +15,9 @@ vi.mock('sharp', () => {
 import { GET } from '../route'
 import { NextRequest } from 'next/server'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 function makeRequest(url: string, accept = '') {
   return new NextRequest(`http://localhost/api/proxy/image?url=${encodeURIComponent(url)}`, {
@@ -63,15 +65,19 @@ describe('GET /api/proxy/image', () => {
 
   it('sets correct Content-Type from upstream', async () => {
     mockFetch(true, 'image/png')
-    const req = new NextRequest(`http://localhost/api/proxy/image?url=${encodeURIComponent('https://a.espncdn.com/photo.png')}`)
+    const req = new NextRequest(
+      `http://localhost/api/proxy/image?url=${encodeURIComponent('https://a.espncdn.com/photo.png')}`
+    )
     const res = await GET(req)
     expect(res.headers.get('Content-Type')).toBe('image/png')
   })
 
   it('does not follow a redirect to another site', async () => {
-    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(
-      new Response(null, { status: 302, headers: { Location: 'http://169.254.169.254/latest' } })
-    )
+    const fetchSpy = vi
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(
+        new Response(null, { status: 302, headers: { Location: 'http://169.254.169.254/latest' } })
+      )
     const res = await GET(makeRequest('https://a.espncdn.com/photo.jpg'))
     expect(res.status).toBe(502)
     expect(fetchSpy).toHaveBeenCalledTimes(1)
@@ -80,7 +86,9 @@ describe('GET /api/proxy/image', () => {
   it('follows a redirect within the allowed sites', async () => {
     vi.spyOn(global, 'fetch')
       .mockResolvedValueOnce(new Response(null, { status: 301, headers: { Location: '/new.jpg' } }))
-      .mockResolvedValueOnce(new Response(Buffer.from('img'), { headers: { 'Content-Type': 'image/jpeg' } }))
+      .mockResolvedValueOnce(
+        new Response(Buffer.from('img'), { headers: { 'Content-Type': 'image/jpeg' } })
+      )
     expect((await GET(makeRequest('https://a.espncdn.com/photo.jpg'))).status).toBe(200)
   })
 
@@ -88,7 +96,9 @@ describe('GET /api/proxy/image', () => {
     mockFetch(true, 'text/html')
     expect((await GET(makeRequest('https://a.espncdn.com/page'))).status).toBe(415)
     vi.spyOn(global, 'fetch').mockResolvedValue(
-      new Response('x', { headers: { 'Content-Type': 'image/png', 'Content-Length': String(50 * 1024 * 1024) } })
+      new Response('x', {
+        headers: { 'Content-Type': 'image/png', 'Content-Length': String(50 * 1024 * 1024) },
+      })
     )
     expect((await GET(makeRequest('https://a.espncdn.com/big.png'))).status).toBe(413)
   })

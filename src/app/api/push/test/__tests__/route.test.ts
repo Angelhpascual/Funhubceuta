@@ -16,8 +16,22 @@ import { deleteSubscription } from '@/infrastructure/supabase/PushSubscriptionsR
 import { GET } from '../route'
 
 const SUBS = [
-  { id: 1, endpoint: 'https://fcm.googleapis.com/sub1', p256dh: 'pk1', auth: 'a1', user_agent: 'Chrome/130', created_at: '2026-01-01T00:00:00Z' },
-  { id: 2, endpoint: 'https://web.push.apple.com/sub2', p256dh: 'pk2', auth: 'a2', user_agent: 'Safari/17', created_at: '2026-01-02T00:00:00Z' },
+  {
+    id: 1,
+    endpoint: 'https://fcm.googleapis.com/sub1',
+    p256dh: 'pk1',
+    auth: 'a1',
+    user_agent: 'Chrome/130',
+    created_at: '2026-01-01T00:00:00Z',
+  },
+  {
+    id: 2,
+    endpoint: 'https://web.push.apple.com/sub2',
+    p256dh: 'pk2',
+    auth: 'a2',
+    user_agent: 'Safari/17',
+    created_at: '2026-01-02T00:00:00Z',
+  },
 ]
 
 function makeReq(secret?: string) {

@@ -58,22 +58,25 @@ const VERSES = [
 export function AnthemPage({ onBack }: Props) {
   return (
     <div className="page">
-
       {/* ── HERO ── */}
       <div className="page-hero-full relative mt-2 overflow-hidden bg-ceuta-black px-[18px] pb-[52px] pt-[22px] text-white">
-        <div
-          className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px]"
-          style={{
-            background: 'repeating-linear-gradient(-45deg, white 0 14px, var(--black) 14px 28px)',
-            clipPath: 'polygon(60px 0, 100% 0, 100% 100%, 0 100%)',
-          }}
-        />
+        <div className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px] [background:repeating-linear-gradient(-45deg,_white_0_14px,_var(--black)_14px_28px)] [clip-path:polygon(60px_0,_100%_0,_100%_100%,_0_100%)]" />
         {/* Back button */}
-        <button type="button"
+        <button
+          type="button"
           onClick={onBack}
           className="relative mb-4 flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors active:bg-white/20"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="white"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M19 12H5M12 5l-7 7 7 7" />
           </svg>
         </button>
@@ -96,7 +99,6 @@ export function AnthemPage({ onBack }: Props) {
       <div className="flex flex-col gap-0 px-4 pb-10 pt-6">
         {VERSES.map((verse, vi) => (
           <div key={vi} className="mb-8">
-
             {verse.chorus ? (
               /* ── ESTRIBILLO ── */
               <div className="rounded-[14px] bg-ceuta-black px-5 py-5">
@@ -119,10 +121,7 @@ export function AnthemPage({ onBack }: Props) {
               <div className="border-l-2 border-ceuta-border pl-4">
                 <div className="flex flex-col gap-[10px]">
                   {verse.lines.map((line, li) => (
-                    <p
-                      key={li}
-                      className="font-body text-[17px] leading-[1.6] text-[var(--black)]"
-                    >
+                    <p key={li} className="font-body text-[17px] leading-[1.6] text-[var(--black)]">
                       {line}
                     </p>
                   ))}
@@ -141,7 +140,6 @@ export function AnthemPage({ onBack }: Props) {
           <div className="h-px flex-1 bg-ceuta-border" />
         </div>
       </div>
-
     </div>
   )
 }

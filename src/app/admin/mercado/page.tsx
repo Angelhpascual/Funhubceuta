@@ -26,7 +26,10 @@ export default function AdminMercadoPage() {
     setTransfers(data.transfers ?? [])
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- false positive: state only changes after an await
+    load()
+  }, [])
 
   async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -66,9 +69,14 @@ export default function AdminMercadoPage() {
 
   function handlePlayerPick(p: SquadPlayer) {
     const posMap: Record<string, string> = {
-      portero: 'POR', defensa: 'DEF', centrocampista: 'MED',
-      mediocentro: 'MED', delantero: 'DEL', extremo: 'DEL',
-      entrenador: 'ENT', 'segundo entrenador': 'ENT',
+      portero: 'POR',
+      defensa: 'DEF',
+      centrocampista: 'MED',
+      mediocentro: 'MED',
+      delantero: 'DEL',
+      extremo: 'DEL',
+      entrenador: 'ENT',
+      'segundo entrenador': 'ENT',
     }
     setForm((f) => ({
       ...f,
@@ -133,8 +141,14 @@ export default function AdminMercadoPage() {
     <div className="font-display min-h-screen">
       <AdminHero
         label="Gestión de contenido"
-        title={<>Mercado de <em className="not-italic text-ceuta-red">fichajes.</em></>}
-        badges={[{ color: 'var(--green)', label: 'Movimientos publicados', value: transfers.length }]}
+        title={
+          <>
+            Mercado de <em className="not-italic text-ceuta-red">fichajes.</em>
+          </>
+        }
+        badges={[
+          { dot: 'bg-[var(--green)]', label: 'Movimientos publicados', value: transfers.length },
+        ]}
       />
 
       <div className="max-w-[1240px] mx-auto px-4 md:px-8">
@@ -169,10 +183,7 @@ export default function AdminMercadoPage() {
       </div>
 
       {showPicker && (
-        <PlayerPickerModal
-          onSelect={handlePlayerPick}
-          onClose={() => setShowPicker(false)}
-        />
+        <PlayerPickerModal onSelect={handlePlayerPick} onClose={() => setShowPicker(false)} />
       )}
     </div>
   )

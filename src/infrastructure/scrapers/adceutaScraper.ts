@@ -30,7 +30,11 @@ async function fetchSchedule(): Promise<Record<string, unknown>[]> {
   // past fixtures here for a while after each matchday, omitting upcoming ones.
   // Only trust it if it actually contains an unplayed match; otherwise fall
   // through to the full-season scoreboard scan below.
-  const teamRes = await fetchWithTimeout(`${ESPN}/teams/${CEUTA_ID}/schedule`, { next: { revalidate: 0 } }, 15_000)
+  const teamRes = await fetchWithTimeout(
+    `${ESPN}/teams/${CEUTA_ID}/schedule`,
+    { next: { revalidate: 0 } },
+    15_000
+  )
   if (teamRes.ok) {
     const data = await teamRes.json()
     const events = (data.events ?? []) as Record<string, unknown>[]
@@ -96,8 +100,7 @@ function hasHomeAndAway(e: Record<string, unknown>): boolean {
   const comp = (e.competitions as Record<string, unknown>[] | undefined)?.[0]
   const competitors = (comp?.competitors ?? []) as Record<string, unknown>[]
   return (
-    competitors.some((c) => c.homeAway === 'home') &&
-    competitors.some((c) => c.homeAway === 'away')
+    competitors.some((c) => c.homeAway === 'home') && competitors.some((c) => c.homeAway === 'away')
   )
 }
 
@@ -112,7 +115,11 @@ function mapEventToMatch(e: Record<string, unknown>): ScrapedMatch {
     homeTeam: (home.team as Record<string, unknown>).displayName as string,
     awayTeam: (away.team as Record<string, unknown>).displayName as string,
     date: dateStr,
-    time: dateObj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }),
+    time: dateObj.toLocaleTimeString('es-ES', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Europe/Madrid',
+    }),
     weekday: weekdayOf(dateStr),
     isHome: ((home.team as Record<string, unknown>).id as string) === CEUTA_ID,
     ticketsUrl: null,
@@ -190,7 +197,11 @@ export async function scrapeRecentResults(limit = 10): Promise<ScrapedResult[]> 
         homeScore,
         awayScore,
         date: dateStr,
-        time: dateObj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }),
+        time: dateObj.toLocaleTimeString('es-ES', {
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'Europe/Madrid',
+        }),
         weekday: weekdayOf(dateStr),
         result,
         isHome,

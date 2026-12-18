@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { isAdminPassword } from '@/infrastructure/admin/auth'
-import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, createSessionToken } from '@/infrastructure/admin/sessionToken'
+import {
+  ADMIN_COOKIE,
+  ADMIN_SESSION_SECONDS,
+  createSessionToken,
+} from '@/infrastructure/admin/sessionToken'
 import { allowRequest, tooManyRequests } from '@/infrastructure/security/rateLimit'
 import { withApi } from '@/lib/apiError'
 

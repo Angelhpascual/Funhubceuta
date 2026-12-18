@@ -14,7 +14,9 @@ const mockFrom: ReturnType<typeof vi.fn> = (supabaseAdmin as any).__from
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockRpc: ReturnType<typeof vi.fn> = (supabaseAdmin as any).__rpc
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 // Each count query is `.from(table).select('*', {count:'exact', head:true})`
 function mockCountQuery(counts: Record<string, number>) {
@@ -63,10 +65,18 @@ describe('getAnalyticsData', () => {
 
   it('uses the growth data from the RPC when it succeeds', async () => {
     mockCountQuery({})
-    mockRpc.mockResolvedValue({ data: [{ month: '2026-08', subs: 5 }, { month: '2026-09', subs: 8 }] })
+    mockRpc.mockResolvedValue({
+      data: [
+        { month: '2026-08', subs: 5 },
+        { month: '2026-09', subs: 8 },
+      ],
+    })
 
     const result = await getAnalyticsData()
-    expect(result.growth).toEqual([{ month: '2026-08', subs: 5 }, { month: '2026-09', subs: 8 }])
+    expect(result.growth).toEqual([
+      { month: '2026-08', subs: 5 },
+      { month: '2026-09', subs: 8 },
+    ])
   })
 
   it('falls back to deriving growth from cron_logs when the RPC fails (regression: subscribers_by_month may not exist as a function)', async () => {

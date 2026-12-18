@@ -11,36 +11,63 @@ vi.mock('../adminClient', () => {
 
 import { supabase } from '../client'
 import { supabaseAdmin } from '../adminClient'
-import { getTransfers, createTransfer, updateTransfer, deleteTransfer } from '../TransfersRepository'
+import {
+  getTransfers,
+  createTransfer,
+  updateTransfer,
+  deleteTransfer,
+} from '../TransfersRepository'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockFrom: ReturnType<typeof vi.fn> = (supabase as any).__from
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockAdminFrom: ReturnType<typeof vi.fn> = (supabaseAdmin as any).__from
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 const rawRow = {
-  id: '1', name: 'Jugador', position: 'Delantero', type: 'in',
-  club_from: 'Club A', club_to: null, reliability: 2, photo_url: null,
-  notes: 'Rumor', created_at: '2026-01-01T00:00:00Z',
+  id: '1',
+  name: 'Jugador',
+  position: 'Delantero',
+  type: 'in',
+  club_from: 'Club A',
+  club_to: null,
+  reliability: 2,
+  photo_url: null,
+  notes: 'Rumor',
+  created_at: '2026-01-01T00:00:00Z',
 }
 
 const expected = {
-  id: '1', name: 'Jugador', position: 'Delantero', type: 'in',
-  clubFrom: 'Club A', clubTo: null, reliability: 2, photoUrl: null,
-  notes: 'Rumor', createdAt: '2026-01-01T00:00:00Z',
+  id: '1',
+  name: 'Jugador',
+  position: 'Delantero',
+  type: 'in',
+  clubFrom: 'Club A',
+  clubTo: null,
+  reliability: 2,
+  photoUrl: null,
+  notes: 'Rumor',
+  createdAt: '2026-01-01T00:00:00Z',
 }
 
 describe('getTransfers', () => {
   it('returns mapped transfers', async () => {
-    const chain = { select: vi.fn().mockReturnThis(), order: vi.fn().mockResolvedValue({ data: [rawRow], error: null }) }
+    const chain = {
+      select: vi.fn().mockReturnThis(),
+      order: vi.fn().mockResolvedValue({ data: [rawRow], error: null }),
+    }
     mockFrom.mockReturnValue(chain)
     expect(await getTransfers()).toEqual([expected])
   })
 
   it('returns empty array on error', async () => {
-    const chain = { select: vi.fn().mockReturnThis(), order: vi.fn().mockResolvedValue({ data: null, error: { message: 'DB error' } }) }
+    const chain = {
+      select: vi.fn().mockReturnThis(),
+      order: vi.fn().mockResolvedValue({ data: null, error: { message: 'DB error' } }),
+    }
     mockFrom.mockReturnValue(chain)
     expect(await getTransfers()).toEqual([])
   })
@@ -55,8 +82,14 @@ describe('createTransfer', () => {
     }
     mockAdminFrom.mockReturnValue(chain)
     const result = await createTransfer({
-      name: 'Jugador', position: 'Delantero', type: 'in',
-      clubFrom: 'Club A', clubTo: null, reliability: 2, photoUrl: null, notes: 'Rumor',
+      name: 'Jugador',
+      position: 'Delantero',
+      type: 'in',
+      clubFrom: 'Club A',
+      clubTo: null,
+      reliability: 2,
+      photoUrl: null,
+      notes: 'Rumor',
     })
     expect(result).toEqual(expected)
   })
@@ -68,7 +101,18 @@ describe('createTransfer', () => {
       single: vi.fn().mockResolvedValue({ data: null, error: { message: 'fail' } }),
     }
     mockAdminFrom.mockReturnValue(chain)
-    expect(await createTransfer({ name: 'X', position: 'F', type: 'out', clubFrom: null, clubTo: null, reliability: 1, photoUrl: null, notes: null })).toBeNull()
+    expect(
+      await createTransfer({
+        name: 'X',
+        position: 'F',
+        type: 'out',
+        clubFrom: null,
+        clubTo: null,
+        reliability: 1,
+        photoUrl: null,
+        notes: null,
+      })
+    ).toBeNull()
   })
 })
 

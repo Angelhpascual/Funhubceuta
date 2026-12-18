@@ -1,5 +1,8 @@
 import webpush from 'web-push'
-import { getAllSubscriptions, deleteSubscription } from '@/infrastructure/supabase/PushSubscriptionsRepository'
+import {
+  getAllSubscriptions,
+  deleteSubscription,
+} from '@/infrastructure/supabase/PushSubscriptionsRepository'
 import { getAppEnv } from '@/lib/appEnv'
 
 export interface PushPayload {
@@ -59,7 +62,9 @@ export async function sendPushDev(payload: PushPayload): Promise<{ sent: number;
 // ?test=true&secret=...) that are already gated by a secret, so they're
 // allowed to bypass the production-only restriction of sendPush() above.
 // Only ever reaches admin-marked subscriptions, never real fans.
-export async function sendPushAdminOnly(payload: PushPayload): Promise<{ sent: number; total: number }> {
+export async function sendPushAdminOnly(
+  payload: PushPayload
+): Promise<{ sent: number; total: number }> {
   const environment = getAppEnv()
   return sendPushToEnvironment(payload, environment, true)
 }

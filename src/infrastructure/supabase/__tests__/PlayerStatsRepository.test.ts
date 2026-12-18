@@ -7,15 +7,30 @@ import { supabase } from '../client'
 import { supabaseAdmin } from '../adminClient'
 import { upsertPlayerStats, fetchLeadersBySeason, PlayerStatRow } from '../PlayerStatsRepository'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 function makeRow(overrides: Partial<PlayerStatRow> = {}): PlayerStatRow {
   return {
-    espn_id: '12345', season: '2025-2026', name: 'Test Player', short_name: 'T. Player',
-    position: 'Forward', position_group: 'Delanteros', photo_url: null,
-    appearances: 20, goals: 5, assists: 3, shots: 40, shots_on_target: 15,
-    yellow_cards: 2, red_cards: 0, saves: 0, goals_conceded: 0,
-    updated_at: '2026-01-01T00:00:00Z', ...overrides,
+    espn_id: '12345',
+    season: '2025-2026',
+    name: 'Test Player',
+    short_name: 'T. Player',
+    position: 'Forward',
+    position_group: 'Delanteros',
+    photo_url: null,
+    appearances: 20,
+    goals: 5,
+    assists: 3,
+    shots: 40,
+    shots_on_target: 15,
+    yellow_cards: 2,
+    red_cards: 0,
+    saves: 0,
+    goals_conceded: 0,
+    updated_at: '2026-01-01T00:00:00Z',
+    ...overrides,
   }
 }
 
@@ -27,9 +42,22 @@ function mockTables(playerStats: unknown[], squad: unknown[]) {
 }
 
 describe('fetchLeadersBySeason', () => {
-  it('prefers the squad photo over player_stats\' ESPN headshot when both are present (regression: ESPN\'s photo used to win, so the leaderboard kept showing it even after the squad photo changed)', async () => {
+  it("prefers the squad photo over player_stats' ESPN headshot when both are present (regression: ESPN's photo used to win, so the leaderboard kept showing it even after the squad photo changed)", async () => {
     mockTables(
-      [{ name: 'Jordi Escobar', photo_url: 'https://espn.com/old.png', appearances: 10, goals: 5, assists: 0, shots: 0, shots_on_target: 0, saves: 0, yellow_cards: 0, red_cards: 0 }],
+      [
+        {
+          name: 'Jordi Escobar',
+          photo_url: 'https://espn.com/old.png',
+          appearances: 10,
+          goals: 5,
+          assists: 0,
+          shots: 0,
+          shots_on_target: 0,
+          saves: 0,
+          yellow_cards: 0,
+          red_cards: 0,
+        },
+      ],
       [{ name: 'Jordi Escobar', photo_url: 'https://adceutafc.com/official.webp' }]
     )
 
@@ -40,7 +68,20 @@ describe('fetchLeadersBySeason', () => {
 
   it('falls back to the ESPN photo when no squad player matches by name', async () => {
     mockTables(
-      [{ name: 'Jordi Escobar', photo_url: 'https://espn.com/old.png', appearances: 10, goals: 5, assists: 0, shots: 0, shots_on_target: 0, saves: 0, yellow_cards: 0, red_cards: 0 }],
+      [
+        {
+          name: 'Jordi Escobar',
+          photo_url: 'https://espn.com/old.png',
+          appearances: 10,
+          goals: 5,
+          assists: 0,
+          shots: 0,
+          shots_on_target: 0,
+          saves: 0,
+          yellow_cards: 0,
+          red_cards: 0,
+        },
+      ],
       [{ name: 'Someone Else', photo_url: 'https://adceutafc.com/other.webp' }]
     )
 

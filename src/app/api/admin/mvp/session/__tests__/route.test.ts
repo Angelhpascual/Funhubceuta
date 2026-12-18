@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/infrastructure/supabase/MvpRepository', () => ({
   createMvpSession: vi.fn(),
@@ -13,11 +14,18 @@ vi.mock('@/infrastructure/supabase/MvpRepository', () => ({
 vi.mock('@/infrastructure/supabase/adminClient', () => ({
   supabaseAdmin: { from: vi.fn() },
 }))
-vi.mock('@/infrastructure/push/sendPush', () => ({ sendPush: vi.fn().mockResolvedValue({ sent: 0, total: 0 }) }))
+vi.mock('@/infrastructure/push/sendPush', () => ({
+  sendPush: vi.fn().mockResolvedValue({ sent: 0, total: 0 }),
+}))
 vi.mock('@/infrastructure/supabase/logCron', () => ({ logCron: vi.fn() }))
 
 import { checkAdminAuth } from '@/infrastructure/admin/auth'
-import { createMvpSession, openMvpSession, closeMvpSession, deleteMvpSession } from '@/infrastructure/supabase/MvpRepository'
+import {
+  createMvpSession,
+  openMvpSession,
+  closeMvpSession,
+  deleteMvpSession,
+} from '@/infrastructure/supabase/MvpRepository'
 import { supabaseAdmin } from '@/infrastructure/supabase/adminClient'
 import { sendPush } from '@/infrastructure/push/sendPush'
 import { logCron } from '@/infrastructure/supabase/logCron'
@@ -83,8 +91,12 @@ describe('PATCH /api/admin/mvp/session', () => {
 
   it('opens session', async () => {
     vi.mocked(openMvpSession).mockResolvedValue({ error: null })
-    const maybeSingle = vi.fn().mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
-    vi.mocked(supabaseAdmin.from).mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }) } as never)
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
+    vi.mocked(supabaseAdmin.from).mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }),
+    } as never)
 
     const res = await PATCH(makeReq('PATCH', { sessionId: 's1', action: 'open' }))
     expect(res.status).toBe(200)
@@ -93,8 +105,12 @@ describe('PATCH /api/admin/mvp/session', () => {
 
   it('surfaces the push delivery result in the response', async () => {
     vi.mocked(openMvpSession).mockResolvedValue({ error: null })
-    const maybeSingle = vi.fn().mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
-    vi.mocked(supabaseAdmin.from).mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }) } as never)
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
+    vi.mocked(supabaseAdmin.from).mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }),
+    } as never)
     vi.mocked(sendPush).mockResolvedValue({ sent: 3, total: 3 })
 
     const res = await PATCH(makeReq('PATCH', { sessionId: 's1', action: 'open' }))
@@ -105,8 +121,12 @@ describe('PATCH /api/admin/mvp/session', () => {
 
   it('sends a push notifying fans that MVP voting is open (regression: no coverage previously)', async () => {
     vi.mocked(openMvpSession).mockResolvedValue({ error: null })
-    const maybeSingle = vi.fn().mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
-    vi.mocked(supabaseAdmin.from).mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }) } as never)
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
+    vi.mocked(supabaseAdmin.from).mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }),
+    } as never)
 
     await PATCH(makeReq('PATCH', { sessionId: 's1', action: 'open' }))
 
@@ -120,8 +140,12 @@ describe('PATCH /api/admin/mvp/session', () => {
 
   it('falls back to match_label alone in the push body when there is no jornada', async () => {
     vi.mocked(openMvpSession).mockResolvedValue({ error: null })
-    const maybeSingle = vi.fn().mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: null } })
-    vi.mocked(supabaseAdmin.from).mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }) } as never)
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: null } })
+    vi.mocked(supabaseAdmin.from).mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }),
+    } as never)
 
     await PATCH(makeReq('PATCH', { sessionId: 's1', action: 'open' }))
 
@@ -130,8 +154,12 @@ describe('PATCH /api/admin/mvp/session', () => {
 
   it('still opens the session even if the push fails (best-effort), and now logs it instead of swallowing it silently (regression: this used to be a fire-and-forget .catch(() => {}) with no logging at all)', async () => {
     vi.mocked(openMvpSession).mockResolvedValue({ error: null })
-    const maybeSingle = vi.fn().mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
-    vi.mocked(supabaseAdmin.from).mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }) } as never)
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
+    vi.mocked(supabaseAdmin.from).mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }),
+    } as never)
     vi.mocked(sendPush).mockRejectedValue(new Error('push service down'))
 
     const res = await PATCH(makeReq('PATCH', { sessionId: 's1', action: 'open' }))
@@ -139,7 +167,12 @@ describe('PATCH /api/admin/mvp/session', () => {
 
     expect(res.status).toBe(200)
     expect(body.push).toEqual({ error: 'Error: push service down' })
-    expect(logCron).toHaveBeenCalledWith('mvp-session', 'error', 0, expect.objectContaining({ stage: 'sendPush' }))
+    expect(logCron).toHaveBeenCalledWith(
+      'mvp-session',
+      'error',
+      0,
+      expect.objectContaining({ stage: 'sendPush' })
+    )
   })
 
   it('closes session', async () => {

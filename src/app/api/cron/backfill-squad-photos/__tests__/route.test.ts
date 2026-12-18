@@ -16,7 +16,10 @@ vi.mock('@/infrastructure/storage/imageUploader', () => ({
   PLAYER_BUCKET: 'player-photos',
 }))
 
-import { getPlayersWithExternalPhotos, updatePlayerPhotoUrl } from '@/infrastructure/supabase/SquadSupabaseRepository'
+import {
+  getPlayersWithExternalPhotos,
+  updatePlayerPhotoUrl,
+} from '@/infrastructure/supabase/SquadSupabaseRepository'
 import { downloadAndUploadImage } from '@/infrastructure/storage/imageUploader'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { verifyCronRequest } from '@/infrastructure/cron/auth'
@@ -41,7 +44,9 @@ describe('GET /api/cron/backfill-squad-photos', () => {
   })
 
   it('returns ok with zero pending when no players to process', async () => {
-    const res = await GET(new NextRequest('http://localhost/api/cron/backfill-squad-photos?secret=test-secret'))
+    const res = await GET(
+      new NextRequest('http://localhost/api/cron/backfill-squad-photos?secret=test-secret')
+    )
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.ok).toBe(true)
@@ -55,9 +60,13 @@ describe('GET /api/cron/backfill-squad-photos', () => {
       { id: 'p2', photo_url: 'https://assets.laliga.com/p2.png' },
     ]
     vi.mocked(getPlayersWithExternalPhotos).mockResolvedValue(players)
-    vi.mocked(downloadAndUploadImage).mockResolvedValue('https://onguesyapdtatsadsxmc.supabase.co/storage/v1/object/public/player-photos/players/p1.webp')
+    vi.mocked(downloadAndUploadImage).mockResolvedValue(
+      'https://onguesyapdtatsadsxmc.supabase.co/storage/v1/object/public/player-photos/players/p1.webp'
+    )
 
-    const res = await GET(new NextRequest('http://localhost/api/cron/backfill-squad-photos?secret=test-secret'))
+    const res = await GET(
+      new NextRequest('http://localhost/api/cron/backfill-squad-photos?secret=test-secret')
+    )
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.optimized).toBe(2)
@@ -71,7 +80,9 @@ describe('GET /api/cron/backfill-squad-photos', () => {
     ])
     vi.mocked(downloadAndUploadImage).mockResolvedValue(null)
 
-    const res = await GET(new NextRequest('http://localhost/api/cron/backfill-squad-photos?secret=test-secret'))
+    const res = await GET(
+      new NextRequest('http://localhost/api/cron/backfill-squad-photos?secret=test-secret')
+    )
     const body = await res.json()
     expect(body.failed).toBe(1)
     expect(body.optimized).toBe(0)

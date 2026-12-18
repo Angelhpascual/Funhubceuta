@@ -3,9 +3,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 vi.mock('../adminClient', () => ({ supabaseAdmin: { from: vi.fn() } }))
 
 import { supabaseAdmin } from '../adminClient'
-import { getAllSubscriptions, upsertSubscription, deleteSubscription } from '../PushSubscriptionsRepository'
+import {
+  getAllSubscriptions,
+  upsertSubscription,
+  deleteSubscription,
+} from '../PushSubscriptionsRepository'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('getAllSubscriptions', () => {
   function mockChain(data: unknown) {
@@ -16,12 +22,14 @@ describe('getAllSubscriptions', () => {
     // Make eq itself also thenable so it resolves when not chained further
     eq.mockReturnValue({ eq: eqFinal })
     const eqResolve = vi.fn().mockImplementation(() => ({ eq: eqFinal }))
-    const selectResult = { eq: eqResolve }
     eqResolve.mockReturnValue({ eq: eqFinal, ...{ then: undefined } })
     // Simpler: make every eq in chain resolve data
     const buildChain = (): Record<string, unknown> => {
       const chain: Record<string, unknown> = {}
-      chain['eq'] = vi.fn().mockImplementation(() => ({ ...buildChain(), ...{ then: (r: (v: unknown) => unknown) => Promise.resolve({ data }).then(r) } }))
+      chain['eq'] = vi.fn().mockImplementation(() => ({
+        ...buildChain(),
+        ...{ then: (r: (v: unknown) => unknown) => Promise.resolve({ data }).then(r) },
+      }))
       return chain
     }
     const chain = buildChain()
@@ -90,7 +98,12 @@ describe('upsertSubscription', () => {
     const upsertMock = vi.fn().mockResolvedValue({})
     vi.mocked(supabaseAdmin.from).mockReturnValue({ upsert: upsertMock } as never)
 
-    await upsertSubscription({ endpoint: 'https://push.example.com/1', p256dh: 'abc', auth: 'xyz', environment: 'development' })
+    await upsertSubscription({
+      endpoint: 'https://push.example.com/1',
+      p256dh: 'abc',
+      auth: 'xyz',
+      environment: 'development',
+    })
 
     expect(upsertMock).toHaveBeenCalledWith(
       expect.objectContaining({ environment: 'development' }),

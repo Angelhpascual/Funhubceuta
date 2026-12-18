@@ -1,11 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import { ESPN_BASE as ESPN } from '@/lib/constants'
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { sendPush } from '@/infrastructure/push/sendPush'
 import { MSG } from '../live/messages'
-import { findCeutaEvent, parseMatchCore, resolveMatchState } from '@/infrastructure/espn/parseLiveMatch'
+import {
+  findCeutaEvent,
+  parseMatchCore,
+  resolveMatchState,
+} from '@/infrastructure/espn/parseLiveMatch'
 import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupabaseRepository'
 import { madridDateString } from '@/lib/madridTime'
 import { getConfig, setConfig } from '@/infrastructure/supabase/AppConfigRepository'
@@ -86,7 +90,10 @@ async function runMatchDay() {
     }
     const sent = await sendMatchDayPush(match)
     if (match && sent > 0) await setConfig(sentKey, new Date().toISOString())
-    await logCron('match-day', 'success', Date.now() - t0, { match: match ? 'found' : 'none', sent })
+    await logCron('match-day', 'success', Date.now() - t0, {
+      match: match ? 'found' : 'none',
+      sent,
+    })
     return { match: match ? 'found' : 'none', sent }
   } catch (err) {
     await logCron('match-day', 'error', Date.now() - t0, { error: String(err) })
@@ -101,7 +108,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true, ...result })
 }
 
-export async function GET(req: NextRequest) {
+export async function GET(_request: Request) {
   if (process.env.NODE_ENV === 'production') {
     return NextResponse.json({ error: 'Use POST in production' }, { status: 405 })
   }

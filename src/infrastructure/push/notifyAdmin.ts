@@ -1,7 +1,13 @@
 import webpush from 'web-push'
-import { getAllSubscriptions, deleteSubscription } from '@/infrastructure/supabase/PushSubscriptionsRepository'
+import {
+  getAllSubscriptions,
+  deleteSubscription,
+} from '@/infrastructure/supabase/PushSubscriptionsRepository'
 
-export async function notifyAdmin(title: string, body: string): Promise<{ sent: number; total: number }> {
+export async function notifyAdmin(
+  title: string,
+  body: string
+): Promise<{ sent: number; total: number }> {
   webpush.setVapidDetails(
     process.env.VAPID_CONTACT ?? 'mailto:angelhpascual@gmail.com',
     process.env.VAPID_PUBLIC_KEY!,

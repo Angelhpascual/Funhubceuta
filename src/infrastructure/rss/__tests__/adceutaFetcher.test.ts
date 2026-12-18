@@ -70,7 +70,10 @@ describe('fetchAdceutaOfficialNews', () => {
       'fetch',
       vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve([makeWPPost({ date: '2026-05-25T09:00:00', date_gmt: '2026-05-25T09:00:00' })]),
+        json: () =>
+          Promise.resolve([
+            makeWPPost({ date: '2026-05-25T09:00:00', date_gmt: '2026-05-25T09:00:00' }),
+          ]),
       })
     )
 

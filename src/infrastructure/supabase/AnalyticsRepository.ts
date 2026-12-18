@@ -20,7 +20,10 @@ export async function getAnalyticsData(): Promise<AnalyticsData> {
     supabaseAdmin.from('mvp_votes').select('*', { count: 'exact', head: true }),
     supabaseAdmin.from('prediction_votes').select('*', { count: 'exact', head: true }),
     supabaseAdmin.from('news').select('*', { count: 'exact', head: true }),
-    supabaseAdmin.rpc('subscribers_by_month').then((r) => r, () => ({ data: null })),
+    supabaseAdmin.rpc('subscribers_by_month').then(
+      (r) => r,
+      () => ({ data: null })
+    ),
   ])
 
   let growth: { month: string; subs: number }[] = growthRaw ?? []

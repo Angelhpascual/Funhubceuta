@@ -5,10 +5,15 @@ vi.mock('@/infrastructure/supabase/PredictionRepository', () => ({
   getUserPrediction: vi.fn(),
 }))
 
-import { getActivePredictionSession, getUserPrediction } from '@/infrastructure/supabase/PredictionRepository'
+import {
+  getActivePredictionSession,
+  getUserPrediction,
+} from '@/infrastructure/supabase/PredictionRepository'
 import { GET } from '../route'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('GET /api/predictions/active', () => {
   it('returns null session when no active session', async () => {
@@ -32,7 +37,9 @@ describe('GET /api/predictions/active', () => {
     vi.mocked(getActivePredictionSession).mockResolvedValue(session)
     vi.mocked(getUserPrediction).mockResolvedValue(mine)
 
-    const req = new Request('http://localhost/api/predictions/active', { headers: { 'x-fingerprint': 'fingerprint1' } })
+    const req = new Request('http://localhost/api/predictions/active', {
+      headers: { 'x-fingerprint': 'fingerprint1' },
+    })
     const res = await GET(req)
     const body = await res.json()
     expect(body.session).toEqual(session)

@@ -5,7 +5,8 @@ vi.mock('@/infrastructure/supabase/adminClient', () => ({
 }))
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 
 import { supabaseAdmin } from '@/infrastructure/supabase/adminClient'

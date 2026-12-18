@@ -19,10 +19,17 @@ export const POST = withApi(async (request: Request) => {
 
   const { matchLabel, candidates, matchMeta } = await request.json()
   if (!matchLabel || !Array.isArray(candidates) || candidates.length < 2) {
-    return NextResponse.json({ error: 'matchLabel and at least 2 candidates required' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'matchLabel and at least 2 candidates required' },
+      { status: 400 }
+    )
   }
 
-  const { data, error } = await createMvpSession(matchLabel, candidates as MvpCandidate[], matchMeta as MvpMatchMeta | undefined)
+  const { data, error } = await createMvpSession(
+    matchLabel,
+    candidates as MvpCandidate[],
+    matchMeta as MvpMatchMeta | undefined
+  )
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ session: data })
 })
@@ -57,7 +64,7 @@ export const PATCH = withApi(async (request: Request) => {
         title: '⭐ Vota al MVP del partido',
         body: session?.jornada
           ? `${session.match_label} · ${session.jornada}`
-          : session?.match_label ?? 'Votación abierta',
+          : (session?.match_label ?? 'Votación abierta'),
         tag: 'mvp',
         url: '/',
       })

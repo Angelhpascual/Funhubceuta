@@ -8,7 +8,9 @@ vi.mock('@/infrastructure/supabase/MvpRepository', () => ({
 import { getActiveMvpSession, getMvpVoteTallies } from '@/infrastructure/supabase/MvpRepository'
 import { GET } from '../route'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('GET /api/mvp/active', () => {
   it('returns null session when none active', async () => {

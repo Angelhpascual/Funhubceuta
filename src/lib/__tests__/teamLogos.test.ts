@@ -16,7 +16,7 @@ describe('getLocalLogo', () => {
     expect(getLocalLogo('CD Badajoz')).toBe('/logos/badajoz.webp')
   })
 
-  it('falls back for players\' career-history clubs missing a logo from ESPN (regression)', () => {
+  it("falls back for players' career-history clubs missing a logo from ESPN (regression)", () => {
     // These clubs come back with logo: null from ESPN's career scrape — the
     // local fallback is what actually shows a crest in the player page.
     expect(getLocalLogo('Villanovense')).toBe('/logos/villanovense.webp')

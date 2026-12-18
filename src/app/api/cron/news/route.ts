@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import { RSS_SOURCES } from '@/infrastructure/rss/sources'
@@ -7,11 +7,16 @@ import { fetchAdceutaOfficialNews } from '@/infrastructure/rss/adceutaFetcher'
 import { fetchCeutaDeportiva } from '@/infrastructure/rss/ceutadeportivaFetcher'
 import { fetchOgImage } from '@/infrastructure/rss/fetchOgImage'
 import { NewsSupabaseRepository } from '@/infrastructure/supabase/NewsSupabaseRepository'
-import { sendNewsNotification } from '@/infrastructure/push/sendNewsNotification'
 import { notifyAdmin } from '@/infrastructure/push/notifyAdmin'
-import { runCron, alertCronProblem } from '@/infrastructure/cron/runCron'
-import { logCron, logNotification } from '@/infrastructure/supabase/logCron'
-import { getRecentNotifTitles, getQueuedTitles, getDiscardedTitles, markNotifyQueued, getSubscriberCount } from '@/infrastructure/supabase/NotificationRepository'
+import { runCron } from '@/infrastructure/cron/runCron'
+import { logCron } from '@/infrastructure/supabase/logCron'
+import {
+  getRecentNotifTitles,
+  getQueuedTitles,
+  getDiscardedTitles,
+  markNotifyQueued,
+  getSubscriberCount,
+} from '@/infrastructure/supabase/NotificationRepository'
 import { withApi } from '@/lib/apiError'
 import { stripAccents } from '@/lib/stripAccents'
 import {
@@ -67,7 +72,9 @@ function isRecent(publishedAt: string | null): boolean {
   return Date.now() - new Date(publishedAt).getTime() < MAX_ARTICLE_AGE_MS
 }
 
-async function storeArticleImage(article: ParsedArticle): Promise<{ ok: boolean; failed: boolean }> {
+async function storeArticleImage(
+  article: ParsedArticle
+): Promise<{ ok: boolean; failed: boolean }> {
   if (!article.imageUrl || isStoredNewsImage(article.imageUrl)) return { ok: false, failed: false }
 
   const storedUrl = await downloadAndUploadImage(
@@ -79,28 +86,6 @@ async function storeArticleImage(article: ParsedArticle): Promise<{ ok: boolean;
   article.imageUrl = storedUrl
   await repo.updateImageUrl(article.externalId, storedUrl)
   return { ok: true, failed: false }
-}
-
-async function backfillLatestRemoteImages(limit = 20): Promise<number> {
-  const rows = await repo.getLatestRowsWithImages(limit)
-  let optimized = 0
-
-  await Promise.all(
-    rows
-      .filter((row) => !isStoredNewsImage(row.imageUrl))
-      .slice(0, 6)
-      .map(async (row) => {
-        const storedUrl = await downloadAndUploadImage(
-          row.imageUrl,
-          newsImageFilename(row.source, row.externalId)
-        )
-        if (!storedUrl) return
-        await repo.updateImageUrlById(row.id, storedUrl)
-        optimized += 1
-      })
-  )
-
-  return optimized
 }
 
 async function syncNews() {
@@ -134,7 +119,9 @@ async function syncNews() {
   })
 
   if (results.every((r) => r.status === 'rejected')) {
-    throw new Error(`Ninguna fuente de noticias respondió: ${String((results[0] as PromiseRejectedResult).reason)}`)
+    throw new Error(
+      `Ninguna fuente de noticias respondió: ${String((results[0] as PromiseRejectedResult).reason)}`
+    )
   }
 
   // Enrich new articles without images by fetching og:image
@@ -152,7 +139,11 @@ async function syncNews() {
 
   const articlesWithImages = allNew.filter((a) => a.imageUrl)
   const imageStoreResults = await Promise.all(
-    articlesWithImages.map(async (a) => ({ title: a.title, url: a.url, ...(await storeArticleImage(a)) }))
+    articlesWithImages.map(async (a) => ({
+      title: a.title,
+      url: a.url,
+      ...(await storeArticleImage(a)),
+    }))
   )
   const optimizedNewImages = imageStoreResults.filter((r) => r.ok).length
   const imageErrors = imageStoreResults
@@ -172,7 +163,7 @@ async function syncNews() {
 
   // Sort by priority so admin sees the most relevant first
   const recentNewSorted = pickMostRelevant(recentNew)
-    ? [pickMostRelevant(recentNew)!, ...recentNew.filter(a => a !== pickMostRelevant(recentNew))]
+    ? [pickMostRelevant(recentNew)!, ...recentNew.filter((a) => a !== pickMostRelevant(recentNew))]
     : recentNew
 
   const SIX_HOURS_AGO = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()
@@ -182,10 +173,26 @@ async function syncNews() {
     getDiscardedTitles(),
   ])
 
-  const STOPWORDS = new Set(['ceuta', 'para', 'como', 'pero', 'este', 'esta', 'desde', 'hasta', 'sobre', 'entre', 'todos', 'tiene', 'tras'])
+  const STOPWORDS = new Set([
+    'ceuta',
+    'para',
+    'como',
+    'pero',
+    'este',
+    'esta',
+    'desde',
+    'hasta',
+    'sobre',
+    'entre',
+    'todos',
+    'tiene',
+    'tras',
+  ])
   const keywords = (s: string): Set<string> => {
-    const words = stripAccents(s.toLowerCase()).replace(/[^a-z0-9\s]/g, '').split(/\s+/)
-    return new Set(words.filter(w => w.length > 4 && !STOPWORDS.has(w)))
+    const words = stripAccents(s.toLowerCase())
+      .replace(/[^a-z0-9\s]/g, '')
+      .split(/\s+/)
+    return new Set(words.filter((w) => w.length > 4 && !STOPWORDS.has(w)))
   }
   const isDuplicate = (title: string, existing: string[]): boolean =>
     existing.some((t) => {
@@ -210,10 +217,11 @@ async function syncNews() {
 
   let adminNotified: { sent: number; total: number } | { error: string } | null = null
   if (newlyQueued > 0) {
-    const msg = newlyQueued === 1
-      ? recentNewSorted[0].title
-      : `${newlyQueued} noticias nuevas para revisar`
-    adminNotified = await notifyAdmin('📬 Noticia pendiente', msg).catch((err) => ({ error: String(err) }))
+    const msg =
+      newlyQueued === 1 ? recentNewSorted[0].title : `${newlyQueued} noticias nuevas para revisar`
+    adminNotified = await notifyAdmin('📬 Noticia pendiente', msg).catch((err) => ({
+      error: String(err),
+    }))
   }
 
   // Get current subscriber count for the log
@@ -238,7 +246,10 @@ async function syncNews() {
     summary,
   })
 
-  if (allNew.length > 0) { revalidatePath('/'); revalidatePath('/noticias') }
+  if (allNew.length > 0) {
+    revalidatePath('/')
+    revalidatePath('/noticias')
+  }
 
   return { summary, queued: newlyQueued > 0 ? newlyQueued : null }
 }

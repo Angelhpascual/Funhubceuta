@@ -48,9 +48,7 @@ function PlayerDot({ player }: { player: LineupPlayer }) {
           {player.jersey}
         </span>
       </div>
-      <span
-        className="player-dot__name truncate text-center font-display font-black uppercase tracking-wide text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.8)]"
-      >
+      <span className="player-dot__name truncate text-center font-display font-black uppercase tracking-wide text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.8)]">
         {displayName}
       </span>
     </div>
@@ -73,13 +71,7 @@ const EVENT_LABEL: Record<MatchEvent['type'], string> = {
 function SectionHeader({ title }: { title: string }) {
   return (
     <div className="relative overflow-hidden bg-ceuta-black px-4 py-3">
-      <div
-        className="pointer-events-none absolute bottom-0 right-0 top-0 w-[60px]"
-        style={{
-          background: 'repeating-linear-gradient(-45deg, white 0 7px, var(--black) 7px 14px)',
-          clipPath: 'polygon(20px 0, 100% 0, 100% 100%, 0 100%)',
-        }}
-      />
+      <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-[60px] [background:repeating-linear-gradient(-45deg,_white_0_7px,_var(--black)_7px_14px)] [clip-path:polygon(20px_0,_100%_0,_100%_100%,_0_100%)]" />
       <div className="flex items-center gap-1.5">
         <div className="h-0.5 w-3 bg-ceuta-red" />
         <span className="font-display text-[9px] font-bold uppercase tracking-[0.14em] text-ceuta-red">
@@ -111,18 +103,9 @@ export function LineupField({ lineup }: { lineup: MatchLineup }) {
           </span>
         </div>
 
-        <div
-          className="relative overflow-hidden rounded-[16px] bg-[#1a7a1a] aspect-[100/160]"
-          style={{ containerType: 'inline-size' }}
-        >
+        <div className="relative overflow-hidden rounded-[16px] bg-[#1a7a1a] aspect-[100/160] [container-type:inline-size]">
           {/* base grass */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'repeating-linear-gradient(180deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 22px, transparent 22px, transparent 44px)',
-            }}
-          />
+          <div className="absolute inset-0 [background:repeating-linear-gradient(180deg,_rgba(0,0,0,0.06)_0px,_rgba(0,0,0,0.06)_22px,_transparent_22px,_transparent_44px)]" />
 
           {/* pitch lines SVG */}
           <svg
@@ -220,9 +203,7 @@ export function LineupField({ lineup }: { lineup: MatchLineup }) {
           </svg>
 
           {/* players */}
-          <div
-            className="absolute inset-0 z-10 flex flex-col justify-around px-3 py-5"
-          >
+          <div className="absolute inset-0 z-10 flex flex-col justify-around px-3 py-5">
             {rows.map((row, ri) => (
               <div key={ri} className="flex items-center justify-around">
                 {row.map((player, pi) => (

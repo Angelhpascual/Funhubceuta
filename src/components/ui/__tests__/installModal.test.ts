@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 
 // Logic mirrored from InstallModal.tsx
 
@@ -46,7 +46,9 @@ describe('detectPlatform', () => {
   })
 
   it('detecta desktop en Chrome Mac', () => {
-    expect(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/126')).toBe('desktop')
+    expect(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/126')).toBe(
+      'desktop'
+    )
   })
 
   it('es case-insensitive para iPhone', () => {
@@ -87,7 +89,9 @@ describe('dismiss vs snooze', () => {
   it('dismiss solo cierra el modal sin tocar el storage', () => {
     const storage = new Map<string, string>()
     let visible = true
-    dismiss((v) => { visible = v })
+    dismiss((v) => {
+      visible = v
+    })
     expect(visible).toBe(false)
     expect(storage.has('install_snoozed')).toBe(false)
   })
@@ -96,7 +100,9 @@ describe('dismiss vs snooze', () => {
     const storage = new Map<string, string>()
     let visible = true
     const before = Date.now()
-    snooze((v) => { visible = v }, storage)
+    snooze((v) => {
+      visible = v
+    }, storage)
     const after = Date.now()
     expect(visible).toBe(false)
     const snoozedUntil = parseInt(storage.get('install_snoozed')!)

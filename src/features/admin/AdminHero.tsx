@@ -1,5 +1,6 @@
 interface Badge {
-  color: string
+  /** Tailwind background class for the dot, e.g. 'bg-[var(--green)]'. */
+  dot: string
   label: string
   value: React.ReactNode
 }
@@ -13,13 +14,7 @@ interface AdminHeroProps {
 export function AdminHero({ label, title, badges = [] }: AdminHeroProps) {
   return (
     <section className="bg-ceuta-black text-white relative overflow-hidden mb-8">
-      <div
-        className="absolute top-0 right-[-40px] bottom-0 w-[420px] opacity-[0.08]"
-        style={{
-          background: 'repeating-linear-gradient(-45deg, #fff 0 14px, #000 14px 28px)',
-          clipPath: 'polygon(120px 0, 100% 0, 100% 100%, 0 100%)',
-        }}
-      />
+      <div className="absolute top-0 right-[-40px] bottom-0 w-[420px] opacity-[0.08] [background:repeating-linear-gradient(-45deg,_#fff_0_14px,_#000_14px_28px)] [clip-path:polygon(120px_0,_100%_0,_100%_100%,_0_100%)]" />
       <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-9 relative flex items-end justify-between gap-6 flex-wrap">
         <div>
           <div className="font-display text-[12.5px] font-bold tracking-[0.16em] uppercase text-ceuta-red flex items-center gap-2.5">
@@ -37,7 +32,7 @@ export function AdminHero({ label, title, badges = [] }: AdminHeroProps) {
                 key={i}
                 className="flex items-center gap-2 bg-white/7 border border-white/14 rounded-full px-3.5 py-2 font-display text-[12.5px] font-semibold tracking-[0.06em] uppercase text-white/75"
               >
-                <span className="w-[7px] h-[7px] rounded-full" style={{ backgroundColor: b.color }} />
+                <span className={`w-[7px] h-[7px] rounded-full ${b.dot}`} />
                 {b.label} · <b className="text-white">{b.value}</b>
               </span>
             ))}

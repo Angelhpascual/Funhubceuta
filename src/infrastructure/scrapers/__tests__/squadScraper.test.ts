@@ -34,9 +34,11 @@ function mockBrowser(rawPlayers: RawPlayer[]) {
   // The real evaluate() is called 20 times with a scroll step arg (returns
   // nothing useful), then once with no args to extract the actual data —
   // mirror that shape so the scrape's final result reflects rawPlayers.
-  const evaluate = vi.fn().mockImplementation((_fn: unknown, ...args: unknown[]) =>
-    args.length > 0 ? undefined : rawPlayers
-  )
+  const evaluate = vi
+    .fn()
+    .mockImplementation((_fn: unknown, ...args: unknown[]) =>
+      args.length > 0 ? undefined : rawPlayers
+    )
   const page = {
     setUserAgent: vi.fn().mockResolvedValue(undefined),
     setViewport: vi.fn().mockResolvedValue(undefined),
@@ -80,17 +82,19 @@ describe('scrapeSquad', () => {
   it('maps a raw player to the final shape: dorsal parsed, position group resolved, height/weight/birthDate normalized', async () => {
     mockBrowser([makeRaw()])
     const result = await runScrape()
-    expect(result).toEqual([{
-      dorsal: 9,
-      name: 'Jordi Escobar',
-      position: 'DELANTERO',
-      positionGroup: 'Delanteros',
-      nationality: 'España',
-      height: '187',
-      weight: '80kg',
-      birthDate: '1995-01-21',
-      photoUrl: 'https://assets.laliga.com/squad/jordi.png',
-    }])
+    expect(result).toEqual([
+      {
+        dorsal: 9,
+        name: 'Jordi Escobar',
+        position: 'DELANTERO',
+        positionGroup: 'Delanteros',
+        nationality: 'España',
+        height: '187',
+        weight: '80kg',
+        birthDate: '1995-01-21',
+        photoUrl: 'https://assets.laliga.com/squad/jordi.png',
+      },
+    ])
   })
 
   it('maps every position keyword to its group', async () => {
@@ -105,7 +109,13 @@ describe('scrapeSquad', () => {
     ])
     const result = await runScrape()
     expect(result.map((p) => p.positionGroup)).toEqual([
-      'Porteros', 'Defensas', 'Defensas', 'Centrocampistas', 'Centrocampistas', 'Centrocampistas', 'Delanteros',
+      'Porteros',
+      'Defensas',
+      'Defensas',
+      'Centrocampistas',
+      'Centrocampistas',
+      'Centrocampistas',
+      'Delanteros',
     ])
   })
 

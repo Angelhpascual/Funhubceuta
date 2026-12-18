@@ -39,10 +39,13 @@ export async function GET(request: Request) {
 
   const results = await Promise.all(
     subs.map(async (sub) => {
-      const browser =
-        sub.endpoint.includes('fcm.googleapis') ? 'Chrome/FCM' :
-        sub.endpoint.includes('web.push.apple') ? 'Safari/APNs' :
-        sub.endpoint.includes('push.services.mozilla') ? 'Firefox' : 'Unknown'
+      const browser = sub.endpoint.includes('fcm.googleapis')
+        ? 'Chrome/FCM'
+        : sub.endpoint.includes('web.push.apple')
+          ? 'Safari/APNs'
+          : sub.endpoint.includes('push.services.mozilla')
+            ? 'Firefox'
+            : 'Unknown'
 
       const ua = (sub.user_agent ?? '').slice(0, 80)
 

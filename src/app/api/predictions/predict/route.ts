@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server'
-import { getActivePredictionSession, upsertPrediction } from '@/infrastructure/supabase/PredictionRepository'
+import {
+  getActivePredictionSession,
+  upsertPrediction,
+} from '@/infrastructure/supabase/PredictionRepository'
 import { allowRequest, tooManyRequests } from '@/infrastructure/security/rateLimit'
 import { isFingerprint } from '@/lib/fingerprint'
 import { apiError } from '@/lib/apiError'
 
 export async function POST(request: Request) {
   try {
-    if (!(await allowRequest(request, { scope: 'prediction', limit: 30, windowSeconds: 3600 }))) return tooManyRequests()
+    if (!(await allowRequest(request, { scope: 'prediction', limit: 30, windowSeconds: 3600 })))
+      return tooManyRequests()
 
     const { sessionId, fingerprint, home, away, nickname } = await request.json()
 
@@ -14,8 +18,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Faltan datos' }, { status: 400 })
     }
     if (
-      !Number.isInteger(home) || !Number.isInteger(away) ||
-      home < 0 || home > 9 || away < 0 || away > 9
+      !Number.isInteger(home) ||
+      !Number.isInteger(away) ||
+      home < 0 ||
+      home > 9 ||
+      away < 0 ||
+      away > 9
     ) {
       return NextResponse.json({ error: 'Marcador inválido' }, { status: 400 })
     }

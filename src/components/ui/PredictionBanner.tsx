@@ -9,17 +9,11 @@ import { getFingerprint } from '@/lib/fingerprint'
 
 const PredictionSheet = dynamic(() => import('./PredictionSheet').then((m) => m.PredictionSheet))
 
-const IconTrophy = () => (
-  <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
-    <path d="M6 9V4h12v5a6 6 0 01-12 0zM4 6h2M18 6h2M9 20h6M12 15v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-)
-
 export function PredictionBanner() {
   const [session, setSession] = useState<PredictionSession | null>(null)
   const [mine, setMine] = useState<UserPrediction | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [fp] = useState(() => typeof window !== 'undefined' ? getFingerprint() : '')
+  const [fp] = useState(() => (typeof window !== 'undefined' ? getFingerprint() : ''))
 
   const load = useCallback(async () => {
     try {
@@ -27,7 +21,9 @@ export function PredictionBanner() {
       const data = await res.json()
       setSession(data.session)
       setMine(data.mine)
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }, [fp])
 
   // Often while there is something to play, rarely otherwise
@@ -39,28 +35,42 @@ export function PredictionBanner() {
   const result = session.result
   const hasMine = !!mine
   const exact = result && mine && mine.home_score === result.home && mine.away_score === result.away
-  const correctWinner = result && mine && (
-    (mine.home_score > mine.away_score && result.home > result.away) ||
-    (mine.home_score < mine.away_score && result.home < result.away) ||
-    (mine.home_score === mine.away_score && result.home === result.away)
-  )
+  const correctWinner =
+    result &&
+    mine &&
+    ((mine.home_score > mine.away_score && result.home > result.away) ||
+      (mine.home_score < mine.away_score && result.home < result.away) ||
+      (mine.home_score === mine.away_score && result.home === result.away))
 
   const meta = session.match_meta
   function logoFor(name: string | undefined, url: string | null | undefined) {
     return getLocalLogo(name) ?? url ?? null
   }
 
-
   const homeScore = hasMine ? mine.home_score : null
   const awayScore = hasMine ? mine.away_score : null
 
-  const footerTitle = session.status === 'closed'
-    ? exact ? '¡Resultado exacto!' : correctWinner ? 'Acertaste el ganador' : hasMine ? `Final: ${result?.home}-${result?.away}` : 'Partido terminado'
-    : hasMine ? 'Tu predicción' : '¿Qué crees que pasará?'
+  const footerTitle =
+    session.status === 'closed'
+      ? exact
+        ? '¡Resultado exacto!'
+        : correctWinner
+          ? 'Acertaste el ganador'
+          : hasMine
+            ? `Final: ${result?.home}-${result?.away}`
+            : 'Partido terminado'
+      : hasMine
+        ? 'Tu predicción'
+        : '¿Qué crees que pasará?'
 
-  const footerSub = session.status === 'closed'
-    ? hasMine ? `Tu predicción fue ${mine.home_score}-${mine.away_score}` : 'Ver resultado y ranking'
-    : hasMine ? 'Puedes cambiarla hasta el pitido' : 'Predice el marcador y suma puntos'
+  const footerSub =
+    session.status === 'closed'
+      ? hasMine
+        ? `Tu predicción fue ${mine.home_score}-${mine.away_score}`
+        : 'Ver resultado y ranking'
+      : hasMine
+        ? 'Puedes cambiarla hasta el pitido'
+        : 'Predice el marcador y suma puntos'
 
   const ctaLabel = session.status === 'closed' ? 'Ver ranking' : hasMine ? 'Cambiar' : 'Predecir'
 
@@ -91,30 +101,50 @@ export function PredictionBanner() {
           <div className="pred-banner-teams">
             <div className="pred-banner-team">
               <div className={`pred-banner-logo`}>
-                {logoFor(meta?.home.name, meta?.home.logo)
+                {logoFor(meta?.home.name, meta?.home.logo) ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={logoFor(meta?.home.name, meta?.home.logo)!} alt={meta?.home.name} width={40} height={40} className="object-contain" />
-                  : <span className="pred-banner-logo-init">{meta?.home.name?.[0] ?? '?'}</span>}
+                  <img
+                    src={logoFor(meta?.home.name, meta?.home.logo)!}
+                    alt={meta?.home.name}
+                    width={40}
+                    height={40}
+                    className="object-contain"
+                  />
+                ) : (
+                  <span className="pred-banner-logo-init">{meta?.home.name?.[0] ?? '?'}</span>
+                )}
               </div>
               <span className="pred-banner-team-name">{meta?.home.name ?? 'Local'}</span>
             </div>
 
             <div className="pred-banner-scorecenter">
-              <div className={`pred-banner-box${homeScore == null ? ' pred-banner-box--empty' : ''}`}>
+              <div
+                className={`pred-banner-box${homeScore == null ? ' pred-banner-box--empty' : ''}`}
+              >
                 {homeScore != null ? homeScore : '—'}
               </div>
               <div className="pred-banner-colon">:</div>
-              <div className={`pred-banner-box${awayScore == null ? ' pred-banner-box--empty' : ''}`}>
+              <div
+                className={`pred-banner-box${awayScore == null ? ' pred-banner-box--empty' : ''}`}
+              >
                 {awayScore != null ? awayScore : '—'}
               </div>
             </div>
 
             <div className="pred-banner-team">
               <div className={`pred-banner-logo`}>
-                {logoFor(meta?.away.name, meta?.away.logo)
+                {logoFor(meta?.away.name, meta?.away.logo) ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={logoFor(meta?.away.name, meta?.away.logo)!} alt={meta?.away.name} width={40} height={40} className="object-contain" />
-                  : <span className="pred-banner-logo-init">{meta?.away.name?.[0] ?? '?'}</span>}
+                  <img
+                    src={logoFor(meta?.away.name, meta?.away.logo)!}
+                    alt={meta?.away.name}
+                    width={40}
+                    height={40}
+                    className="object-contain"
+                  />
+                ) : (
+                  <span className="pred-banner-logo-init">{meta?.away.name?.[0] ?? '?'}</span>
+                )}
               </div>
               <span className="pred-banner-team-name">{meta?.away.name ?? 'Visitante'}</span>
             </div>
@@ -143,9 +173,18 @@ export function PredictionBanner() {
           fingerprint={fp}
           onClose={() => setSheetOpen(false)}
           onPredicted={(home, away) => {
-            setMine(prev => prev
-              ? { ...prev, home_score: home, away_score: away }
-              : { id: '', session_id: session.id, fingerprint: fp, home_score: home, away_score: away, points: null, created_at: '' }
+            setMine((prev) =>
+              prev
+                ? { ...prev, home_score: home, away_score: away }
+                : {
+                    id: '',
+                    session_id: session.id,
+                    fingerprint: fp,
+                    home_score: home,
+                    away_score: away,
+                    points: null,
+                    created_at: '',
+                  }
             )
             load()
           }}

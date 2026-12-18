@@ -1,12 +1,17 @@
 import { revalidatePath } from 'next/cache'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import type { LiveMatch } from '@/domain/match/LiveMatch'
 import { getConfig, setConfig, deleteConfig } from '@/infrastructure/supabase/AppConfigRepository'
 import { sendPush as sendPushProd, sendPushAdminOnly } from '@/infrastructure/push/sendPush'
 import { ESPN_BASE as ESPN } from '@/lib/constants'
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
-import { findCeutaEvent, parseMatchCore, resolveMatchState, parseLiveEvents } from '@/infrastructure/espn/parseLiveMatch'
+import {
+  findCeutaEvent,
+  parseMatchCore,
+  resolveMatchState,
+  parseLiveEvents,
+} from '@/infrastructure/espn/parseLiveMatch'
 import { MSG } from './messages'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { notifyAdmin } from '@/infrastructure/push/notifyAdmin'
@@ -55,7 +60,11 @@ async function fetchLiveMatch(): Promise<FetchedMatch | null> {
   let eventsOk = true
   if (state === 'in' || state === 'post') {
     try {
-      const sum = await fetchWithTimeout(`${ESPN}/summary?event=${event.id}`, { cache: 'no-store' }, 15_000)
+      const sum = await fetchWithTimeout(
+        `${ESPN}/summary?event=${event.id}`,
+        { cache: 'no-store' },
+        15_000
+      )
       if (sum.ok) {
         events = parseLiveEvents(await sum.json(), core.homeTeamId)
       } else {
@@ -88,17 +97,23 @@ async function fetchLiveMatch(): Promise<FetchedMatch | null> {
 // the app respects. Test-mode sends are already gated by TEST_SECRET and
 // only ever reach admin-marked subscriptions, so they're allowed to bypass
 // that guard (sendPushAdminOnly), which is the point of testing them.
-async function sendPush(title: string, body: string, tag: string, url = '/partidos', testMode = false) {
+async function sendPush(
+  title: string,
+  body: string,
+  tag: string,
+  url = '/partidos',
+  testMode = false
+) {
   const payload = { title, body, tag, url }
   const send = testMode ? sendPushAdminOnly : sendPushProd
   const result = await send(payload)
   if (result.total === 0 || result.sent > 0) return result.sent
   // Nobody got it: a hiccup in the push service, so try once more.
   const retry = await send(payload)
-  if (retry.sent === 0) await logCron('live', 'error', 0, { stage: 'sendPush', tag, total: retry.total })
+  if (retry.sent === 0)
+    await logCron('live', 'error', 0, { stage: 'sendPush', tag, total: retry.total })
   return retry.sent
 }
-
 
 // ── Cached state helpers ──────────────────────────────────────────────────
 interface MatchState {
@@ -283,22 +298,29 @@ async function checkAndNotify(testMode = false, bodyChain?: string) {
     const rivalScore = ceutaIsHome ? match.awayScore : match.homeScore
     const result = ceutaScore > rivalScore ? 'W' : ceutaScore < rivalScore ? 'L' : 'D'
     const m =
-      result === 'W' ? MSG.winCeuta(score) : result === 'L' ? MSG.lossCeuta(score) : MSG.drawCeuta(score)
+      result === 'W'
+        ? MSG.winCeuta(score)
+        : result === 'L'
+          ? MSG.lossCeuta(score)
+          : MSG.drawCeuta(score)
     await pushOnce('fulltime', m, 'fulltime')
     // Clear the live flags (and any legacy schedule); no next tick is queued.
     // Test mode (?test=true) only ever sends the push: it must not switch off
     // real live mode or mark the match finished.
     if (!testMode) {
       await stopLiveSchedule()
-      await notifyAdmin('🏁 Partido terminado', 'Abre la votación MVP cuando tengas los candidatos').catch((err) =>
-        logCron('live', 'error', 0, { stage: 'notifyAdmin', error: String(err) })
-      )
+      await notifyAdmin(
+        '🏁 Partido terminado',
+        'Abre la votación MVP cuando tengas los candidatos'
+      ).catch((err) => logCron('live', 'error', 0, { stage: 'notifyAdmin', error: String(err) }))
       // Reflejar el resultado en la tabla de partidos de inmediato — si no, el
       // partido sigue apareciendo como "programado" hasta el próximo cron
       // semanal de resultados (puede tardar días).
-      await matchesRepo.markMatchFinished(match.espnId, match.homeScore, match.awayScore, result).catch((err) =>
-        logCron('live', 'error', 0, { stage: 'markMatchFinished', error: String(err) })
-      )
+      await matchesRepo
+        .markMatchFinished(match.espnId, match.homeScore, match.awayScore, result)
+        .catch((err) =>
+          logCron('live', 'error', 0, { stage: 'markMatchFinished', error: String(err) })
+        )
       revalidatePath('/partidos')
     }
   }
@@ -340,7 +362,9 @@ async function checkAndNotifySafe(testMode = false, bodyChain?: string, canChain
       await enqueueNextTick(bodyChain ?? (await getConfig('live_chain_id')) ?? undefined)
     }
     if (!testMode && canChain && !('staleChain' in result)) {
-      await getConfig(ERROR_STREAK_KEY).then((v) => (v ? deleteConfig(ERROR_STREAK_KEY) : undefined)).catch(() => {})
+      await getConfig(ERROR_STREAK_KEY)
+        .then((v) => (v ? deleteConfig(ERROR_STREAK_KEY) : undefined))
+        .catch(() => {})
     }
     await logCron('live', 'success', Date.now() - t0, {
       match: result.match,
@@ -358,7 +382,9 @@ async function checkAndNotifySafe(testMode = false, bodyChain?: string, canChain
       let stillActive = false
       try {
         stillActive = (await getConfig('live_active')) === 'true'
-      } catch { /* fall through to rethrow */ }
+      } catch {
+        /* fall through to rethrow */
+      }
       if (stillActive && canChain) {
         // A failure that never clears would otherwise retry silently for the
         // whole window: tell the admin once, on the third consecutive error.
@@ -371,8 +397,12 @@ async function checkAndNotifySafe(testMode = false, bodyChain?: string, canChain
               'Lleva 3 errores seguidos leyendo el partido. Revisa cron_logs (tipo live).'
             ).catch(() => {})
           }
-        } catch { /* alerting is best effort */ }
-        await enqueueNextTick(bodyChain ?? (await getConfig('live_chain_id').catch(() => null)) ?? undefined)
+        } catch {
+          /* alerting is best effort */
+        }
+        await enqueueNextTick(
+          bodyChain ?? (await getConfig('live_chain_id').catch(() => null)) ?? undefined
+        )
         return { match: null, notifications: [] as string[], error: String(err), keepAlive: true }
       }
     }

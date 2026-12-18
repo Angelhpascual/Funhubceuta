@@ -10,7 +10,9 @@ import { sendPush } from '@/infrastructure/push/sendPush'
 import { sendNewsNotification } from '../sendNewsNotification'
 import type { ParsedArticle } from '@/infrastructure/rss/RssFetcher'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 const article: ParsedArticle = {
   externalId: 'n1',

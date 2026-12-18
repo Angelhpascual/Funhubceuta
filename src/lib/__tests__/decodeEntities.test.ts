@@ -10,7 +10,7 @@ describe('decodeEntities', () => {
     expect(decodeEntities('Ceuta &amp; Melilla')).toBe('Ceuta & Melilla')
   })
 
-  it('decodes &apos; to \'', () => {
+  it("decodes &apos; to '", () => {
     expect(decodeEntities('L&apos;equip')).toBe("L'equip")
   })
 

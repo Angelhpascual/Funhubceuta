@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server'
 import { fetchEspnRoster, scrapeCareerHistory } from '@/infrastructure/scrapers/espnCareerScraper'
-import { fetchSquadNames, updateCareerHistory } from '@/infrastructure/supabase/SquadSupabaseRepository'
+import {
+  fetchSquadNames,
+  updateCareerHistory,
+} from '@/infrastructure/supabase/SquadSupabaseRepository'
 import { CURRENT_SEASON } from '@/lib/constants'
 import { namesLikelyMatch } from '@/lib/playerNameMatch'
 
@@ -33,7 +36,9 @@ export async function POST(req: Request) {
   const results: { name: string; espnId: string; clubs: number; error?: string }[] = []
 
   const manualEntries = Object.entries(MANUAL_MAP).map(([dbName, espnId]) => ({
-    espnId, name: dbName, isManual: true,
+    espnId,
+    name: dbName,
+    isManual: true,
   }))
   const allEntries = [...rosterPlayers.map((p) => ({ ...p, isManual: false })), ...manualEntries]
 

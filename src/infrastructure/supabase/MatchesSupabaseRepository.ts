@@ -5,7 +5,12 @@ import { CURRENT_MATCH_SEASON, COMPETITION } from '@/lib/constants'
 import { deduplicateMatches } from '@/lib/deduplicateMatches'
 import { madridDateString } from '@/lib/madridTime'
 
-type MatchKeyFields = { date: string; homeTeam: string; awayTeam: string; espnEventId: string | null }
+type MatchKeyFields = {
+  date: string
+  homeTeam: string
+  awayTeam: string
+  espnEventId: string | null
+}
 
 function buildExternalId(m: MatchKeyFields): string {
   return `${m.date}-${m.homeTeam}-${m.awayTeam}`.toLowerCase().replace(/\s+/g, '-')
@@ -15,7 +20,9 @@ function buildExternalId(m: MatchKeyFields): string {
 // be inserted as a second row (e.g. Córdoba-Ceuta, stored on both 7 and 8 Nov
 // 2026). The ESPN event id survives a date change: when a row already has it,
 // keep that row's external_id so the upsert updates it.
-async function createExternalIdResolver(matches: MatchKeyFields[]): Promise<(m: MatchKeyFields) => string> {
+async function createExternalIdResolver(
+  matches: MatchKeyFields[]
+): Promise<(m: MatchKeyFields) => string> {
   const espnIds = matches.map((m) => m.espnEventId).filter((id): id is string => Boolean(id))
   if (espnIds.length === 0) return buildExternalId
 
@@ -80,11 +87,17 @@ export class MatchesSupabaseRepository {
       .from('matches')
       .select('id, external_id, date')
       .eq('status', 'scheduled')
-    if (scheduledError) throw new Error(`Failed to read scheduled matches: ${scheduledError.message}`)
+    if (scheduledError)
+      throw new Error(`Failed to read scheduled matches: ${scheduledError.message}`)
     // The scraper only returns the next few fixtures: it says nothing about
     // those after the last one, so they are neither counted nor pruned.
-    const lastScraped = matches.map((m) => m.date).sort().at(-1)!
-    const existingInRange = (scheduled ?? []).filter((row) => String(row.date).slice(0, 10) <= lastScraped)
+    const lastScraped = matches
+      .map((m) => m.date)
+      .sort()
+      .at(-1)!
+    const existingInRange = (scheduled ?? []).filter(
+      (row) => String(row.date).slice(0, 10) <= lastScraped
+    )
     const existingCount = existingInRange.length
 
     // Upsert (not delete-then-insert): a partial scrape — ESPN hiccup,
@@ -120,7 +133,10 @@ export class MatchesSupabaseRepository {
         .filter((row) => !scrapedIds.has(row.external_id))
         .map((row) => row.id)
       if (staleIds.length > 0) {
-        const { error: pruneError } = await supabaseAdmin.from('matches').delete().in('id', staleIds)
+        const { error: pruneError } = await supabaseAdmin
+          .from('matches')
+          .delete()
+          .in('id', staleIds)
         if (pruneError) throw new Error(`Failed to prune matches: ${pruneError.message}`)
       }
     }
@@ -129,7 +145,9 @@ export class MatchesSupabaseRepository {
   async fetchBySeason(season: string, limit = 60) {
     const { data, error } = await supabase
       .from('matches')
-      .select('id, external_id, home_team, away_team, date, time, weekday, is_home, tickets_url, status, season, competition, home_score, away_score, result, espn_event_id, matchday')
+      .select(
+        'id, external_id, home_team, away_team, date, time, weekday, is_home, tickets_url, status, season, competition, home_score, away_score, result, espn_event_id, matchday'
+      )
       .eq('season', season)
       .order('date', { ascending: false })
       .limit(limit)
@@ -144,7 +162,11 @@ export class MatchesSupabaseRepository {
       .filter((r) => r.status === 'scheduled' && String(r.date).slice(0, 10) >= today)
       .sort((a, b) => a.date.localeCompare(b.date))
     const results = matches
-      .filter((r) => r.status === 'finished' || (r.status === 'scheduled' && String(r.date).slice(0, 10) < today))
+      .filter(
+        (r) =>
+          r.status === 'finished' ||
+          (r.status === 'scheduled' && String(r.date).slice(0, 10) < today)
+      )
       .sort((a, b) => b.date.localeCompare(a.date))
     return { upcoming, results }
   }
@@ -191,7 +213,12 @@ export class MatchesSupabaseRepository {
     }
   }
 
-  async updateMatchSchedule(id: string, date: string, time: string, weekday: string): Promise<void> {
+  async updateMatchSchedule(
+    id: string,
+    date: string,
+    time: string,
+    weekday: string
+  ): Promise<void> {
     const { error } = await supabaseAdmin
       .from('matches')
       .update({ date, time, weekday })
@@ -199,7 +226,19 @@ export class MatchesSupabaseRepository {
     if (error) throw new Error(error.message)
   }
 
-  async fetchScheduled(): Promise<Array<{ id: string; home_team: string; away_team: string; date: string; time: string; weekday: string; is_home: boolean; venue: string | null; espn_event_id: string | null }>> {
+  async fetchScheduled(): Promise<
+    Array<{
+      id: string
+      home_team: string
+      away_team: string
+      date: string
+      time: string
+      weekday: string
+      is_home: boolean
+      venue: string | null
+      espn_event_id: string | null
+    }>
+  > {
     const today = new Date().toISOString().split('T')[0]
     const { data } = await supabaseAdmin
       .from('matches')
@@ -211,8 +250,15 @@ export class MatchesSupabaseRepository {
     // the column type (prod vs dev drift) — normalize to YYYY-MM-DD, same as
     // getNextMatch() above.
     return (data ?? []).map((row) => ({ ...row, date: String(row.date).slice(0, 10) })) as Array<{
-      id: string; home_team: string; away_team: string; date: string; time: string
-      weekday: string; is_home: boolean; venue: string | null; espn_event_id: string | null
+      id: string
+      home_team: string
+      away_team: string
+      date: string
+      time: string
+      weekday: string
+      is_home: boolean
+      venue: string | null
+      espn_event_id: string | null
     }>
   }
 

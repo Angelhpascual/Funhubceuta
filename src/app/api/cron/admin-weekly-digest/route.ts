@@ -14,8 +14,14 @@ async function sendWeeklyDigest() {
     if (!next) {
       // Without an upcoming match the live mode never auto-activates and nothing
       // else notices: tell the admin so the fixtures can be refreshed.
-      await alertCronProblem('admin-weekly-digest', 'empty', 'No hay próximo partido en la base de datos; el directo no se activará solo.')
-      await logCron('admin-weekly-digest', 'success', Date.now() - t0, { skipped: 'no-upcoming-match' })
+      await alertCronProblem(
+        'admin-weekly-digest',
+        'empty',
+        'No hay próximo partido en la base de datos; el directo no se activará solo.'
+      )
+      await logCron('admin-weekly-digest', 'success', Date.now() - t0, {
+        skipped: 'no-upcoming-match',
+      })
       return { skipped: 'no-upcoming-match' as const }
     }
 
@@ -40,7 +46,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true, testMode: testMode || undefined, ...result })
 }
 
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   if (process.env.NODE_ENV === 'production') {
     return NextResponse.json({ error: 'Use POST in production' }, { status: 405 })
   }

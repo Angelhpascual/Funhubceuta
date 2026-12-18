@@ -9,7 +9,8 @@ vi.mock('@/infrastructure/supabase/PushSubscriptionsRepository', () => ({
 }))
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/app/api/cron/live/messages', () => ({
   MSG: {
@@ -25,7 +26,10 @@ vi.mock('@/app/api/cron/live/messages', () => ({
 }))
 
 import webpush from 'web-push'
-import { getAllSubscriptions, deleteSubscription } from '@/infrastructure/supabase/PushSubscriptionsRepository'
+import {
+  getAllSubscriptions,
+  deleteSubscription,
+} from '@/infrastructure/supabase/PushSubscriptionsRepository'
 import { checkAdminAuth } from '@/infrastructure/admin/auth'
 import { MSG } from '@/app/api/cron/live/messages'
 import { POST } from '../route'
@@ -98,7 +102,16 @@ describe('POST /api/admin/live-push', () => {
 
   it('sends all event types without error', async () => {
     vi.mocked(getAllSubscriptions).mockResolvedValue([SUB])
-    const events = ['kickoff', 'goal_ceuta', 'goal_rival', 'red_ceuta', 'red_rival', 'win', 'loss', 'draw'] as const
+    const events = [
+      'kickoff',
+      'goal_ceuta',
+      'goal_rival',
+      'red_ceuta',
+      'red_rival',
+      'win',
+      'loss',
+      'draw',
+    ] as const
     for (const event of events) {
       vi.mocked(webpush.sendNotification).mockResolvedValue({} as never)
       const res = await POST(makeReq({ event }))
@@ -108,7 +121,9 @@ describe('POST /api/admin/live-push', () => {
 
   it('deletes stale subscription on 410', async () => {
     vi.mocked(getAllSubscriptions).mockResolvedValue([SUB])
-    vi.mocked(webpush.sendNotification).mockRejectedValue(Object.assign(new Error('Gone'), { statusCode: 410 }))
+    vi.mocked(webpush.sendNotification).mockRejectedValue(
+      Object.assign(new Error('Gone'), { statusCode: 410 })
+    )
     const res = await POST(makeReq({ event: 'win' }))
     expect(res.status).toBe(200)
     expect(deleteSubscription).toHaveBeenCalledWith(SUB.endpoint)

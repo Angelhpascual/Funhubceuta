@@ -20,7 +20,10 @@ import { POST } from '../route'
 const mockGetNextMatch: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any).__getNextMatch
 
 function makeReq() {
-  return new Request('http://localhost/api/cron/admin-prematch-reminder?test=true&secret=test-secret', { method: 'POST' })
+  return new Request(
+    'http://localhost/api/cron/admin-prematch-reminder?test=true&secret=test-secret',
+    { method: 'POST' }
+  )
 }
 
 beforeEach(() => {
@@ -38,8 +41,14 @@ describe('POST /api/cron/admin-prematch-reminder', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-09-19T08:00:00Z')) // "today" Madrid = 2026-09-19
     mockGetNextMatch.mockResolvedValue({
-      homeTeam: 'Ceuta', awayTeam: 'Real Valladolid', date: '2026-09-20', time: '16:15',
-      weekday: 'Domingo', isHome: true, ticketsUrl: null, espnEventId: null,
+      homeTeam: 'Ceuta',
+      awayTeam: 'Real Valladolid',
+      date: '2026-09-20',
+      time: '16:15',
+      weekday: 'Domingo',
+      isHome: true,
+      ticketsUrl: null,
+      espnEventId: null,
     })
 
     const res = await POST(makeReq())
@@ -56,8 +65,14 @@ describe('POST /api/cron/admin-prematch-reminder', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-09-15T08:00:00Z'))
     mockGetNextMatch.mockResolvedValue({
-      homeTeam: 'Ceuta', awayTeam: 'Real Valladolid', date: '2026-09-20', time: '16:15',
-      weekday: 'Domingo', isHome: true, ticketsUrl: null, espnEventId: null,
+      homeTeam: 'Ceuta',
+      awayTeam: 'Real Valladolid',
+      date: '2026-09-20',
+      time: '16:15',
+      weekday: 'Domingo',
+      isHome: true,
+      ticketsUrl: null,
+      espnEventId: null,
     })
 
     const res = await POST(makeReq())

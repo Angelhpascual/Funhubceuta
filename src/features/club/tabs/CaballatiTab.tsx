@@ -41,8 +41,18 @@ const TIMELINE: TimelineEntry[] = [
     desc: 'Para la Copa del Rey contra el Barça, el club lanzó un cartel parodiando el póster de Tiburón con Caballati de escualo. La imagen corrió como la pólvora: una cuenta japonesa con más de 20.000 seguidores decía que daba «tanto miedo que se ha vuelto popular», y una alemana pedía «ver más a Caballati».',
     tone: 'key',
     images: [
-      { src: '/mascota/fa39266f55c2f253382249076e332732e5de4a65.jpg', alt: 'Tweet japonés sobre Caballati', caption: 'Cuenta japonesa · @LADSFOOTBALL', contain: true },
-      { src: '/mascota/sweeper_tweet_2023.jpg', alt: 'Tweet de The Sweeper sobre Caballati', caption: 'The Sweeper · @SweeperPod', contain: true },
+      {
+        src: '/mascota/fa39266f55c2f253382249076e332732e5de4a65.jpg',
+        alt: 'Tweet japonés sobre Caballati',
+        caption: 'Cuenta japonesa · @LADSFOOTBALL',
+        contain: true,
+      },
+      {
+        src: '/mascota/sweeper_tweet_2023.jpg',
+        alt: 'Tweet de The Sweeper sobre Caballati',
+        caption: 'The Sweeper · @SweeperPod',
+        contain: true,
+      },
     ],
   },
   {
@@ -87,10 +97,7 @@ export function CaballatiTab() {
             className="object-cover object-[center_20%]"
             priority
           />
-          <div
-            className="absolute inset-0"
-            style={{ background: 'linear-gradient(0deg, var(--black) 4%, rgba(10,10,10,.25) 55%, rgba(10,10,10,.15))' }}
-          />
+          <div className="absolute inset-0 [background:linear-gradient(0deg,_var(--black)_4%,_rgba(10,10,10,.25)_55%,_rgba(10,10,10,.15))]" />
         </div>
         <div className="relative -mt-[46px] px-5 pb-6">
           <div className="flex items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--red)]">
@@ -101,7 +108,8 @@ export function CaballatiTab() {
             Caballati, <em className="not-italic text-ceuta-red">el alma</em> del Ceuta
           </h1>
           <p className="mt-[10px] text-[14px] leading-[1.5] text-white/75">
-            De una broma en Facebook a fenómeno viral en medio mundo. La primera mascota oficial de la historia del club.
+            De una broma en Facebook a fenómeno viral en medio mundo. La primera mascota oficial de
+            la historia del club.
           </p>
         </div>
       </div>
@@ -110,28 +118,38 @@ export function CaballatiTab() {
       <div className="grid grid-cols-2 gap-2 p-4">
         <div className="bg-[var(--red)] rounded-[14px] p-4">
           <div className="font-display font-black text-[30px] leading-none text-white">2022</div>
-          <div className="font-display text-[10.5px] font-bold uppercase tracking-[0.1em] text-white/70 mt-[6px]">Debut · vs Deportivo</div>
+          <div className="font-display text-[10.5px] font-bold uppercase tracking-[0.1em] text-white/70 mt-[6px]">
+            Debut · vs Deportivo
+          </div>
         </div>
         <div className="bg-[var(--black)] rounded-[14px] p-4">
           <div className="font-display font-black text-[30px] leading-none text-white">1ª</div>
-          <div className="font-display text-[10.5px] font-bold uppercase tracking-[0.1em] text-white/70 mt-[6px]">Mascota oficial del club</div>
+          <div className="font-display text-[10.5px] font-bold uppercase tracking-[0.1em] text-white/70 mt-[6px]">
+            Mascota oficial del club
+          </div>
         </div>
         <div className="border border-[var(--border)] rounded-[14px] p-4">
-          <div className="font-display font-black text-[30px] leading-none text-[var(--black)]">2023</div>
-          <div className="font-display text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--muted)] mt-[6px]">Viral en medio mundo</div>
+          <div className="font-display font-black text-[30px] leading-none text-[var(--black)]">
+            2023
+          </div>
+          <div className="font-display text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--muted)] mt-[6px]">
+            Viral en medio mundo
+          </div>
         </div>
         <div className="border border-[var(--border)] rounded-[14px] p-4">
-          <div className="font-display font-black text-[30px] leading-none text-[var(--black)]">2025</div>
-          <div className="font-display text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--muted)] mt-[6px]">Estrena «nueva piel»</div>
+          <div className="font-display font-black text-[30px] leading-none text-[var(--black)]">
+            2025
+          </div>
+          <div className="font-display text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--muted)] mt-[6px]">
+            Estrena «nueva piel»
+          </div>
         </div>
       </div>
 
       {/* Timeline */}
       <SectionLabel>Su historia</SectionLabel>
       <div className="relative pl-[38px] pr-4">
-        <div
-          className="absolute left-[22px] top-[6px] bottom-[6px] w-0.5 bg-[var(--border)]"
-        />
+        <div className="absolute left-[22px] top-[6px] bottom-[6px] w-0.5 bg-[var(--border)]" />
         {TIMELINE.map((e) => (
           <div key={e.year} className="relative pb-6 pl-[18px] last:pb-[6px]">
             <div
@@ -139,8 +157,8 @@ export function CaballatiTab() {
                 e.tone === 'key'
                   ? 'border-[var(--red)] bg-[var(--red)]'
                   : e.tone === 'gold'
-                  ? 'border-[var(--gold)] bg-[var(--gold)]'
-                  : 'border-[var(--muted)] bg-white'
+                    ? 'border-[var(--gold)] bg-[var(--gold)]'
+                    : 'border-[var(--muted)] bg-white'
               }`}
             />
             <div
@@ -148,8 +166,8 @@ export function CaballatiTab() {
                 e.tone === 'key'
                   ? 'text-[var(--red)]'
                   : e.tone === 'gold'
-                  ? 'text-ceuta-gold-dark'
-                  : 'text-[var(--black)]'
+                    ? 'text-ceuta-gold-dark'
+                    : 'text-[var(--black)]'
               }`}
             >
               {e.year}
@@ -178,7 +196,10 @@ export function CaballatiTab() {
             {e.images && (
               <div className="mt-[10px] grid grid-cols-2 gap-[8px]">
                 {e.images.map((img, idx) => (
-                  <figure key={idx} className="rounded-[8px] overflow-hidden border border-[var(--border)]">
+                  <figure
+                    key={idx}
+                    className="rounded-[8px] overflow-hidden border border-[var(--border)]"
+                  >
                     <div className="relative h-[160px] bg-[var(--bg-soft)]">
                       <Image
                         src={img.src}
@@ -203,9 +224,14 @@ export function CaballatiTab() {
       {/* Quote */}
       <SectionLabel>La cita</SectionLabel>
       <div className="mx-4 mt-1 bg-[var(--bg-soft)] rounded-[14px] p-4 flex gap-3">
-        <div className="font-display font-black text-[36px] text-[var(--red)] leading-[0.8] flex-shrink-0">&quot;</div>
+        <div className="font-display font-black text-[36px] text-[var(--red)] leading-[0.8] flex-shrink-0">
+          &quot;
+        </div>
         <p className="text-[13px] leading-[1.5] text-[var(--muted)]">
-          <strong className="text-[var(--black)]">«Es algo más que el disfraz».</strong> Para Juanmi Armuña, su creador, Caballati representa los valores de deportividad y respeto al rival. Su sueño, decía en broma: «celebrar el ascenso y una Champions… lo primero ya lo hemos conseguido, lo segundo nunca se sabe».
+          <strong className="text-[var(--black)]">«Es algo más que el disfraz».</strong> Para Juanmi
+          Armuña, su creador, Caballati representa los valores de deportividad y respeto al rival.
+          Su sueño, decía en broma: «celebrar el ascenso y una Champions… lo primero ya lo hemos
+          conseguido, lo segundo nunca se sabe».
         </p>
       </div>
 
@@ -213,13 +239,55 @@ export function CaballatiTab() {
       <SectionLabel>Curiosidades</SectionLabel>
       <div className="px-4 flex flex-col gap-2">
         {[
-          { n: '1ª', text: <><strong className="text-[var(--black)]">La primera mascota oficial</strong> de la historia del club — antes solo existió el episodio no oficial de «Supercaballa».</> },
-          { n: 'RAE', text: <>La caballa no es casualidad: la RAE reconoce <strong className="text-[var(--black)]">«caballa» como gentilicio de los ceutíes</strong>.</> },
-          { n: '🦈', text: <>Su mayor momento mediático no fue un gol: fue el <strong className="text-[var(--black)]">cartel parodiando Tiburón</strong> de enero de 2023.</> },
-          { n: '🎭', text: <>Su creador es también <strong className="text-[var(--black)]">pregonero del Carnaval de Ceuta</strong> — de ahí su pasión por los disfraces.</> },
+          {
+            n: '1ª',
+            text: (
+              <>
+                <strong className="text-[var(--black)]">La primera mascota oficial</strong> de la
+                historia del club — antes solo existió el episodio no oficial de «Supercaballa».
+              </>
+            ),
+          },
+          {
+            n: 'RAE',
+            text: (
+              <>
+                La caballa no es casualidad: la RAE reconoce{' '}
+                <strong className="text-[var(--black)]">
+                  «caballa» como gentilicio de los ceutíes
+                </strong>
+                .
+              </>
+            ),
+          },
+          {
+            n: '🦈',
+            text: (
+              <>
+                Su mayor momento mediático no fue un gol: fue el{' '}
+                <strong className="text-[var(--black)]">cartel parodiando Tiburón</strong> de enero
+                de 2023.
+              </>
+            ),
+          },
+          {
+            n: '🎭',
+            text: (
+              <>
+                Su creador es también{' '}
+                <strong className="text-[var(--black)]">pregonero del Carnaval de Ceuta</strong> —
+                de ahí su pasión por los disfraces.
+              </>
+            ),
+          },
         ].map((c, i) => (
-          <div key={i} className="flex gap-[13px] border border-[var(--border)] rounded-[14px] p-[13px_15px] items-center">
-            <div className="font-display font-black text-[20px] text-[var(--red)] flex-shrink-0 min-w-[22px]">{c.n}</div>
+          <div
+            key={i}
+            className="flex gap-[13px] border border-[var(--border)] rounded-[14px] p-[13px_15px] items-center"
+          >
+            <div className="font-display font-black text-[20px] text-[var(--red)] flex-shrink-0 min-w-[22px]">
+              {c.n}
+            </div>
             <p className="text-[13px] leading-[1.45] text-[var(--muted)]">{c.text}</p>
           </div>
         ))}
@@ -239,7 +307,9 @@ export function CaballatiTab() {
           ].map((f, i) => (
             <div key={i} className="bg-white p-[11px_13px]">
               <div className="font-display font-extrabold text-[17px]">{f.n}</div>
-              <div className="font-display text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted)] mt-[2px]">{f.l}</div>
+              <div className="font-display text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted)] mt-[2px]">
+                {f.l}
+              </div>
             </div>
           ))}
         </div>

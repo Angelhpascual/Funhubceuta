@@ -16,7 +16,9 @@ import {
 } from '../SquadSupabaseRepository'
 import { sourceUrlHash } from '@/lib/sourceUrlHash'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 function mockSelect(data: unknown) {
   const eqChain: Record<string, unknown> = {
@@ -33,10 +35,19 @@ function mockSelect(data: unknown) {
 }
 
 const makePlayer = (overrides = {}) => ({
-  id: 'p1', dorsal: 9, name: 'Jugador Test',
-  position: 'Delantero', position_group: 'Delanteros',
-  nationality: 'ESP', height: null, weight: null,
-  birth_date: null, photo_url: null, career_history: null, bio: null, season: '2025-2026',
+  id: 'p1',
+  dorsal: 9,
+  name: 'Jugador Test',
+  position: 'Delantero',
+  position_group: 'Delanteros',
+  nationality: 'ESP',
+  height: null,
+  weight: null,
+  birth_date: null,
+  photo_url: null,
+  career_history: null,
+  bio: null,
+  season: '2025-2026',
   ...overrides,
 })
 
@@ -106,7 +117,10 @@ describe('fetchPhotosByDorsal', () => {
   })
 
   it('ignores rows with null dorsal or photo_url', async () => {
-    const rows = [{ dorsal: null, photo_url: 'x' }, { dorsal: 7, photo_url: null }]
+    const rows = [
+      { dorsal: null, photo_url: 'x' },
+      { dorsal: 7, photo_url: null },
+    ]
     vi.mocked(supabase.from).mockReturnValue({
       select: vi.fn().mockReturnValue({
         eq: vi.fn().mockReturnValue({
@@ -122,18 +136,28 @@ describe('fetchPhotosByDorsal', () => {
 
 describe('upsertSquad', () => {
   const scrapedPlayer = {
-    dorsal: 9, name: 'Test Player', position: 'Delantero',
-    positionGroup: 'Delanteros', nationality: 'ESP',
-    height: null, weight: null, birthDate: null, photoUrl: null,
+    dorsal: 9,
+    name: 'Test Player',
+    position: 'Delantero',
+    positionGroup: 'Delanteros',
+    nationality: 'ESP',
+    height: null,
+    weight: null,
+    birthDate: null,
+    photoUrl: null,
   }
 
   function mockExistingAndOps(existing: unknown[]) {
-    const selectMock = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ data: existing }) })
+    const selectMock = vi
+      .fn()
+      .mockReturnValue({ eq: vi.fn().mockResolvedValue({ data: existing }) })
     const updateEqMock = vi.fn().mockResolvedValue({ error: null })
     const updateMock = vi.fn().mockReturnValue({ eq: updateEqMock })
     const insertMock = vi.fn().mockResolvedValue({ error: null })
     vi.mocked(supabaseAdmin.from).mockReturnValue({
-      select: selectMock, update: updateMock, insert: insertMock,
+      select: selectMock,
+      update: updateMock,
+      insert: insertMock,
     } as never)
     return { selectMock, updateMock, updateEqMock, insertMock }
   }
@@ -142,7 +166,9 @@ describe('upsertSquad', () => {
     const { insertMock, updateMock } = mockExistingAndOps([])
     await upsertSquad([scrapedPlayer], '2025-2026')
     expect(insertMock).toHaveBeenCalledWith(
-      expect.arrayContaining([expect.objectContaining({ name: 'Test Player', season: '2025-2026' })])
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'Test Player', season: '2025-2026' }),
+      ])
     )
     expect(updateMock).not.toHaveBeenCalled()
   })
@@ -157,33 +183,62 @@ describe('upsertSquad', () => {
   })
 
   it('falls back to a shared name token when dorsal is null (new signing not yet numbered)', async () => {
-    const existing = [{ id: 'existing-2', name: 'Joaquín González', dorsal: null, photo_url: 'https://x.supabase.co/photo.webp' }]
+    const existing = [
+      {
+        id: 'existing-2',
+        name: 'Joaquín González',
+        dorsal: null,
+        photo_url: 'https://x.supabase.co/photo.webp',
+      },
+    ]
     const { updateMock, insertMock } = mockExistingAndOps(existing)
     await upsertSquad([{ ...scrapedPlayer, dorsal: null, name: 'Joaquin G.' }], '2025-2026')
-    expect(updateMock).toHaveBeenCalledWith(expect.objectContaining({ photo_url: 'https://x.supabase.co/photo.webp' }))
+    expect(updateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ photo_url: 'https://x.supabase.co/photo.webp' })
+    )
     expect(insertMock).not.toHaveBeenCalled()
   })
 
   it('preserves an already-stored photo URL over a fresh scrape photo', async () => {
-    const existing = [{ id: 'existing-3', name: 'Test Player', dorsal: 9, photo_url: 'https://x.supabase.co/photo.webp' }]
+    const existing = [
+      {
+        id: 'existing-3',
+        name: 'Test Player',
+        dorsal: 9,
+        photo_url: 'https://x.supabase.co/photo.webp',
+      },
+    ]
     const { updateMock } = mockExistingAndOps(existing)
-    await upsertSquad([{ ...scrapedPlayer, photoUrl: 'https://assets.laliga.com/new.png' }], '2025-2026')
-    expect(updateMock).toHaveBeenCalledWith(expect.objectContaining({ photo_url: 'https://x.supabase.co/photo.webp' }))
+    await upsertSquad(
+      [{ ...scrapedPlayer, photoUrl: 'https://assets.laliga.com/new.png' }],
+      '2025-2026'
+    )
+    expect(updateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ photo_url: 'https://x.supabase.co/photo.webp' })
+    )
   })
 
   it('throws when the update fails', async () => {
     const existing = [{ id: 'existing-1', name: 'Test Player', dorsal: 9, photo_url: null }]
-    const selectMock = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ data: existing }) })
+    const selectMock = vi
+      .fn()
+      .mockReturnValue({ eq: vi.fn().mockResolvedValue({ data: existing }) })
     const updateEqMock = vi.fn().mockResolvedValue({ error: { message: 'db error' } })
     const updateMock = vi.fn().mockReturnValue({ eq: updateEqMock })
-    vi.mocked(supabaseAdmin.from).mockReturnValue({ select: selectMock, update: updateMock } as never)
+    vi.mocked(supabaseAdmin.from).mockReturnValue({
+      select: selectMock,
+      update: updateMock,
+    } as never)
     await expect(upsertSquad([scrapedPlayer], '2025-2026')).rejects.toThrow('db error')
   })
 
   it('throws when the insert fails', async () => {
     const selectMock = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ data: [] }) })
     const insertMock = vi.fn().mockResolvedValue({ error: { message: 'insert error' } })
-    vi.mocked(supabaseAdmin.from).mockReturnValue({ select: selectMock, insert: insertMock } as never)
+    vi.mocked(supabaseAdmin.from).mockReturnValue({
+      select: selectMock,
+      insert: insertMock,
+    } as never)
     await expect(upsertSquad([scrapedPlayer], '2025-2026')).rejects.toThrow('insert error')
   })
 })
@@ -206,7 +261,7 @@ describe('overridePhotoUrlsByDorsal', () => {
     expect(supabaseAdmin.from).not.toHaveBeenCalled()
   })
 
-  it('skips a player whose stored photo already matches the official source\'s hash (the point: an unchanged official photo should never trigger a redownload)', async () => {
+  it("skips a player whose stored photo already matches the official source's hash (the point: an unchanged official photo should never trigger a redownload)", async () => {
     const url = 'https://adceutafc.com/wp-content/uploads/9_test.webp'
     const hash = sourceUrlHash(url)
     const { updateMock } = mockRows([
@@ -236,7 +291,10 @@ describe('overridePhotoUrlsByDorsal', () => {
 
 describe('fetchSquadNames', () => {
   it('returns id and name pairs', async () => {
-    const data = [{ id: 'abc', name: 'Juan García' }, { id: 'def', name: 'Pedro López' }]
+    const data = [
+      { id: 'abc', name: 'Juan García' },
+      { id: 'def', name: 'Pedro López' },
+    ]
     vi.mocked(supabase.from).mockReturnValue({
       select: vi.fn().mockReturnValue({
         eq: vi.fn().mockResolvedValue({ data }),

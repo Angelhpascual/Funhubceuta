@@ -30,7 +30,12 @@ export async function closeFinishedMatchesFromEspn(
     const rivalScore = ceutaIsHome ? espnResult.awayScore : espnResult.homeScore
     const result = ceutaScore > rivalScore ? 'W' : ceutaScore < rivalScore ? 'L' : 'D'
 
-    await repo.markMatchFinished(match.espnEventId, espnResult.homeScore, espnResult.awayScore, result)
+    await repo.markMatchFinished(
+      match.espnEventId,
+      espnResult.homeScore,
+      espnResult.awayScore,
+      result
+    )
     return match.espnEventId
   }
 

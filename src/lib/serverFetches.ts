@@ -4,10 +4,19 @@ import { supabase } from '@/infrastructure/supabase/client'
 import { TeamsSupabaseRepository } from '@/infrastructure/supabase/TeamsSupabaseRepository'
 import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupabaseRepository'
 import { fetchSquadBySeason as _fetchSquadBySeason } from '@/infrastructure/supabase/SquadSupabaseRepository'
-import { fetchLeadersBySeason as _fetchLeadersBySeason, fetchPlayerStatsByName as _fetchPlayerStatsByName } from '@/infrastructure/supabase/PlayerStatsRepository'
+import {
+  fetchLeadersBySeason as _fetchLeadersBySeason,
+  fetchPlayerStatsByName as _fetchPlayerStatsByName,
+} from '@/infrastructure/supabase/PlayerStatsRepository'
 import { fetchPlayerById as _fetchPlayerById } from '@/infrastructure/supabase/SquadSupabaseRepository'
 import { getTransfers as _getTransfers } from '@/infrastructure/supabase/TransfersRepository'
-import { CURRENT_MATCH_SEASON, PREVIOUS_MATCH_SEASON, PREVIOUS_SEASON, STANDINGS_CURRENT_SEASON, STANDINGS_PREVIOUS_SEASON } from '@/lib/constants'
+import {
+  CURRENT_MATCH_SEASON,
+  PREVIOUS_MATCH_SEASON,
+  PREVIOUS_SEASON,
+  STANDINGS_CURRENT_SEASON,
+  STANDINGS_PREVIOUS_SEASON,
+} from '@/lib/constants'
 
 const matchesRepo = new MatchesSupabaseRepository()
 
@@ -44,7 +53,10 @@ export async function fetchSeasonMatches(season: string = CURRENT_MATCH_SEASON) 
   return matchesRepo.fetchSeasonMatches(season)
 }
 
-export async function fetchPreviousSeasonMatches(season: string = PREVIOUS_MATCH_SEASON, limit = 200) {
+export async function fetchPreviousSeasonMatches(
+  season: string = PREVIOUS_MATCH_SEASON,
+  limit = 200
+) {
   return matchesRepo.fetchBySeason(season, limit)
 }
 

@@ -8,7 +8,9 @@ vi.mock('@/lib/constants', () => ({ CURRENT_SEASON: '2025-2026' }))
 import { fetchSquadBySeason } from '@/infrastructure/supabase/SquadSupabaseRepository'
 import { GET } from '../route'
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('GET /api/squad', () => {
   it('returns grouped squad and total', async () => {

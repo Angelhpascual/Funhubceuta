@@ -19,7 +19,9 @@ const mockFrom: ReturnType<typeof vi.fn> = (supabase as any).__from
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockAdminFrom: ReturnType<typeof vi.fn> = (supabaseAdmin as any).__from
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('TeamsSupabaseRepository', () => {
   const repo = new TeamsSupabaseRepository()
@@ -33,7 +35,9 @@ describe('TeamsSupabaseRepository', () => {
     it('upserts teams with onConflict name,season', async () => {
       const chain = { upsert: vi.fn().mockResolvedValue({ error: null }) }
       mockAdminFrom.mockReturnValue(chain)
-      await repo.upsertTeams([{ name: 'AD Ceuta', logoUrl: 'https://espn.com/logo.png', season: '2025-2026' }])
+      await repo.upsertTeams([
+        { name: 'AD Ceuta', logoUrl: 'https://espn.com/logo.png', season: '2025-2026' },
+      ])
       expect(chain.upsert).toHaveBeenCalledWith(
         expect.arrayContaining([expect.objectContaining({ name: 'AD Ceuta' })]),
         { onConflict: 'name,season' }
@@ -43,8 +47,9 @@ describe('TeamsSupabaseRepository', () => {
     it('throws when upsert fails', async () => {
       const chain = { upsert: vi.fn().mockResolvedValue({ error: { message: 'DB error' } }) }
       mockAdminFrom.mockReturnValue(chain)
-      await expect(repo.upsertTeams([{ name: 'X', logoUrl: null, season: '2025-2026' }]))
-        .rejects.toThrow('Failed to upsert teams')
+      await expect(
+        repo.upsertTeams([{ name: 'X', logoUrl: null, season: '2025-2026' }])
+      ).rejects.toThrow('Failed to upsert teams')
     })
   })
 
@@ -53,7 +58,16 @@ describe('TeamsSupabaseRepository', () => {
       const chain = {
         select: vi.fn().mockReturnThis(),
         eq: vi.fn().mockReturnThis(),
-        order: vi.fn().mockResolvedValue({ data: [{ name: 'AD Ceuta', short_name: 'Ceuta', logo_url: 'https://espn.com/logo.png', season: '2025-2026' }] }),
+        order: vi.fn().mockResolvedValue({
+          data: [
+            {
+              name: 'AD Ceuta',
+              short_name: 'Ceuta',
+              logo_url: 'https://espn.com/logo.png',
+              season: '2025-2026',
+            },
+          ],
+        }),
       }
       mockFrom.mockReturnValue(chain)
       const result = await repo.getAllTeams()
@@ -77,7 +91,9 @@ describe('TeamsSupabaseRepository', () => {
     it('returns logo for exact normalized match', async () => {
       const chain = {
         select: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockResolvedValue({ data: [{ name: 'AD Ceuta FC', logo_url: 'https://espn.com/logo.png' }] }),
+        eq: vi.fn().mockResolvedValue({
+          data: [{ name: 'AD Ceuta FC', logo_url: 'https://espn.com/logo.png' }],
+        }),
       }
       mockFrom.mockReturnValue(chain)
       const logo = await repo.getLogoByName('Ceuta')

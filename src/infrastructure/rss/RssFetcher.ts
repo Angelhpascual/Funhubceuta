@@ -19,7 +19,6 @@ const parser = new XMLParser({
   processEntities: true,
 })
 
-
 function extractMediaUrl(obj: unknown): string | null {
   if (!obj || typeof obj !== 'object') return null
   const url = (obj as Record<string, unknown>)['@_url']
@@ -105,53 +104,6 @@ function extractImage(item: Record<string, unknown>): string | null {
   return null
 }
 
-// Meta tag patterns tried in order: og:image, twitter:image, schema.org image
-const OG_PATTERNS = [
-  /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
-  /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
-  /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
-  /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i,
-  /<meta[^>]+itemprop=["']image["'][^>]+content=["']([^"']+)["']/i,
-  /<meta[^>]+content=["']([^"']+)["'][^>]+itemprop=["']image["']/i,
-]
-
-async function fetchOgImage(articleUrl: string): Promise<string | null> {
-  try {
-    const res = await fetch(articleUrl, {
-      headers: { 'User-Agent': 'FunHubCeuta/1.0 RSS Reader' },
-      signal: AbortSignal.timeout(6000),
-    })
-    if (!res.ok) return null
-    // Read only first 50KB — enough to find the <head> meta tags
-    const reader = res.body?.getReader()
-    if (!reader) return null
-    const chunks: Uint8Array[] = []
-    let total = 0
-    while (total < 50_000) {
-      const { done, value } = await reader.read()
-      if (done || !value) break
-      chunks.push(value)
-      total += value.length
-    }
-    reader.cancel()
-    const html = new TextDecoder().decode(
-      chunks.reduce((a, b) => {
-        const c = new Uint8Array(a.length + b.length)
-        c.set(a)
-        c.set(b, a.length)
-        return c
-      }, new Uint8Array())
-    )
-    for (const re of OG_PATTERNS) {
-      const m = html.match(re)
-      if (m?.[1] && isValidImage(m[1])) return m[1]
-    }
-    return null
-  } catch {
-    return null
-  }
-}
-
 // Other Ceuta-based clubs that must never be matched
 const EXCLUDE_TERMS = [
   'ceuta depor',
@@ -167,8 +119,8 @@ const EXCLUDE_TERMS = [
 // Title patterns from press that are generic roundup/preview content, not real club news.
 // These slip through keyword filters because they mention the club in passing.
 export const EXCLUDE_TITLE_PATTERNS = [
-  /\bjornada\s+\d+/i,          // "previa jornada 32", "resumen jornada 32"
-  /previa\b.*\bjornada\b/i,    // "previa de la jornada"
+  /\bjornada\s+\d+/i, // "previa jornada 32", "resumen jornada 32"
+  /previa\b.*\bjornada\b/i, // "previa de la jornada"
   /jornada\b.*\bprevia\b/i,
   /\bclasificaci[oó]n\b.*\bjornada\b/i,
   /\bjornada\b.*\bclasificaci[oó]n\b/i,
@@ -244,23 +196,41 @@ export async function fetchSource(source: RssSource): Promise<ParsedArticle[]> {
       externalId: extractGuid(item),
       title: (() => {
         const t = item.title
-        const raw = typeof t === 'string' ? t
-          : t && typeof t === 'object' ? String((t as Record<string, unknown>)['__cdata'] ?? (t as Record<string, unknown>)['#text'] ?? '')
-          : String(t ?? '')
+        const raw =
+          typeof t === 'string'
+            ? t
+            : t && typeof t === 'object'
+              ? String(
+                  (t as Record<string, unknown>)['__cdata'] ??
+                    (t as Record<string, unknown>)['#text'] ??
+                    ''
+                )
+              : String(t ?? '')
         return decodeEntities(raw.replace(/<[^>]+>/g, '').trim())
       })(),
       description: (() => {
         const d = item.description
         const raw =
-          typeof d === 'string' ? d
-          : d && typeof d === 'object' ? String((d as Record<string, unknown>)['__cdata'] ?? (d as Record<string, unknown>)['#text'] ?? '')
-          : ''
+          typeof d === 'string'
+            ? d
+            : d && typeof d === 'object'
+              ? String(
+                  (d as Record<string, unknown>)['__cdata'] ??
+                    (d as Record<string, unknown>)['#text'] ??
+                    ''
+                )
+              : ''
         return raw ? decodeEntities(raw.replace(/<[^>]+>/g, '').trim()).slice(0, 300) : null
       })(),
       url: (() => {
         const l = item.link
         if (Array.isArray(l)) return String(l[0] ?? '')
-        if (l && typeof l === 'object') return String((l as Record<string, unknown>)['#text'] ?? (l as Record<string, unknown>)['__cdata'] ?? '')
+        if (l && typeof l === 'object')
+          return String(
+            (l as Record<string, unknown>)['#text'] ??
+              (l as Record<string, unknown>)['__cdata'] ??
+              ''
+          )
         return String(l ?? '')
       })(),
       imageUrl: extractImage(item),

@@ -2,7 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/supabase/logCron', () => ({ logCron: vi.fn() }))
 vi.mock('@/infrastructure/supabase/PlayerStatsRepository', () => ({ upsertPlayerStats: vi.fn() }))
-vi.mock('@/lib/constants', () => ({ ESPN_ROSTER: 'https://espn.com/roster', CURRENT_SEASON: '2025-2026' }))
+vi.mock('@/lib/constants', () => ({
+  ESPN_ROSTER: 'https://espn.com/roster',
+  CURRENT_SEASON: '2025-2026',
+}))
 vi.mock('@upstash/qstash', () => {
   const verify = vi.fn()
   return {
@@ -35,17 +38,20 @@ const espnAthlete = {
   statistics: {
     splits: {
       categories: [
-        { name: 'general', stats: [
-          { name: 'appearances', value: 20 },
-          { name: 'totalGoals', value: 5 },
-          { name: 'goalAssists', value: 3 },
-          { name: 'totalShots', value: 30 },
-          { name: 'shotsOnTarget', value: 10 },
-          { name: 'yellowCards', value: 2 },
-          { name: 'redCards', value: 0 },
-          { name: 'saves', value: 0 },
-          { name: 'goalsConceded', value: 0 },
-        ]},
+        {
+          name: 'general',
+          stats: [
+            { name: 'appearances', value: 20 },
+            { name: 'totalGoals', value: 5 },
+            { name: 'goalAssists', value: 3 },
+            { name: 'totalShots', value: 30 },
+            { name: 'shotsOnTarget', value: 10 },
+            { name: 'yellowCards', value: 2 },
+            { name: 'redCards', value: 0 },
+            { name: 'saves', value: 0 },
+            { name: 'goalsConceded', value: 0 },
+          ],
+        },
       ],
     },
   },
@@ -90,7 +96,10 @@ describe('cron/player-stats GET', () => {
     expect(body.ok).toBe(true)
     expect(body.updated).toBe(0)
     expect(upsertPlayerStats).not.toHaveBeenCalled()
-    expect(logCron).toHaveBeenCalledWith('player-stats', 'success', expect.any(Number),
+    expect(logCron).toHaveBeenCalledWith(
+      'player-stats',
+      'success',
+      expect.any(Number),
       expect.objectContaining({ updated: 0, warning: expect.any(String) })
     )
   })
@@ -101,14 +110,21 @@ describe('cron/player-stats GET', () => {
 
     const res = await GET(new Request('http://localhost/api/cron/player-stats'))
     expect(res.status).toBe(500)
-    expect(logCron).toHaveBeenCalledWith('player-stats', 'error', expect.any(Number), expect.any(Object))
+    expect(logCron).toHaveBeenCalledWith(
+      'player-stats',
+      'error',
+      expect.any(Number),
+      expect.any(Object)
+    )
   })
 })
 
 describe('cron/player-stats POST', () => {
   it('returns 401 for invalid QStash signature', async () => {
     mockVerify.mockRejectedValue(new Error('bad'))
-    const res = await POST(new Request('http://localhost/api/cron/player-stats', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new Request('http://localhost/api/cron/player-stats', { method: 'POST', body: '{}' })
+    )
     expect(res.status).toBe(401)
   })
 
@@ -117,7 +133,12 @@ describe('cron/player-stats POST', () => {
     vi.mocked(upsertPlayerStats).mockResolvedValue(undefined)
     vi.mocked(logCron).mockResolvedValue(undefined)
 
-    const res = await POST(new Request('http://localhost/api/cron/player-stats?secret=test-secret', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new Request('http://localhost/api/cron/player-stats?secret=test-secret', {
+        method: 'POST',
+        body: '{}',
+      })
+    )
     expect(res.status).toBe(200)
     expect(mockVerify).not.toHaveBeenCalled()
   })

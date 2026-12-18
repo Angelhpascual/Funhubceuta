@@ -16,11 +16,17 @@ import { GET } from '../next/route'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockGetNextMatch: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any).__getNextMatch
 
-beforeEach(() => { mockGetNextMatch.mockReset() })
+beforeEach(() => {
+  mockGetNextMatch.mockReset()
+})
 
 describe('GET /api/matches/next', () => {
   it('returns match when found', async () => {
-    mockGetNextMatch.mockResolvedValue({ homeTeam: 'Ceuta', awayTeam: 'Madrid', date: '2026-06-10' })
+    mockGetNextMatch.mockResolvedValue({
+      homeTeam: 'Ceuta',
+      awayTeam: 'Madrid',
+      date: '2026-06-10',
+    })
     const res = await GET()
     expect(res.status).toBe(200)
     const body = await res.json()

@@ -52,14 +52,18 @@ function norm(name: string) {
 }
 
 function sigWords(name: string): string[] {
-  return norm(name).split(/[\s.]+/).filter((w) => w.length > 3 && /^[a-z]+$/.test(w))
+  return norm(name)
+    .split(/[\s.]+/)
+    .filter((w) => w.length > 3 && /^[a-z]+$/.test(w))
 }
 
 export async function fetchLeadersBySeason(season: string): Promise<LeadersMap | null> {
   const [{ data }, { data: squadData }] = await Promise.all([
     supabase
       .from('player_stats')
-      .select('name, photo_url, appearances, goals, assists, shots, shots_on_target, saves, yellow_cards, red_cards')
+      .select(
+        'name, photo_url, appearances, goals, assists, shots, shots_on_target, saves, yellow_cards, red_cards'
+      )
       .eq('season', season),
     supabase.from('squad').select('name, photo_url').eq('season', season),
   ])
@@ -91,7 +95,10 @@ export async function fetchLeadersBySeason(season: string): Promise<LeadersMap |
   for (const cat of CATEGORIES) {
     const sorted = data
       .filter((p) => (p[cat.key as keyof typeof p] as number) >= cat.min)
-      .sort((a, b) => (b[cat.key as keyof typeof b] as number) - (a[cat.key as keyof typeof a] as number))
+      .sort(
+        (a, b) =>
+          (b[cat.key as keyof typeof b] as number) - (a[cat.key as keyof typeof a] as number)
+      )
       .slice(0, 5)
     if (!sorted.length) continue
     leaders[cat.key] = {

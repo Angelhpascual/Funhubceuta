@@ -33,7 +33,9 @@ export type MvpVoteTally = { candidate_id: string; count: number }
 export async function getActiveMvpSession(): Promise<MvpSession | null> {
   const { data } = await supabaseAdmin
     .from('mvp_sessions')
-    .select('id, status, match_label, match_meta, candidates, winner_id, winner_name, winner_votes, opened_at, closed_at, created_at')
+    .select(
+      'id, status, match_label, match_meta, candidates, winner_id, winner_name, winner_votes, opened_at, closed_at, created_at'
+    )
     .eq('environment', getAppEnv())
     .in('status', ['pending', 'open', 'closed'])
     .order('created_at', { ascending: false })
@@ -44,7 +46,10 @@ export async function getActiveMvpSession(): Promise<MvpSession | null> {
 
 // Counted by the database: reading the votes themselves would stop at
 // Supabase's 1000-row limit and download one row per voter on every poll.
-export async function getMvpVoteTallies(sessionId: string, candidateIds: string[]): Promise<MvpVoteTally[]> {
+export async function getMvpVoteTallies(
+  sessionId: string,
+  candidateIds: string[]
+): Promise<MvpVoteTally[]> {
   const tallies = await Promise.all(
     candidateIds.map(async (candidate_id) => {
       const { count, error } = await supabaseAdmin
@@ -70,10 +75,20 @@ export async function castMvpVote(sessionId: string, candidateId: string, finger
   return { error }
 }
 
-export async function createMvpSession(matchLabel: string, candidates: MvpCandidate[], matchMeta?: MvpMatchMeta) {
+export async function createMvpSession(
+  matchLabel: string,
+  candidates: MvpCandidate[],
+  matchMeta?: MvpMatchMeta
+) {
   const { data, error } = await supabaseAdmin
     .from('mvp_sessions')
-    .insert({ match_label: matchLabel, candidates, status: 'pending', match_meta: matchMeta ?? null, environment: getAppEnv() })
+    .insert({
+      match_label: matchLabel,
+      candidates,
+      status: 'pending',
+      match_meta: matchMeta ?? null,
+      environment: getAppEnv(),
+    })
     .select()
     .single()
   return { data, error }
@@ -95,7 +110,10 @@ export async function closeMvpSession(sessionId: string) {
     .eq('id', sessionId)
     .maybeSingle()
   const candidates = (session?.candidates ?? []) as MvpCandidate[]
-  const tallies = await getMvpVoteTallies(sessionId, candidates.map((c) => c.id))
+  const tallies = await getMvpVoteTallies(
+    sessionId,
+    candidates.map((c) => c.id)
+  )
 
   let winnerId: string | null = null
   let winnerName: string | null = null
@@ -146,9 +164,10 @@ export async function getMvpSeasonRanking() {
   for (const row of data) {
     if (!row.winner_name) continue
     const prev = totals[row.winner_name] ?? { wins: 0, votes: 0, photo_url: null }
-    const photo = prev.photo_url
-      ?? (row.candidates as MvpCandidate[])?.find(c => c.id === row.winner_id)?.photo_url
-      ?? null
+    const photo =
+      prev.photo_url ??
+      (row.candidates as MvpCandidate[])?.find((c) => c.id === row.winner_id)?.photo_url ??
+      null
     totals[row.winner_name] = {
       wins: prev.wins + 1,
       votes: prev.votes + (row.winner_votes ?? 0),

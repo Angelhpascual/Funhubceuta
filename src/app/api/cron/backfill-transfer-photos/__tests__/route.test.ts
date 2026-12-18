@@ -16,7 +16,10 @@ vi.mock('@/infrastructure/cron/auth', () => ({
   cronUnauthorized: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 
-import { getTransfersWithExternalPhotos, updateTransferPhotoUrl } from '@/infrastructure/supabase/TransfersRepository'
+import {
+  getTransfersWithExternalPhotos,
+  updateTransferPhotoUrl,
+} from '@/infrastructure/supabase/TransfersRepository'
 import { downloadAndUploadImage } from '@/infrastructure/storage/imageUploader'
 import { verifyCronRequest } from '@/infrastructure/cron/auth'
 import { POST } from '../route'
@@ -85,7 +88,10 @@ describe('POST /api/cron/backfill-transfer-photos', () => {
   })
 
   it('respects BATCH_SIZE limit (15)', async () => {
-    const transfers = Array.from({ length: 20 }, (_, i) => ({ id: i + 1, photo_url: `https://ext.com/${i}.jpg` }))
+    const transfers = Array.from({ length: 20 }, (_, i) => ({
+      id: i + 1,
+      photo_url: `https://ext.com/${i}.jpg`,
+    }))
     vi.mocked(getTransfersWithExternalPhotos).mockResolvedValue(transfers as never)
     vi.mocked(downloadAndUploadImage).mockResolvedValue('https://stored.url')
 

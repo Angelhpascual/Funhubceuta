@@ -72,7 +72,14 @@ function buildMatchEvent(m: CalendarMatch, kickoff: Date): string {
   const label = rivalLabel(m)
   const end = new Date(kickoff.getTime() + MATCH_DURATION_MS)
   const uid = `${m.espn_event_id || m.id}@adceutainfo.com`
-  return vevent({ uid, start: kickoff, end, summary: label, location: m.venue ?? undefined, alarmTrigger: '-P1D' })
+  return vevent({
+    uid,
+    start: kickoff,
+    end,
+    summary: label,
+    location: m.venue ?? undefined,
+    alarmTrigger: '-P1D',
+  })
 }
 
 function buildManagementEvents(m: CalendarMatch, kickoff: Date): string[] {
@@ -89,7 +96,8 @@ function buildManagementEvents(m: CalendarMatch, kickoff: Date): string[] {
       start: mvpOpen,
       end: new Date(mvpOpen.getTime() + REMINDER_DURATION_MS),
       summary: `⭐ Abrir MVP — ${label}`,
-      description: 'Hora estimada de final del partido (puede variar). Elige candidatos y abre la votación.',
+      description:
+        'Hora estimada de final del partido (puede variar). Elige candidatos y abre la votación.',
       alarmTrigger: 'PT0S',
     }),
     vevent({
@@ -113,7 +121,8 @@ function buildManagementEvents(m: CalendarMatch, kickoff: Date): string[] {
       start: kickoff,
       end: new Date(kickoff.getTime() + REMINDER_DURATION_MS),
       summary: `🔒 Cerrar quiniela — ${label}`,
-      description: 'La quiniela se cierra al pitido inicial — publica el resultado cuando acabe el partido.',
+      description:
+        'La quiniela se cierra al pitido inicial — publica el resultado cuando acabe el partido.',
       alarmTrigger: 'PT0S',
     }),
   ]

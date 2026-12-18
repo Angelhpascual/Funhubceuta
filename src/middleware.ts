@@ -5,7 +5,10 @@ import { ADMIN_COOKIE, readSessionToken } from '@/infrastructure/admin/sessionTo
 export async function middleware(request: NextRequest) {
   if (request.nextUrl.pathname === '/admin/login') return NextResponse.next()
 
-  const session = await readSessionToken(request.cookies.get(ADMIN_COOKIE)?.value, process.env.ADMIN_PASSWORD)
+  const session = await readSessionToken(
+    request.cookies.get(ADMIN_COOKIE)?.value,
+    process.env.ADMIN_PASSWORD
+  )
   if (session === null) return NextResponse.redirect(new URL('/admin/login', request.url))
 
   return NextResponse.next()

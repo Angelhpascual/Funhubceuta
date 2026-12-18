@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/infrastructure/supabase/AppConfigRepository', () => ({
   getConfig: vi.fn(),
@@ -12,7 +13,9 @@ vi.mock('@/infrastructure/supabase/AppConfigRepository', () => ({
 vi.mock('@/infrastructure/supabase/adminClient', () => ({
   supabaseAdmin: { from: vi.fn() },
 }))
-const mockSchedulesCreate = vi.hoisted(() => vi.fn().mockResolvedValue({ scheduleId: 'sch_test123' }))
+const mockSchedulesCreate = vi.hoisted(() =>
+  vi.fn().mockResolvedValue({ scheduleId: 'sch_test123' })
+)
 const mockSchedulesDelete = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
 const mockPublishJSON = vi.hoisted(() => vi.fn().mockResolvedValue({ messageId: 'msg_1' }))
 
@@ -79,7 +82,13 @@ describe('GET /api/admin/live-control', () => {
 
   it('parses lastResult when recent (< 3 days)', async () => {
     const savedAt = new Date().toISOString()
-    const lastResult = JSON.stringify({ homeTeam: 'AD Ceuta', awayTeam: 'Rival', homeScore: 1, awayScore: 0, savedAt })
+    const lastResult = JSON.stringify({
+      homeTeam: 'AD Ceuta',
+      awayTeam: 'Rival',
+      homeScore: 1,
+      awayScore: 0,
+      savedAt,
+    })
     vi.mocked(getConfig).mockImplementation(async (key: string) => {
       if (key === 'live_last_result') return lastResult
       return null
@@ -92,7 +101,13 @@ describe('GET /api/admin/live-control', () => {
 
   it('ignores lastResult older than 3 days', async () => {
     const old = new Date(Date.now() - 4 * 86_400_000).toISOString()
-    const stale = JSON.stringify({ homeTeam: 'A', awayTeam: 'B', homeScore: 0, awayScore: 0, savedAt: old })
+    const stale = JSON.stringify({
+      homeTeam: 'A',
+      awayTeam: 'B',
+      homeScore: 0,
+      awayScore: 0,
+      savedAt: old,
+    })
     vi.mocked(getConfig).mockImplementation(async (key: string) => {
       if (key === 'live_last_result') return stale
       return null
@@ -113,14 +128,23 @@ describe('PATCH /api/admin/live-control', () => {
   })
 
   it('activate_result: saves mock as last result', async () => {
-    const mock = { homeTeam: 'AD Ceuta', awayTeam: 'Rival', homeScore: 2, awayScore: 1, state: 'live' }
+    const mock = {
+      homeTeam: 'AD Ceuta',
+      awayTeam: 'Rival',
+      homeScore: 2,
+      awayScore: 1,
+      state: 'live',
+    }
     vi.mocked(getConfig).mockImplementation(async (key: string) => {
       if (key === 'live_match_mock') return JSON.stringify(mock)
       return null
     })
     const res = await PATCH(makeReq('PATCH', { action: 'activate_result' }))
     expect(res.status).toBe(200)
-    expect(setConfig).toHaveBeenCalledWith('live_last_result', expect.stringContaining('"state":"post"'))
+    expect(setConfig).toHaveBeenCalledWith(
+      'live_last_result',
+      expect.stringContaining('"state":"post"')
+    )
   })
 
   it('activate_result: returns 400 when no mock available', async () => {
@@ -144,7 +168,9 @@ describe('POST /api/admin/live-control', () => {
     vi.mocked(supabaseAdmin.from).mockReturnValue({
       select: vi.fn().mockReturnValue({
         gte: vi.fn().mockReturnValue({
-          order: vi.fn().mockReturnValue({ limit: vi.fn().mockReturnValue({ single: maybeSingle }) }),
+          order: vi
+            .fn()
+            .mockReturnValue({ limit: vi.fn().mockReturnValue({ single: maybeSingle }) }),
         }),
       }),
     } as never)
@@ -179,7 +205,9 @@ describe('POST /api/admin/live-control', () => {
 
   it('production: does not queue a second tick if live is already active', async () => {
     process.env.VERCEL_ENV = 'production'
-    vi.mocked(getConfig).mockImplementation(async (key: string) => (key === 'live_active' ? 'true' : null))
+    vi.mocked(getConfig).mockImplementation(async (key: string) =>
+      key === 'live_active' ? 'true' : null
+    )
     const res = await POST()
     const body = await res.json()
     expect(body.already).toBe(true)

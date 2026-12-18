@@ -3,7 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/infrastructure/supabase/adminClient', () => ({
   supabaseAdmin: { from: vi.fn() },
@@ -53,7 +54,16 @@ describe('GET /api/admin/notify-queue', () => {
   })
 
   it('returns queued articles', async () => {
-    const articles = [{ id: '1', title: 'Noticia test', source: 'as', image_url: null, published_at: null, url: 'https://as.com/1' }]
+    const articles = [
+      {
+        id: '1',
+        title: 'Noticia test',
+        source: 'as',
+        image_url: null,
+        published_at: null,
+        url: 'https://as.com/1',
+      },
+    ]
     mockFrom(articles)
     const res = await GET()
     expect(res.status).toBe(200)
@@ -106,7 +116,11 @@ describe('POST /api/admin/notify-queue', () => {
     const res = await POST(req)
     expect(res.status).toBe(200)
     expect(sendPush).not.toHaveBeenCalled()
-    expect(updateMock).toHaveBeenCalledWith({ notify_queued: false, published: false, discarded: true })
+    expect(updateMock).toHaveBeenCalledWith({
+      notify_queued: false,
+      published: false,
+      discarded: true,
+    })
     expect(eqMock).toHaveBeenCalledWith('id', 'abc')
     expect(revalidatePath).toHaveBeenCalledWith('/noticias')
     expect(revalidatePath).toHaveBeenCalledWith('/')
@@ -182,10 +196,12 @@ describe('POST /api/admin/notify-queue', () => {
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.sent).toBe(3)
-    expect(sendPush).toHaveBeenCalledWith(expect.objectContaining({
-      body: expect.stringContaining('Gol del Ceuta'),
-      url: '/',
-    }))
+    expect(sendPush).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.stringContaining('Gol del Ceuta'),
+        url: '/',
+      })
+    )
     expect(revalidatePath).toHaveBeenCalledWith('/noticias')
   })
 

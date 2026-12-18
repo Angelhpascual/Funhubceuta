@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server'
-import { createPredictionSession, openPredictionSession } from '@/infrastructure/supabase/PredictionRepository'
+import {
+  createPredictionSession,
+  openPredictionSession,
+} from '@/infrastructure/supabase/PredictionRepository'
 import { apiError } from '@/lib/apiError'
 import { sendPush } from '@/infrastructure/push/sendPush'
 import { supabaseAdmin } from '@/infrastructure/supabase/adminClient'
@@ -23,7 +26,8 @@ export async function PUT(request: Request) {
   if (!(await checkAdminAuth())) return unauthorizedResponse()
   try {
     const { sessionId, action } = await request.json()
-    if (!sessionId || !action) return NextResponse.json({ error: 'sessionId y action requeridos' }, { status: 400 })
+    if (!sessionId || !action)
+      return NextResponse.json({ error: 'sessionId y action requeridos' }, { status: 400 })
     if (action === 'open') {
       const { error } = await openPredictionSession(sessionId)
       if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -43,7 +47,7 @@ export async function PUT(request: Request) {
           title: '🔮 Predice el resultado',
           body: session?.jornada
             ? `${session.match_label} · ${session.jornada}`
-            : session?.match_label ?? 'Predicción abierta',
+            : (session?.match_label ?? 'Predicción abierta'),
           tag: 'prediccion',
           url: '/',
         })

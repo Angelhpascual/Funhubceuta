@@ -1,5 +1,8 @@
 import { CURRENT_SEASON } from '@/lib/constants'
-import { getPlayersWithExternalPhotos, updatePlayerPhotoUrl } from '@/infrastructure/supabase/SquadSupabaseRepository'
+import {
+  getPlayersWithExternalPhotos,
+  updatePlayerPhotoUrl,
+} from '@/infrastructure/supabase/SquadSupabaseRepository'
 import { downloadAndUploadImage, PLAYER_BUCKET } from '@/infrastructure/storage/imageUploader'
 import { sourceUrlHash } from '@/lib/sourceUrlHash'
 

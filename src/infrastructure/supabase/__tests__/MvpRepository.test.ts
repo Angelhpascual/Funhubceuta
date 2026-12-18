@@ -30,11 +30,15 @@ function chain(terminal: Promise<unknown>): unknown {
       }
       return vi.fn((..._args: unknown[]) => chain(terminal))
     },
-    apply() { return chain(terminal) },
+    apply() {
+      return chain(terminal)
+    },
   })
 }
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('getActiveMvpSession', () => {
   it('returns session when found', async () => {
@@ -83,7 +87,12 @@ describe('castMvpVote', () => {
     const { error } = await castMvpVote('s1', 'c1', 'fp1')
     expect(error).toBeNull()
     expect(upsert).toHaveBeenCalledWith(
-      expect.objectContaining({ session_id: 's1', candidate_id: 'c1', fingerprint: 'fp1', environment: 'development' }),
+      expect.objectContaining({
+        session_id: 's1',
+        candidate_id: 'c1',
+        fingerprint: 'fp1',
+        environment: 'development',
+      }),
       expect.objectContaining({ onConflict: 'session_id,fingerprint' })
     )
   })
@@ -157,7 +166,15 @@ describe('closeMvpSession', () => {
 
 describe('getMvpHistory', () => {
   it('returns closed sessions', async () => {
-    const history = [{ id: 's1', match_label: 'Ceuta vs X', winner_name: 'Top Player', winner_votes: 5, closed_at: '2026-01-01' }]
+    const history = [
+      {
+        id: 's1',
+        match_label: 'Ceuta vs X',
+        winner_name: 'Top Player',
+        winner_votes: 5,
+        closed_at: '2026-01-01',
+      },
+    ]
     mockFrom.mockReturnValue(chain(Promise.resolve({ data: history })) as never)
     expect(await getMvpHistory()).toEqual(history)
   })
@@ -170,11 +187,18 @@ describe('getMvpHistory', () => {
 
 describe('getMvpSeasonRanking', () => {
   it('aggregates wins and votes by winner_name', async () => {
-    const candidates = [{ id: 'c1', name: 'Top Player', number: 9, position: 'DEL', photo_url: '/p.jpg' }]
+    const candidates = [
+      { id: 'c1', name: 'Top Player', number: 9, position: 'DEL', photo_url: '/p.jpg' },
+    ]
     const rows = [
       { winner_name: 'Top Player', winner_id: 'c1', winner_votes: 5, candidates },
       { winner_name: 'Top Player', winner_id: 'c1', winner_votes: 3, candidates },
-      { winner_name: 'Other', winner_id: 'c2', winner_votes: 4, candidates: [{ id: 'c2', name: 'Other', number: 10, position: 'MED' }] },
+      {
+        winner_name: 'Other',
+        winner_id: 'c2',
+        winner_votes: 4,
+        candidates: [{ id: 'c2', name: 'Other', number: 10, position: 'MED' }],
+      },
     ]
     mockFrom.mockReturnValue(chain(Promise.resolve({ data: rows })) as never)
     const ranking = await getMvpSeasonRanking()

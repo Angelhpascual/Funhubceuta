@@ -40,7 +40,11 @@ vi.mock('@/infrastructure/supabase/MatchesSupabaseRepository', () => {
 })
 vi.mock('@/infrastructure/espn/fetchMatchResult', () => ({ fetchEspnMatchResult: vi.fn() }))
 
-import { scrapeNextMatches, scrapeRecentForm, scrapeRecentResults } from '@/infrastructure/scrapers/adceutaScraper'
+import {
+  scrapeNextMatches,
+  scrapeRecentForm,
+  scrapeRecentResults,
+} from '@/infrastructure/scrapers/adceutaScraper'
 import { setConfig } from '@/infrastructure/supabase/AppConfigRepository'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { Receiver } from '@upstash/qstash'
@@ -49,15 +53,20 @@ import { fetchEspnMatchResult } from '@/infrastructure/espn/fetchMatchResult'
 import { GET, POST } from '../route'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockUpsertMatches: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any).__upsertMatches
+const mockUpsertMatches: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any)
+  .__upsertMatches
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockUpsertResults: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any).__upsertResults
+const mockUpsertResults: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any)
+  .__upsertResults
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockFetchUnfinishedPast: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any).__fetchUnfinishedPast
+const mockFetchUnfinishedPast: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any)
+  .__fetchUnfinishedPast
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockMarkMatchFinished: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any).__markMatchFinished
+const mockMarkMatchFinished: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any)
+  .__markMatchFinished
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockFetchRecentForm: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any).__fetchRecentForm
+const mockFetchRecentForm: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any)
+  .__fetchRecentForm
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockVerify: ReturnType<typeof vi.fn> = (Receiver as any).__verify
 
@@ -77,7 +86,18 @@ describe('cron/matches GET', () => {
   })
 
   it('syncs matches and returns result', async () => {
-    vi.mocked(scrapeNextMatches).mockResolvedValue([{ homeTeam: 'Ceuta', awayTeam: 'Madrid', date: '2026-06-01', time: '18:00', weekday: 'Lunes', isHome: true, ticketsUrl: null, espnEventId: null }])
+    vi.mocked(scrapeNextMatches).mockResolvedValue([
+      {
+        homeTeam: 'Ceuta',
+        awayTeam: 'Madrid',
+        date: '2026-06-01',
+        time: '18:00',
+        weekday: 'Lunes',
+        isHome: true,
+        ticketsUrl: null,
+        espnEventId: null,
+      },
+    ])
     vi.mocked(scrapeRecentForm).mockResolvedValue(['W', 'D'])
     vi.mocked(scrapeRecentResults).mockResolvedValue([])
     mockUpsertMatches.mockResolvedValue(undefined)
@@ -112,7 +132,12 @@ describe('cron/matches GET', () => {
     vi.mocked(logCron).mockResolvedValue(undefined)
 
     await expect(GET(new Request('http://localhost/api/cron/matches'))).rejects.toThrow('ESPN down')
-    expect(logCron).toHaveBeenCalledWith('matches', 'error', expect.any(Number), expect.objectContaining({ error: expect.any(String) }))
+    expect(logCron).toHaveBeenCalledWith(
+      'matches',
+      'error',
+      expect.any(Number),
+      expect.objectContaining({ error: expect.any(String) })
+    )
   })
 })
 
@@ -127,13 +152,24 @@ describe('closeFinishedMatchesFromEspn (via syncMatches)', () => {
     vi.mocked(logCron).mockResolvedValue(undefined)
   })
 
-  it('closes a stale scheduled match once ESPN reports it as post, computing the correct W/L/D from Ceuta\'s side', async () => {
+  it("closes a stale scheduled match once ESPN reports it as post, computing the correct W/L/D from Ceuta's side", async () => {
     mockFetchUnfinishedPast.mockResolvedValue([
-      { espnEventId: '401883162', homeTeam: 'Castellón', awayTeam: 'Ceuta', date: '2026-10-04', time: '18:30' },
+      {
+        espnEventId: '401883162',
+        homeTeam: 'Castellón',
+        awayTeam: 'Ceuta',
+        date: '2026-10-04',
+        time: '18:30',
+      },
     ])
     vi.mocked(fetchEspnMatchResult).mockResolvedValue({
-      state: 'post', homeTeam: 'Castellón', awayTeam: 'Ceuta', homeScore: 1, awayScore: 1,
-      completed: true, startDate: '2026-10-04T16:30Z',
+      state: 'post',
+      homeTeam: 'Castellón',
+      awayTeam: 'Ceuta',
+      homeScore: 1,
+      awayScore: 1,
+      completed: true,
+      startDate: '2026-10-04T16:30Z',
     })
 
     const res = await GET(new Request('http://localhost/api/cron/matches'))
@@ -148,7 +184,13 @@ describe('closeFinishedMatchesFromEspn (via syncMatches)', () => {
       { espnEventId: '401883162', homeTeam: 'Castellón', awayTeam: 'Ceuta' },
     ])
     vi.mocked(fetchEspnMatchResult).mockResolvedValue({
-      state: 'in', homeTeam: 'Castellón', awayTeam: 'Ceuta', homeScore: 0, awayScore: 0, completed: false, startDate: '2026-10-04T16:30Z',
+      state: 'in',
+      homeTeam: 'Castellón',
+      awayTeam: 'Ceuta',
+      homeScore: 0,
+      awayScore: 0,
+      completed: false,
+      startDate: '2026-10-04T16:30Z',
     })
 
     await GET(new Request('http://localhost/api/cron/matches'))
@@ -181,7 +223,9 @@ describe('closeFinishedMatchesFromEspn (via syncMatches)', () => {
 describe('cron/matches POST', () => {
   it('returns 401 for invalid signature', async () => {
     mockVerify.mockRejectedValue(new Error('bad sig'))
-    const res = await POST(new Request('http://localhost/api/cron/matches', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new Request('http://localhost/api/cron/matches', { method: 'POST', body: '{}' })
+    )
     expect(res.status).toBe(401)
   })
 
@@ -193,7 +237,12 @@ describe('cron/matches POST', () => {
     mockUpsertResults.mockResolvedValue(undefined)
     vi.mocked(logCron).mockResolvedValue(undefined)
 
-    const res = await POST(new Request('http://localhost/api/cron/matches?secret=test-secret', { method: 'POST', body: '{}' }))
+    const res = await POST(
+      new Request('http://localhost/api/cron/matches?secret=test-secret', {
+        method: 'POST',
+        body: '{}',
+      })
+    )
     expect(res.status).toBe(200)
     expect(mockVerify).not.toHaveBeenCalled()
   })

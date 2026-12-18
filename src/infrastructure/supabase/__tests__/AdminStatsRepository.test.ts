@@ -11,9 +11,18 @@ import { getRecentCronLogs } from '../AdminStatsRepository'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockFrom: ReturnType<typeof vi.fn> = (supabaseAdmin as any).__from
 
-beforeEach(() => { vi.resetAllMocks() })
+beforeEach(() => {
+  vi.resetAllMocks()
+})
 
-const logRow = { id: '1', created_at: '2026-01-01T00:00:00Z', cron_type: 'news', status: 'success', duration_ms: 1200, details: { updated: 5 } }
+const logRow = {
+  id: '1',
+  created_at: '2026-01-01T00:00:00Z',
+  cron_type: 'news',
+  status: 'success',
+  duration_ms: 1200,
+  details: { updated: 5 },
+}
 
 describe('getRecentCronLogs', () => {
   it('returns cron log rows', async () => {

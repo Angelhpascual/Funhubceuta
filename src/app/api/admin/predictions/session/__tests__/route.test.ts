@@ -2,18 +2,24 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/infrastructure/supabase/PredictionRepository', () => ({
   createPredictionSession: vi.fn(),
   openPredictionSession: vi.fn(),
 }))
 vi.mock('@/infrastructure/supabase/adminClient', () => ({ supabaseAdmin: { from: vi.fn() } }))
-vi.mock('@/infrastructure/push/sendPush', () => ({ sendPush: vi.fn().mockResolvedValue({ sent: 0, total: 0 }) }))
+vi.mock('@/infrastructure/push/sendPush', () => ({
+  sendPush: vi.fn().mockResolvedValue({ sent: 0, total: 0 }),
+}))
 vi.mock('@/infrastructure/supabase/logCron', () => ({ logCron: vi.fn() }))
 
 import { checkAdminAuth } from '@/infrastructure/admin/auth'
-import { createPredictionSession, openPredictionSession } from '@/infrastructure/supabase/PredictionRepository'
+import {
+  createPredictionSession,
+  openPredictionSession,
+} from '@/infrastructure/supabase/PredictionRepository'
 import { supabaseAdmin } from '@/infrastructure/supabase/adminClient'
 import { sendPush } from '@/infrastructure/push/sendPush'
 import { logCron } from '@/infrastructure/supabase/logCron'
@@ -50,7 +56,10 @@ describe('POST /api/admin/predictions/session', () => {
   })
 
   it('returns 500 on create error', async () => {
-    vi.mocked(createPredictionSession).mockResolvedValue({ data: null, error: { message: 'fail' } } as never)
+    vi.mocked(createPredictionSession).mockResolvedValue({
+      data: null,
+      error: { message: 'fail' },
+    } as never)
     const res = await POST(makeReq('POST', { matchLabel: 'Ceuta vs X' }))
     expect(res.status).toBe(500)
   })
@@ -64,8 +73,12 @@ describe('PUT /api/admin/predictions/session', () => {
 
   it('opens session successfully', async () => {
     vi.mocked(openPredictionSession).mockResolvedValue({ error: null })
-    const maybeSingle = vi.fn().mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
-    vi.mocked(supabaseAdmin.from).mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }) } as never)
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
+    vi.mocked(supabaseAdmin.from).mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }),
+    } as never)
 
     const res = await PUT(makeReq('PUT', { sessionId: 's1', action: 'open' }))
     const body = await res.json()
@@ -76,8 +89,12 @@ describe('PUT /api/admin/predictions/session', () => {
 
   it('surfaces the push delivery result in the response', async () => {
     vi.mocked(openPredictionSession).mockResolvedValue({ error: null })
-    const maybeSingle = vi.fn().mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
-    vi.mocked(supabaseAdmin.from).mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }) } as never)
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
+    vi.mocked(supabaseAdmin.from).mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }),
+    } as never)
     vi.mocked(sendPush).mockResolvedValue({ sent: 4, total: 5 })
 
     const res = await PUT(makeReq('PUT', { sessionId: 's1', action: 'open' }))
@@ -88,8 +105,12 @@ describe('PUT /api/admin/predictions/session', () => {
 
   it('still reports the session as open when the push notification throws, but logs it now instead of swallowing it silently (regression: this used to be a fire-and-forget .catch(() => {}) with no logging at all)', async () => {
     vi.mocked(openPredictionSession).mockResolvedValue({ error: null })
-    const maybeSingle = vi.fn().mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
-    vi.mocked(supabaseAdmin.from).mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }) } as never)
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValue({ data: { match_label: 'Ceuta vs X', jornada: 'J20' } })
+    vi.mocked(supabaseAdmin.from).mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle }) }),
+    } as never)
     vi.mocked(sendPush).mockRejectedValue(new Error('VAPID misconfigured'))
 
     const res = await PUT(makeReq('PUT', { sessionId: 's1', action: 'open' }))
@@ -98,7 +119,12 @@ describe('PUT /api/admin/predictions/session', () => {
     expect(res.status).toBe(200)
     expect(body.ok).toBe(true)
     expect(body.push).toEqual({ error: 'Error: VAPID misconfigured' })
-    expect(logCron).toHaveBeenCalledWith('predictions-session', 'error', 0, expect.objectContaining({ stage: 'sendPush' }))
+    expect(logCron).toHaveBeenCalledWith(
+      'predictions-session',
+      'error',
+      0,
+      expect.objectContaining({ stage: 'sendPush' })
+    )
   })
 
   it('returns 400 for unknown action', async () => {

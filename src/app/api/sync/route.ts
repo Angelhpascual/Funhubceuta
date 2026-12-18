@@ -9,11 +9,11 @@ const STEPS = {
   standings: '/api/standings/sync',
   news: '/api/cron/news',
   matches: '/api/cron/matches',
-  stats: '/api/cron/stats',
 }
 
 async function runSync(request: Request) {
-  if (process.env.NODE_ENV === 'production' && !(await verifyCronRequest(request))) return cronUnauthorized()
+  if (process.env.NODE_ENV === 'production' && !(await verifyCronRequest(request)))
+    return cronUnauthorized()
 
   const results: Record<string, unknown> = {}
   for (const [name, path] of Object.entries(STEPS)) {

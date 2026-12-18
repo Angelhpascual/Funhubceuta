@@ -33,16 +33,27 @@ function makeEspnSummary(ceutaId = '5404', starterCount = 11, state = 'post') {
   })
 
   return {
-    rosters: [{
-      team: { id: ceutaId },
-      formation: '4-3-3',
-      roster: [
-        ...Array.from({ length: starterCount }, (_, i) => makePlayer(i, true)),
-        makePlayer(starterCount, false),
-      ],
-    }],
+    rosters: [
+      {
+        team: { id: ceutaId },
+        formation: '4-3-3',
+        roster: [
+          ...Array.from({ length: starterCount }, (_, i) => makePlayer(i, true)),
+          makePlayer(starterCount, false),
+        ],
+      },
+    ],
     keyEvents: [],
-    header: { competitions: [{ competitors: [{ homeAway: 'home', id: ceutaId }], keyEvents: [], details: [], status: { type: { state } } }] },
+    header: {
+      competitions: [
+        {
+          competitors: [{ homeAway: 'home', id: ceutaId }],
+          keyEvents: [],
+          details: [],
+          status: { type: { state } },
+        },
+      ],
+    },
   }
 }
 
@@ -144,30 +155,45 @@ describe('GET /api/matches/lineup', () => {
       },
     })
     const summary = {
-      rosters: [{
-        team: { id: '5404' },
-        formation: '5-4-1',
-        roster: [
-          makePlayer('13', true, 'Goalkeeper'),
-          makePlayer('6', true, 'Center Defender'),
-          makePlayer('5', true, 'Center Left Defender'),
-          makePlayer('23', true, 'Center Right Defender'),
-          makePlayer('16', true, 'Left Back'),
-          makePlayer('7', true, 'Right Back'),
-          makePlayer('8', true, 'Center Left Midfielder'),
-          makePlayer('20', true, 'Center Right Midfielder'),
-          makePlayer('11', true, 'Left Midfielder'),
-          makePlayer('14', true, 'Right Midfielder'),
-          makePlayer('9', true, 'Forward'),
-        ],
-      }],
+      rosters: [
+        {
+          team: { id: '5404' },
+          formation: '5-4-1',
+          roster: [
+            makePlayer('13', true, 'Goalkeeper'),
+            makePlayer('6', true, 'Center Defender'),
+            makePlayer('5', true, 'Center Left Defender'),
+            makePlayer('23', true, 'Center Right Defender'),
+            makePlayer('16', true, 'Left Back'),
+            makePlayer('7', true, 'Right Back'),
+            makePlayer('8', true, 'Center Left Midfielder'),
+            makePlayer('20', true, 'Center Right Midfielder'),
+            makePlayer('11', true, 'Left Midfielder'),
+            makePlayer('14', true, 'Right Midfielder'),
+            makePlayer('9', true, 'Forward'),
+          ],
+        },
+      ],
       keyEvents: [],
-      header: { competitions: [{ competitors: [{ homeAway: 'home', id: '5404' }], keyEvents: [], details: [], status: { type: { state: 'post' } } }] },
+      header: {
+        competitions: [
+          {
+            competitors: [{ homeAway: 'home', id: '5404' }],
+            keyEvents: [],
+            details: [],
+            status: { type: { state: 'post' } },
+          },
+        ],
+      },
     }
-    vi.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify(summary), { status: 200 }))
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(summary), { status: 200 })
+    )
     const res = await GET(makeRequest('evt1'))
     const body = await res.json()
-    const byJersey = Object.fromEntries(body.starters.map((p: { jersey: string; positionAbbr: string }) => [p.jersey, p.positionAbbr]))
+    const byJersey = Object.fromEntries(
+      body.starters.map((p: { jersey: string; positionAbbr: string }) => [p.jersey, p.positionAbbr])
+    )
     expect(byJersey['6']).toBe('CB')
     expect(byJersey['5']).toBe('CB')
     expect(byJersey['23']).toBe('CB')

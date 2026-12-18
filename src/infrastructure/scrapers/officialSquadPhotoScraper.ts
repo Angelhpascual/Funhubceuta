@@ -39,8 +39,9 @@ export async function scrapeOfficialSquadPhotos(): Promise<OfficialPlayerPhoto[]
           const photoUrl = img?.getAttribute('data-lazy-src') ?? img?.src ?? null
           return { dorsal, photoUrl }
         })
-        .filter((p): p is { dorsal: string; photoUrl: string } =>
-          p.dorsal !== null && p.photoUrl !== null && !p.photoUrl.includes('Default-photo')
+        .filter(
+          (p): p is { dorsal: string; photoUrl: string } =>
+            p.dorsal !== null && p.photoUrl !== null && !p.photoUrl.includes('Default-photo')
         )
     })
 

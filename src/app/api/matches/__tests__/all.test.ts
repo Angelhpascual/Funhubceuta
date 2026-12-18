@@ -19,9 +19,12 @@ import { MatchesSupabaseRepository } from '@/infrastructure/supabase/MatchesSupa
 import { GET } from '../all/route'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mockFetchSeasonMatches: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any).__fetchSeasonMatches
+const mockFetchSeasonMatches: ReturnType<typeof vi.fn> = (MatchesSupabaseRepository as any)
+  .__fetchSeasonMatches
 
-beforeEach(() => { mockFetchSeasonMatches.mockReset() })
+beforeEach(() => {
+  mockFetchSeasonMatches.mockReset()
+})
 
 describe('GET /api/matches/all', () => {
   it('returns upcoming and results', async () => {

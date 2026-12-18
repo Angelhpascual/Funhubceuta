@@ -3,18 +3,22 @@ import { findCeutaEvent, parseMatchCore, guardMatchState, parseLiveEvents } from
 
 function makeScoreboard(state: string) {
   return {
-    events: [{
-      id: 'evt1',
-      date: '2026-09-20T18:30Z',
-      competitions: [{
-        status: { type: { state, description: state }, displayClock: "23'" },
-        venue: { fullName: 'Alfonso Murube' },
-        competitors: [
-          { homeAway: 'home', team: { id: '5404', displayName: 'Ceuta' }, score: '2' },
-          { homeAway: 'away', team: { id: '95', displayName: 'Real Valladolid' }, score: '1' },
+    events: [
+      {
+        id: 'evt1',
+        date: '2026-09-20T18:30Z',
+        competitions: [
+          {
+            status: { type: { state, description: state }, displayClock: "23'" },
+            venue: { fullName: 'Alfonso Murube' },
+            competitors: [
+              { homeAway: 'home', team: { id: '5404', displayName: 'Ceuta' }, score: '2' },
+              { homeAway: 'away', team: { id: '95', displayName: 'Real Valladolid' }, score: '1' },
+            ],
+          },
         ],
-      }],
-    }],
+      },
+    ],
   }
 }
 
@@ -111,7 +115,9 @@ describe('parseLiveEvents', () => {
   }
 
   it('extracts goal/card events and assigns home/away by team id', () => {
-    const summary = { plays: [makePlay('Goal', '5404', 'Marcos'), makePlay('Yellow Card', '95', 'Rival')] }
+    const summary = {
+      plays: [makePlay('Goal', '5404', 'Marcos'), makePlay('Yellow Card', '95', 'Rival')],
+    }
     const events = parseLiveEvents(summary, '5404')
     expect(events).toEqual([
       { type: 'goal', minute: "10'", team: 'home', playerName: 'Marcos' },

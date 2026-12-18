@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/infrastructure/admin/auth', () => ({
   checkAdminAuth: vi.fn(),
-  unauthorizedResponse: () => new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+  unauthorizedResponse: () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
 }))
 vi.mock('@/infrastructure/supabase/MvpRepository', () => ({
   getMvpSeasonRanking: vi.fn(),
@@ -51,12 +52,40 @@ describe('GET /api/admin/mvp/analytics', () => {
   })
 
   it('returns sessions with analytics aggregates', async () => {
-    const session = { id: 's1', match_label: 'Ceuta vs Rival', status: 'closed', winner_name: 'Marcos', winner_votes: 5, opened_at: null, closed_at: null }
+    const session = {
+      id: 's1',
+      match_label: 'Ceuta vs Rival',
+      status: 'closed',
+      winner_name: 'Marcos',
+      winner_votes: 5,
+      opened_at: null,
+      closed_at: null,
+    }
     const events = [
-      { session_id: 's1', event: 'banner_click', fingerprint: 'fp1', created_at: '2026-05-01T20:00:00Z' },
-      { session_id: 's1', event: 'sheet_open', fingerprint: 'fp1', created_at: '2026-05-01T20:01:00Z' },
-      { session_id: 's1', event: 'vote_cast', fingerprint: 'fp1', created_at: '2026-05-01T20:02:00Z' },
-      { session_id: 's1', event: 'vote_cast', fingerprint: 'fp2', created_at: '2026-05-01T20:03:00Z' },
+      {
+        session_id: 's1',
+        event: 'banner_click',
+        fingerprint: 'fp1',
+        created_at: '2026-05-01T20:00:00Z',
+      },
+      {
+        session_id: 's1',
+        event: 'sheet_open',
+        fingerprint: 'fp1',
+        created_at: '2026-05-01T20:01:00Z',
+      },
+      {
+        session_id: 's1',
+        event: 'vote_cast',
+        fingerprint: 'fp1',
+        created_at: '2026-05-01T20:02:00Z',
+      },
+      {
+        session_id: 's1',
+        event: 'vote_cast',
+        fingerprint: 'fp2',
+        created_at: '2026-05-01T20:03:00Z',
+      },
     ]
     mockFrom([session], events)
 
