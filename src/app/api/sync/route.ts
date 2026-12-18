@@ -9,7 +9,6 @@ const STEPS = {
   standings: '/api/standings/sync',
   news: '/api/cron/news',
   matches: '/api/cron/matches',
-  stats: '/api/cron/stats',
 }
 
 async function runSync(request: Request) {

@@ -105,53 +105,6 @@ function extractImage(item: Record<string, unknown>): string | null {
   return null
 }
 
-// Meta tag patterns tried in order: og:image, twitter:image, schema.org image
-const OG_PATTERNS = [
-  /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
-  /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
-  /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
-  /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i,
-  /<meta[^>]+itemprop=["']image["'][^>]+content=["']([^"']+)["']/i,
-  /<meta[^>]+content=["']([^"']+)["'][^>]+itemprop=["']image["']/i,
-]
-
-async function fetchOgImage(articleUrl: string): Promise<string | null> {
-  try {
-    const res = await fetch(articleUrl, {
-      headers: { 'User-Agent': 'FunHubCeuta/1.0 RSS Reader' },
-      signal: AbortSignal.timeout(6000),
-    })
-    if (!res.ok) return null
-    // Read only first 50KB — enough to find the <head> meta tags
-    const reader = res.body?.getReader()
-    if (!reader) return null
-    const chunks: Uint8Array[] = []
-    let total = 0
-    while (total < 50_000) {
-      const { done, value } = await reader.read()
-      if (done || !value) break
-      chunks.push(value)
-      total += value.length
-    }
-    reader.cancel()
-    const html = new TextDecoder().decode(
-      chunks.reduce((a, b) => {
-        const c = new Uint8Array(a.length + b.length)
-        c.set(a)
-        c.set(b, a.length)
-        return c
-      }, new Uint8Array())
-    )
-    for (const re of OG_PATTERNS) {
-      const m = html.match(re)
-      if (m?.[1] && isValidImage(m[1])) return m[1]
-    }
-    return null
-  } catch {
-    return null
-  }
-}
-
 // Other Ceuta-based clubs that must never be matched
 const EXCLUDE_TERMS = [
   'ceuta depor',

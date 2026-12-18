@@ -88,8 +88,7 @@ export function CaballatiTab() {
             priority
           />
           <div
-            className="absolute inset-0"
-            style={{ background: 'linear-gradient(0deg, var(--black) 4%, rgba(10,10,10,.25) 55%, rgba(10,10,10,.15))' }}
+            className="absolute inset-0 [background:linear-gradient(0deg,_var(--black)_4%,_rgba(10,10,10,.25)_55%,_rgba(10,10,10,.15))]"
           />
         </div>
         <div className="relative -mt-[46px] px-5 pb-6">

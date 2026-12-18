@@ -3,7 +3,7 @@ import { supabaseAdmin } from './adminClient'
 import { getAppEnv } from '@/lib/appEnv'
 
 export type { PredictionMatchMeta, PredictionResult, PredictionSession, UserPrediction } from '@/domain/predictions/PredictionSession'
-import type { PredictionMatchMeta, PredictionResult, PredictionSession, UserPrediction } from '@/domain/predictions/PredictionSession'
+import type { PredictionMatchMeta, PredictionSession, UserPrediction } from '@/domain/predictions/PredictionSession'
 
 export async function getActivePredictionSession(): Promise<PredictionSession | null> {
   const { data } = await supabaseAdmin

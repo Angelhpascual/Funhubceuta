@@ -1,17 +1,6 @@
 'use client'
 
-import { proxyImage } from '@/lib/proxyImage'
-import {
-  CalendarDays,
-  Flag,
-  Heart,
-  Landmark,
-  MapPin,
-  Shield,
-  Trophy,
-  Users,
-  type LucideIcon,
-} from 'lucide-react'
+import { CalendarDays, Flag, Heart, Landmark, Shield, Trophy, Users, type LucideIcon } from 'lucide-react'
 
 const HISTORY = [
   {
@@ -79,20 +68,10 @@ const CULTURES = [
   { symbol: 'ॐ', label: 'Hindú' },
 ]
 
-const STADIUM_FACTS = [
-  { num: '6.500', lbl: 'Aforo' },
-  { num: '105×68', lbl: 'Dimensiones (m)' },
-  { num: 'Natural', lbl: 'Césped' },
-  { num: '1944', lbl: 'Inauguración' },
-]
-
 const TAGS = [
   { label: 'Los caballas', red: true, dark: false },
   { label: 'Blanquinegros', red: false, dark: true },
 ]
-
-// Through the proxy, which resizes it: the original is 1600 px wide.
-const MURUBE_PHOTO = `${proxyImage('https://static.elpueblodeceuta.es/clip/f2461653-947e-4115-b9e3-e53a34fc5db7_16-9-aspect-ratio_1600w_0.webp')}&w=860`
 
 function MLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -145,40 +124,6 @@ function IdentityBlock() {
               </span>
             ))}
           </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function StadiumCard() {
-  return (
-    <div className="border border-[var(--border)] rounded-[14px] overflow-hidden bg-white">
-      <div className="hist-stadium-photo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={MURUBE_PHOTO} alt="Estadio Alfonso Murube" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
-        <div
-          className="absolute inset-0"
-          style={{ background: 'linear-gradient(to bottom, transparent 40%, rgba(14,14,14,0.5) 100%)' }}
-        />
-        <div className="hist-stadium-badge">
-          <MapPin size={14} strokeWidth={2.6} />
-          Murube
-        </div>
-      </div>
-      <div className="px-4 pt-[14px] pb-4">
-        <div className="hist-stadium-title">
-          <Landmark size={18} strokeWidth={2.4} />
-          Alfonso Murube
-        </div>
-        <div className="text-[12.5px] text-[var(--muted)] mt-1">Ceuta · Inaugurado en 1944</div>
-        <div className="grid grid-cols-2 gap-px mt-[14px] bg-[var(--border)] border border-[var(--border)] rounded-lg overflow-hidden">
-          {STADIUM_FACTS.map((f, i) => (
-            <div key={i} className="bg-white px-[13px] py-[11px]">
-              <div className="hist-fact-num">{f.num}</div>
-              <div className="font-display text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--muted)] mt-0.5">{f.lbl}</div>
-            </div>
-          ))}
         </div>
       </div>
     </div>

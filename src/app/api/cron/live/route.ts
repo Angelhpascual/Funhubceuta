@@ -1,5 +1,5 @@
 import { revalidatePath } from 'next/cache'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import type { LiveMatch } from '@/domain/match/LiveMatch'
 import { getConfig, setConfig, deleteConfig } from '@/infrastructure/supabase/AppConfigRepository'

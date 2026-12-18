@@ -37,27 +37,6 @@ const ZONE_POS: Record<string, string> = {
   none: 'text-ceuta-muted',
 }
 
-function SkeletonRow({ i }: { i: number }) {
-  return (
-    <div
-      className="grid items-center gap-1 border-b border-ceuta-border px-[14px] py-[11px] grid-cols-[32px_1fr_repeat(4,28px)_34px]"
-      style={{ opacity: 1 - i * 0.03 }}
-    >
-      <div className="mx-auto h-[14px] w-4 animate-pulse rounded-[3px] bg-ceuta-bg-mid" />
-      <div className="flex items-center gap-2">
-        <div className="size-[22px] shrink-0 animate-pulse rounded-full bg-ceuta-bg-mid" />
-        <div
-          className="h-[13px] animate-pulse rounded-[3px] bg-ceuta-bg-mid"
-          style={{ width: 90 + (i % 3) * 20 }}
-        />
-      </div>
-      {[1, 2, 3, 4, 5].map((j) => (
-        <div key={j} className="mx-auto h-[13px] w-5 animate-pulse rounded-[3px] bg-ceuta-bg-mid" />
-      ))}
-    </div>
-  )
-}
-
 interface Props {
   entries?: StandingEntry[]
   previousEntries?: StandingEntry[]

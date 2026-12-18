@@ -86,11 +86,10 @@ export function AnalyticsDashboard({ data }: Props) {
       {/* Header */}
       <header className="relative overflow-hidden bg-ceuta-black text-white">
         <div
-          className="pointer-events-none absolute right-0 top-0 h-full w-[180px]"
-          style={{ background: 'repeating-linear-gradient(-45deg,#fff 0 14px,transparent 14px 28px)', opacity: 0.06 }}
+          className="pointer-events-none absolute right-0 top-0 h-full w-[180px] [background:repeating-linear-gradient(-45deg,#fff_0_14px,transparent_14px_28px)] [opacity:0.06]"
         />
         <div className="relative z-10 mx-auto flex max-w-4xl flex-wrap items-center gap-4 px-5 py-5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          { }
           <Image src="/logos/ceuta.webp" alt="AD Ceuta" width={44} height={44} className="size-11 object-contain" />
           <div>
             <div className="font-display text-[26px] font-black uppercase leading-none tracking-tight">
@@ -273,8 +272,7 @@ export function AnalyticsDashboard({ data }: Props) {
         {/* Matchday spike */}
         <section className="relative overflow-hidden rounded-[16px] bg-ceuta-black px-5 py-6 text-white">
           <div
-            className="pointer-events-none absolute right-0 top-0 h-full w-[170px]"
-            style={{ background: 'repeating-linear-gradient(-45deg,#fff 0 14px,transparent 14px 28px)', opacity: 0.06 }}
+            className="pointer-events-none absolute right-0 top-0 h-full w-[170px] [background:repeating-linear-gradient(-45deg,#fff_0_14px,transparent_14px_28px)] [opacity:0.06]"
           />
           <div className="relative flex flex-wrap items-center gap-5">
             <div className="font-display text-[64px] font-black leading-none text-ceuta-gold">

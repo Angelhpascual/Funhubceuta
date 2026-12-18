@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import { ESPN_BASE as ESPN } from '@/lib/constants'
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout'
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true, ...result })
 }
 
-export async function GET(req: NextRequest) {
+export async function GET(_request: Request) {
   if (process.env.NODE_ENV === 'production') {
     return NextResponse.json({ error: 'Use POST in production' }, { status: 405 })
   }

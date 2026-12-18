@@ -74,11 +74,7 @@ function SectionHeader({ title }: { title: string }) {
   return (
     <div className="relative overflow-hidden bg-ceuta-black px-4 py-3">
       <div
-        className="pointer-events-none absolute bottom-0 right-0 top-0 w-[60px]"
-        style={{
-          background: 'repeating-linear-gradient(-45deg, white 0 7px, var(--black) 7px 14px)',
-          clipPath: 'polygon(20px 0, 100% 0, 100% 100%, 0 100%)',
-        }}
+        className="pointer-events-none absolute bottom-0 right-0 top-0 w-[60px] [background:repeating-linear-gradient(-45deg,_white_0_7px,_var(--black)_7px_14px)] [clip-path:polygon(20px_0,_100%_0,_100%_100%,_0_100%)]"
       />
       <div className="flex items-center gap-1.5">
         <div className="h-0.5 w-3 bg-ceuta-red" />
@@ -112,16 +108,11 @@ export function LineupField({ lineup }: { lineup: MatchLineup }) {
         </div>
 
         <div
-          className="relative overflow-hidden rounded-[16px] bg-[#1a7a1a] aspect-[100/160]"
-          style={{ containerType: 'inline-size' }}
+          className="relative overflow-hidden rounded-[16px] bg-[#1a7a1a] aspect-[100/160] [container-type:inline-size]"
         >
           {/* base grass */}
           <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'repeating-linear-gradient(180deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 22px, transparent 22px, transparent 44px)',
-            }}
+            className="absolute inset-0 [background:repeating-linear-gradient(180deg,_rgba(0,0,0,0.06)_0px,_rgba(0,0,0,0.06)_22px,_transparent_22px,_transparent_44px)]"
           />
 
           {/* pitch lines SVG */}

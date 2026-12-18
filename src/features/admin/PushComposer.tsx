@@ -86,7 +86,7 @@ export function PushComposer() {
           <div className="rounded-xl bg-ceuta-bg-mid border border-ceuta-border p-3">
             <div className="font-display text-[9px] font-bold tracking-[0.14em] uppercase text-ceuta-muted mb-2">Vista previa</div>
             <div className="flex items-start gap-2.5 bg-white rounded-lg px-3 py-2.5 shadow-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <Image src="/escudo.webp" alt="" width={28} height={28} className="object-contain shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <div className="font-semibold text-[12px] text-ceuta-black leading-tight truncate">

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { upsertPlayerStats, PlayerStatRow } from '@/infrastructure/supabase/PlayerStatsRepository'

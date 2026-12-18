@@ -6,7 +6,7 @@ import { getAppEnv } from '@/lib/appEnv'
 const DEV_PREFIX = 'dev:'
 
 // Plain data, useful in a preview that has none of its own.
-const SHARED_WITH_DEV = new Set(['ceuta_form', 'ceuta_leaders', 'mercado_active'])
+const SHARED_WITH_DEV = new Set(['ceuta_form', 'mercado_active'])
 
 const scopedKey = (key: string) => (getAppEnv() === 'production' ? key : `${DEV_PREFIX}${key}`)
 

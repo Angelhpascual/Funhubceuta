@@ -39,7 +39,7 @@ function ClubLogo({ name }: { name: string }) {
   if (logo) {
     return (
       <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white shadow-sm">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        { }
         <Image src={logo} alt={name} width={24} height={24} className="size-6 object-contain" />
       </div>
     )
@@ -278,6 +278,14 @@ function EmptyState({ tab }: { tab: Tab }) {
   )
 }
 
+
+// Counter colours per tab, as classes: inline styles are not used in this project.
+const TAB_TONE: Record<string, { active: string; bar: string; number: string; label: string }> = {
+  renew: { active: 'border-[var(--green)] bg-[var(--green)]', bar: 'bg-[var(--green)]', number: 'text-white', label: 'text-white/80' },
+  in: { active: 'border-[var(--black)] bg-[var(--black)]', bar: 'bg-[var(--black)]', number: 'text-white', label: 'text-white/80' },
+  out: { active: 'border-[var(--red)] bg-[var(--red)]', bar: 'bg-[var(--red)]', number: 'text-white', label: 'text-white/80' },
+  rumor: { active: 'border-[var(--gold)] bg-[var(--gold)]', bar: 'bg-[var(--gold)]', number: 'text-black', label: 'text-black/60' },
+}
 export default function TransfersClient({ transfers }: { transfers: Transfer[] }) {
   const [tab, setTab] = useState<Tab>('renew')
 
@@ -299,11 +307,7 @@ export default function TransfersClient({ transfers }: { transfers: Transfer[] }
       {/* Hero */}
       <div className="page-hero-full relative mt-2 overflow-hidden bg-ceuta-black px-[18px] pb-[52px] pt-[22px] text-white">
         <div
-          className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px]"
-          style={{
-            background: 'repeating-linear-gradient(-45deg, white 0 14px, var(--black) 14px 28px)',
-            clipPath: 'polygon(60px 0, 100% 0, 100% 100%, 0 100%)',
-          }}
+          className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px] [background:repeating-linear-gradient(-45deg,_white_0_14px,_var(--black)_14px_28px)] [clip-path:polygon(60px_0,_100%_0,_100%_100%,_0_100%)]"
         />
         <div className="flex items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.16em] text-ceuta-red">
           <div className="h-0.5 w-[18px] bg-ceuta-red" />
@@ -319,37 +323,24 @@ export default function TransfersClient({ transfers }: { transfers: Transfer[] }
       <div className="relative z-[3] -mt-11 grid grid-cols-4 gap-1.5 px-3">
         {TABS.map(t => {
           const active = tab === t.id
-          const COLOR: Record<string, string> = {
-            renew: 'var(--green)',
-            in:    'var(--black)',
-            out:   'var(--red)',
-            rumor: 'var(--gold)',
-          }
-          const color = COLOR[t.id]
-          const isLight = t.id === 'rumor'
+          const tone = TAB_TONE[t.id]
 
           return (
             <button type="button"
               key={t.id}
               onClick={() => setTab(t.id)}
-              className="relative overflow-hidden rounded-[14px] border-[1.5px] px-1.5 pb-[11px] pt-[13px] text-center shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition-colors"
-              style={active
-                ? { backgroundColor: color, borderColor: color }
-                : { backgroundColor: '#fff', borderColor: 'var(--border)' }
-              }
+              className={`relative overflow-hidden rounded-[14px] border-[1.5px] px-1.5 pb-[11px] pt-[13px] text-center shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition-colors ${active ? tone.active : 'border-[var(--border)] bg-white'}`}
             >
               {!active && (
-                <div className="absolute left-0 right-0 top-0 h-1" style={{ backgroundColor: color }} />
+                <div className={`absolute left-0 right-0 top-0 h-1 ${tone.bar}`} />
               )}
               <div
-                className="font-display text-[30px] font-black leading-[0.9]"
-                style={{ color: active ? (isLight ? '#000' : '#fff') : 'var(--black)' }}
+                className={`font-display text-[30px] font-black leading-[0.9] ${active ? tone.number : 'text-[var(--black)]'}`}
               >
                 {counts[t.id]}
               </div>
               <div
-                className="mt-[5px] font-display text-[9px] font-bold uppercase tracking-[0.08em]"
-                style={{ color: active ? (isLight ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.8)') : 'var(--muted)' }}
+                className={`mt-[5px] font-display text-[9px] font-bold uppercase tracking-[0.08em] ${active ? tone.label : 'text-[var(--muted)]'}`}
               >
                 {t.label}
               </div>

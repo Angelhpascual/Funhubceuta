@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import { Client } from '@upstash/qstash'
 import { setConfig, getConfig, deleteConfig } from '@/infrastructure/supabase/AppConfigRepository'
 import type { LiveMatch } from '@/domain/match/LiveMatch'
 import { checkAdminAuth, unauthorizedResponse } from '@/infrastructure/admin/auth'
@@ -9,10 +8,6 @@ import { getAppEnv } from '@/lib/appEnv'
 
 const QSTASH_SCHEDULE_KEY = 'live_qstash_schedule_id'
 const LIVE_ACTIVE_KEY = 'live_active'
-
-function qstash() {
-  return new Client({ token: process.env.QSTASH_TOKEN! })
-}
 
 export async function GET() {
   if (!(await checkAdminAuth())) return unauthorizedResponse()

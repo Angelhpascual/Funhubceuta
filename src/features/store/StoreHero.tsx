@@ -3,11 +3,7 @@ export function StoreHero() {
   return (
     <div className="page-hero-full relative overflow-hidden bg-[var(--black)] px-[18px] pb-[52px] pt-[22px] text-white">
       <div
-        className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px]"
-        style={{
-          background: 'repeating-linear-gradient(-45deg, white 0 14px, var(--black) 14px 28px)',
-          clipPath: 'polygon(60px 0, 100% 0, 100% 100%, 0 100%)',
-        }}
+        className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px] [background:repeating-linear-gradient(-45deg,_white_0_14px,_var(--black)_14px_28px)] [clip-path:polygon(60px_0,_100%_0,_100%_100%,_0_100%)]"
       />
       <div className="relative z-10 flex items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--red)]">
         <div className="h-0.5 w-[18px] bg-[var(--red)]" />

@@ -1,8 +1,8 @@
 export const maxDuration = 60
 
 import { revalidatePath } from 'next/cache'
-import { NextRequest, NextResponse } from 'next/server'
-import { runCron, alertCronProblem } from '@/infrastructure/cron/runCron'
+import { NextResponse } from 'next/server'
+import { alertCronProblem } from '@/infrastructure/cron/runCron'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import {

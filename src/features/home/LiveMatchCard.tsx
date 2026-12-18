@@ -1,25 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
 import { LiveMatch } from '@/domain/match/LiveMatch'
-import { usePushNotifications } from '@/hooks/usePushNotifications'
-import { getLocalLogo } from '@/data/teamLogos'
 import type { ScrapedMatch } from '@/domain/match/ScrapedMatch'
-import Link from 'next/link'
 import { MatchBoard } from '@/components/ui/MatchBoard'
 import { NextMatchBanner } from '@/components/ui/NextMatchBanner'
 import { useNavSlot } from '@/hooks/useNavSlot'
 
 const POLL_INTERVAL_LIVE = 60_000
 const POLL_INTERVAL_PRE = 120_000
-
-const EVENT_ICONS: Record<string, string> = {
-  goal: '⚽',
-  yellowCard: '🟨',
-  redCard: '🟥',
-  substitution: '🔄',
-}
 
 function GoalFlash({ show }: { show: boolean }) {
   if (!show) return null
@@ -30,97 +19,6 @@ function GoalFlash({ show }: { show: boolean }) {
   )
 }
 
-function LiveBadge({ clock }: { clock: string }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <span className="inline-block size-2 animate-[pulse_1.2s_ease-in-out_infinite] rounded-full bg-ceuta-red">
-        <style>{`@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.3)} }`}</style>
-      </span>
-      <span className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-ceuta-red">
-        EN VIVO {clock && `· ${clock}`}
-      </span>
-    </div>
-  )
-}
-
-function TeamCrest({ name }: { name: string }) {
-  const logo = getLocalLogo(name)
-  if (logo) {
-    return (
-      <div className="flex size-[52px] items-center justify-center rounded-full bg-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logo} alt={name} className="size-9 object-contain" fetchPriority="high" />
-      </div>
-    )
-  }
-  return (
-    <div className="flex size-[52px] items-center justify-center rounded-full bg-white font-display text-[13px] font-black text-ceuta-black">
-      {name.slice(0, 3).toUpperCase()}
-    </div>
-  )
-}
-
-function MatchEvents({ events }: { events: LiveMatch['events'] }) {
-  if (events.length === 0) return null
-  const sorted = [...events].sort((a, b) => (parseInt(a.minute) || 0) - (parseInt(b.minute) || 0))
-  return (
-    <div className="mt-3 flex flex-col gap-[5px] border-t border-white/[0.08] pt-2.5">
-      {sorted.map((ev, i) => (
-        <div key={i} className="grid grid-cols-2">
-          <div className="flex items-center gap-1">
-            {ev.team === 'home' && (
-              <>
-                <span className="text-[13px]">{EVENT_ICONS[ev.type]}</span>
-                <span className="font-display text-[12px] font-semibold text-white/90">
-                  {ev.playerName.split(' ').pop()}
-                </span>
-                <span className="font-display text-[10px] text-white/60">{ev.minute}</span>
-              </>
-            )}
-          </div>
-          <div className="flex items-center justify-end gap-1">
-            {ev.team === 'away' && (
-              <>
-                <span className="font-display text-[10px] text-white/60">{ev.minute}</span>
-                <span className="font-display text-[12px] font-semibold text-white/90">
-                  {ev.playerName.split(' ').pop()}
-                </span>
-                <span className="text-[13px]">{EVENT_ICONS[ev.type]}</span>
-              </>
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function LineupButton({ eventId, match, score }: { eventId: string; match: string; score?: string }) {
-  return (
-    <Link
-      href={`/alineacion?eventId=${eventId}&match=${encodeURIComponent(match)}${score ? `&score=${encodeURIComponent(score)}` : ''}`}
-      className="flex items-center gap-1.5 rounded-full bg-ceuta-red px-3 py-1.5"
-    >
-      <svg
-        width="12"
-        height="12"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="white"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <path d="M3 9h18M3 15h18M9 3v18" />
-      </svg>
-      <span className="font-display text-[10px] font-black uppercase tracking-[0.1em] text-white">
-        Alineación
-      </span>
-    </Link>
-  )
-}
-
 function MatchCardShell({ children, relative }: { children: React.ReactNode; relative?: boolean }) {
   return (
     <div
@@ -128,11 +26,7 @@ function MatchCardShell({ children, relative }: { children: React.ReactNode; rel
     >
       {/* diagonal stripes */}
       <div
-        className="pointer-events-none absolute bottom-0 right-0 top-0 w-[110px]"
-        style={{
-          background:
-            'repeating-linear-gradient(-45deg, transparent 0 7px, rgba(255,255,255,0.04) 7px 14px)',
-        }}
+        className="pointer-events-none absolute bottom-0 right-0 top-0 w-[110px] [background:repeating-linear-gradient(-45deg,_transparent_0_7px,_rgba(255,255,255,0.04)_7px_14px)]"
       />
       {children}
     </div>
@@ -156,7 +50,6 @@ export function LiveMatchCard() {
 
   const prevScoreRef = useRef<string>('')
   const matchStateRef = useRef<string | undefined>(undefined)
-  const { permission, subscribed, subscribe } = usePushNotifications()
   const { liveActive } = useNavSlot()
 
   const fetchLive = async () => {

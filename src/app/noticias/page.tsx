@@ -7,6 +7,13 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { proxyImage } from '@/lib/proxyImage'
 
+// Each source's colour as classes: Tailwind cannot build them from a runtime value.
+const SOURCE_TONE: Record<string, { text: string; border: string }> = {
+  'var(--red)': { text: 'text-[var(--red)]', border: 'border-l-[var(--red)]' },
+  'var(--black)': { text: 'text-[var(--black)]', border: 'border-l-[var(--black)]' },
+  'var(--muted)': { text: 'text-[var(--muted)]', border: 'border-l-[var(--muted)]' },
+}
+
 const SOURCES: Record<string, { label: string; domain: string; color: string }> = {
   oficial: { label: 'AD Ceuta FC', domain: 'adceutafc.com', color: 'var(--red)' },
   elpueblo: { label: 'El Pueblo de Ceuta', domain: 'elpueblodeceuta.es', color: 'var(--black)' },
@@ -179,11 +186,7 @@ export default function NoticiasPage() {
       {/* ── HERO ── */}
       <div className="relative mt-2 overflow-hidden bg-ceuta-black px-[18px] pb-[52px] pt-[22px] text-white">
         <div
-          className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px]"
-          style={{
-            background: 'repeating-linear-gradient(-45deg, var(--white) 0 14px, var(--black) 14px 28px)',
-            clipPath: 'polygon(60px 0, 100% 0, 100% 100%, 0 100%)',
-          }}
+          className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px] [background:repeating-linear-gradient(-45deg,_var(--white)_0_14px,_var(--black)_14px_28px)] [clip-path:polygon(60px_0,_100%_0,_100%_100%,_0_100%)]"
         />
         <Link
           href="/"
@@ -215,6 +218,7 @@ export default function NoticiasPage() {
           <>
             {news.map((n) => {
               const src = SOURCES[n.source]
+              const tone = SOURCE_TONE[src?.color ?? 'var(--muted)'] ?? SOURCE_TONE['var(--muted)']
               const image = proxyImage(n.imageUrl)
               return (
                 <a
@@ -222,8 +226,7 @@ export default function NoticiasPage() {
                   href={n.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 border-b border-ceuta-border no-underline px-[14px] py-[12px] active:bg-ceuta-bg-soft"
-                  style={{ borderLeftWidth: 3, borderLeftStyle: 'solid', borderLeftColor: src?.color ?? 'var(--muted)' }}
+                  className={`flex items-center gap-3 border-b border-l-[3px] border-ceuta-border no-underline px-[14px] py-[12px] active:bg-ceuta-bg-soft ${tone.border}`}
                 >
                   {image ? (
                     <div className="relative size-[48px] shrink-0 overflow-hidden rounded-[8px]">
@@ -238,7 +241,7 @@ export default function NoticiasPage() {
                     <div className="mb-0.5 flex items-center gap-1.5">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {src?.domain && <img src={`/api/proxy/favicon?domain=${src.domain}`} alt="" width={11} height={11} loading="lazy" decoding="async" className="rounded-[2px]" />}
-                      <span className="font-display text-[9.5px] font-bold uppercase tracking-[0.1em]" style={{ color: src?.color ?? 'var(--muted)' }}>
+                      <span className={`font-display text-[9.5px] font-bold uppercase tracking-[0.1em] ${tone.text}`}>
                         {src?.label ?? n.source}
                       </span>
                     </div>
@@ -267,7 +270,7 @@ export default function NoticiasPage() {
 
       {/* Sticky: siempre visible sin llegar al fondo */}
       {!loading && hasMore && !loadingMore && news.length > 0 && (
-        <div className="sticky bottom-0 z-10 px-3 pb-3 pt-6" style={{ background: 'linear-gradient(to bottom, transparent, white 40%)' }}>
+        <div className="sticky bottom-0 z-10 px-3 pb-3 pt-6 [background:linear-gradient(to_bottom,_transparent,_white_40%)]">
           <button type="button"
             onClick={loadNextPage}
             className="w-full rounded-[14px] border-2 border-ceuta-black bg-white py-4 font-display text-[12px] font-black uppercase tracking-[0.12em] text-ceuta-black shadow-[4px_4px_0_var(--red)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--red)] transition-all"

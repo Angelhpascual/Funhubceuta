@@ -6,7 +6,7 @@ import { scrapeOfficialSquadPhotos } from '@/infrastructure/scrapers/officialSqu
 import { upsertSquad, overridePhotoUrlsByDorsal } from '@/infrastructure/supabase/SquadSupabaseRepository'
 import { backfillSquadPhotos } from '@/infrastructure/squad/backfillSquadPhotos'
 import { CURRENT_SEASON } from '@/lib/constants'
-import { runCron, alertCronProblem } from '@/infrastructure/cron/runCron'
+import { alertCronProblem } from '@/infrastructure/cron/runCron'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 

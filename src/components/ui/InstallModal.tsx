@@ -90,7 +90,6 @@ export function InstallModal() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    const forceShow = params.get('install') === '1'
     const forcePlatform = params.get('platform') as Platform | null
     const show = shouldShow()
     const p = forcePlatform ?? detectPlatform()

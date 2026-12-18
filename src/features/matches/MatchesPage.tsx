@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useState, useEffect } from 'react'
 import { getLocalLogo } from '@/data/teamLogos'
 import { shortTeamName } from './matchUtils'
@@ -21,35 +22,16 @@ interface MatchRow {
   espn_event_id: string | null
 }
 
-function TeamCrest({ name, size = 54 }: { name: string; size?: number }) {
+function SmallCrest({ name }: { name: string }) {
   const logo = getLocalLogo(name)
   return (
     <div
-      className="rounded-full flex items-center justify-center flex-shrink-0 bg-white/[0.06] border border-white/[0.14]"
-      style={{ width: size, height: size }}
+      className="size-8 rounded-full flex items-center justify-center flex-shrink-0 bg-[var(--bg-soft)] border border-[var(--border)]"
     >
       {logo
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={logo} alt={name} className="object-contain" style={{ width: size * 0.74, height: size * 0.74 }} />
-        : <span className="font-display font-black text-white/85" style={{ fontSize: size * 0.3 }}>
-            {name.slice(0, 3).toUpperCase()}
-          </span>
-      }
-    </div>
-  )
-}
-
-function SmallCrest({ name, size = 32 }: { name: string; size?: number }) {
-  const logo = getLocalLogo(name)
-  return (
-    <div
-      className="rounded-full flex items-center justify-center flex-shrink-0 bg-[var(--bg-soft)] border border-[var(--border)]"
-      style={{ width: size, height: size }}
-    >
-      {logo
-        // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={logo} alt={name} className="object-contain" style={{ width: size * 0.68, height: size * 0.68 }} />
-        : <span className="font-display font-black text-[var(--muted)]" style={{ fontSize: size * 0.3 }}>
+        ? <img src={logo} alt={name} className="size-[21.76px] object-contain" />
+        : <span className="font-display text-[9.6px] font-black text-[var(--muted)]">
             {name.slice(0, 3).toUpperCase()}
           </span>
       }
@@ -79,7 +61,7 @@ function UpcomingRow({ m }: { m: MatchRow }) {
     <div className="mx-0 mb-2 bg-white border border-[var(--border)] rounded-[var(--radius)] px-[14px] py-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
       {/* Home */}
       <div className="flex items-center gap-2 min-w-0">
-        <SmallCrest name={m.home_team} size={32} />
+        <SmallCrest name={m.home_team} />
         <div className="min-w-0">
           <div className="font-display font-bold text-[13px] uppercase tracking-[0.02em] leading-tight truncate">
             {shortTeamName(m.home_team)}
@@ -115,7 +97,7 @@ function UpcomingRow({ m }: { m: MatchRow }) {
           </div>
           <div className="font-display text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mt-0.5">Visitante</div>
         </div>
-        <SmallCrest name={m.away_team} size={32} />
+        <SmallCrest name={m.away_team} />
       </div>
     </div>
   )
@@ -126,7 +108,7 @@ function ResultCard({ r }: { r: MatchRow }) {
     <div className="mx-0 mb-2 bg-white border border-[var(--border)] rounded-[var(--radius)] px-[14px] py-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
       {/* Home */}
       <div className="flex items-center gap-2 min-w-0">
-        <SmallCrest name={r.home_team} size={32} />
+        <SmallCrest name={r.home_team} />
         <div className="min-w-0">
           <div className="font-display font-bold text-[13px] uppercase tracking-[0.02em] leading-tight truncate">
             {shortTeamName(r.home_team)}
@@ -169,7 +151,7 @@ function ResultCard({ r }: { r: MatchRow }) {
           </div>
           <div className="font-display text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mt-0.5">Visitante</div>
         </div>
-        <SmallCrest name={r.away_team} size={32} />
+        <SmallCrest name={r.away_team} />
       </div>
     </div>
   )
@@ -236,7 +218,7 @@ export function MatchesPage({ upcoming = [], results = [], previousSeason = [] }
           <>
             {upcoming.length === 0 ? (
               <div className="flex flex-col items-center gap-3 py-16 text-center">
-                <img src="/escudo.webp" alt="" className="h-16 w-16 object-contain opacity-15 grayscale" />
+                <Image src="/escudo.webp" alt="" width={64} height={64} className="h-16 w-16 object-contain opacity-15 grayscale" />
                 <p className="font-display text-[13px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
                   No hay próximos partidos
                 </p>

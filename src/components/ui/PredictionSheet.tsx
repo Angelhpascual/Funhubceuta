@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useDialog } from '@/hooks/useDialog'
 import type { PredictionSession, UserPrediction } from '@/domain/predictions/PredictionSession'
 
@@ -327,7 +327,7 @@ export function PredictionSheet({ session, mine, fingerprint, onClose, onPredict
                 value={nicknameInput}
                 onChange={e => setNicknameInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleNicknameConfirm()}
-                // eslint-disable-next-line jsx-a11y/no-autofocus
+                 
                 autoFocus
               />
               <button type="button"

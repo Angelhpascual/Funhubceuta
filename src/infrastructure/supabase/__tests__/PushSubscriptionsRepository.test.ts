@@ -16,7 +16,6 @@ describe('getAllSubscriptions', () => {
     // Make eq itself also thenable so it resolves when not chained further
     eq.mockReturnValue({ eq: eqFinal })
     const eqResolve = vi.fn().mockImplementation(() => ({ eq: eqFinal }))
-    const selectResult = { eq: eqResolve }
     eqResolve.mockReturnValue({ eq: eqFinal, ...{ then: undefined } })
     // Simpler: make every eq in chain resolve data
     const buildChain = (): Record<string, unknown> => {

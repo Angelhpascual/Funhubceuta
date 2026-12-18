@@ -14,11 +14,7 @@ export function AdminHero({ label, title, badges = [] }: AdminHeroProps) {
   return (
     <section className="bg-ceuta-black text-white relative overflow-hidden mb-8">
       <div
-        className="absolute top-0 right-[-40px] bottom-0 w-[420px] opacity-[0.08]"
-        style={{
-          background: 'repeating-linear-gradient(-45deg, #fff 0 14px, #000 14px 28px)',
-          clipPath: 'polygon(120px 0, 100% 0, 100% 100%, 0 100%)',
-        }}
+        className="absolute top-0 right-[-40px] bottom-0 w-[420px] opacity-[0.08] [background:repeating-linear-gradient(-45deg,_#fff_0_14px,_#000_14px_28px)] [clip-path:polygon(120px_0,_100%_0,_100%_100%,_0_100%)]"
       />
       <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-9 relative flex items-end justify-between gap-6 flex-wrap">
         <div>

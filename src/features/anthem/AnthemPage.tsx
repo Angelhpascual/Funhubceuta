@@ -62,11 +62,7 @@ export function AnthemPage({ onBack }: Props) {
       {/* ── HERO ── */}
       <div className="page-hero-full relative mt-2 overflow-hidden bg-ceuta-black px-[18px] pb-[52px] pt-[22px] text-white">
         <div
-          className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px]"
-          style={{
-            background: 'repeating-linear-gradient(-45deg, white 0 14px, var(--black) 14px 28px)',
-            clipPath: 'polygon(60px 0, 100% 0, 100% 100%, 0 100%)',
-          }}
+          className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px] [background:repeating-linear-gradient(-45deg,_white_0_14px,_var(--black)_14px_28px)] [clip-path:polygon(60px_0,_100%_0,_100%_100%,_0_100%)]"
         />
         {/* Back button */}
         <button type="button"

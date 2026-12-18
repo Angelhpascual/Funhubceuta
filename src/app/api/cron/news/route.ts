@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import { RSS_SOURCES } from '@/infrastructure/rss/sources'
@@ -7,10 +7,9 @@ import { fetchAdceutaOfficialNews } from '@/infrastructure/rss/adceutaFetcher'
 import { fetchCeutaDeportiva } from '@/infrastructure/rss/ceutadeportivaFetcher'
 import { fetchOgImage } from '@/infrastructure/rss/fetchOgImage'
 import { NewsSupabaseRepository } from '@/infrastructure/supabase/NewsSupabaseRepository'
-import { sendNewsNotification } from '@/infrastructure/push/sendNewsNotification'
 import { notifyAdmin } from '@/infrastructure/push/notifyAdmin'
-import { runCron, alertCronProblem } from '@/infrastructure/cron/runCron'
-import { logCron, logNotification } from '@/infrastructure/supabase/logCron'
+import { runCron } from '@/infrastructure/cron/runCron'
+import { logCron } from '@/infrastructure/supabase/logCron'
 import { getRecentNotifTitles, getQueuedTitles, getDiscardedTitles, markNotifyQueued, getSubscriberCount } from '@/infrastructure/supabase/NotificationRepository'
 import { withApi } from '@/lib/apiError'
 import { stripAccents } from '@/lib/stripAccents'
@@ -79,28 +78,6 @@ async function storeArticleImage(article: ParsedArticle): Promise<{ ok: boolean;
   article.imageUrl = storedUrl
   await repo.updateImageUrl(article.externalId, storedUrl)
   return { ok: true, failed: false }
-}
-
-async function backfillLatestRemoteImages(limit = 20): Promise<number> {
-  const rows = await repo.getLatestRowsWithImages(limit)
-  let optimized = 0
-
-  await Promise.all(
-    rows
-      .filter((row) => !isStoredNewsImage(row.imageUrl))
-      .slice(0, 6)
-      .map(async (row) => {
-        const storedUrl = await downloadAndUploadImage(
-          row.imageUrl,
-          newsImageFilename(row.source, row.externalId)
-        )
-        if (!storedUrl) return
-        await repo.updateImageUrlById(row.id, storedUrl)
-        optimized += 1
-      })
-  )
-
-  return optimized
 }
 
 async function syncNews() {

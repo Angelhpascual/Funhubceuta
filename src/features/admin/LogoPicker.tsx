@@ -25,7 +25,7 @@ export function LogoPicker({ teams, selectedLogo, onSelect }: Props) {
           className={`flex flex-col items-center gap-1 p-1.5 rounded-[8px] border ${selectedLogo === t.logo ? 'border-ceuta-red bg-red-50' : 'border-transparent'}`}
           onClick={() => onSelect(t.logo)}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          { }
           <Image src={t.logo!} alt={t.name} width={32} height={32} className="object-contain" />
           <span className="text-[8px] text-ceuta-muted text-center leading-tight">{t.name.split(' ').slice(-1)[0]}</span>
         </button>

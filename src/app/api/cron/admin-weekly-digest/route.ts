@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true, testMode: testMode || undefined, ...result })
 }
 
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   if (process.env.NODE_ENV === 'production') {
     return NextResponse.json({ error: 'Use POST in production' }, { status: 405 })
   }

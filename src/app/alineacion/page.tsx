@@ -38,11 +38,7 @@ function LineupContent() {
         <div className="relative overflow-hidden bg-ceuta-black px-[18px] pb-[52px] pt-[22px] text-white">
           {/* rayas — sólo esquina derecha, no invaden el texto */}
           <div
-            className="pointer-events-none absolute bottom-0 right-0 top-0 w-[120px]"
-            style={{
-              background: 'repeating-linear-gradient(-45deg, white 0 14px, var(--black) 14px 28px)',
-              clipPath: 'polygon(60px 0, 100% 0, 100% 100%, 0 100%)',
-            }}
+            className="pointer-events-none absolute bottom-0 right-0 top-0 w-[120px] [background:repeating-linear-gradient(-45deg,_white_0_14px,_var(--black)_14px_28px)] [clip-path:polygon(60px_0,_100%_0,_100%_100%,_0_100%)]"
           />
 
           {/* todo el contenido con z-10 para quedar por encima de las rayas */}

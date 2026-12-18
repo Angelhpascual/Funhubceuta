@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import { SyncActions } from './SyncActions'
 import { PushComposer } from './PushComposer'
 import { DeviceActions } from './DeviceActions'
@@ -60,11 +59,7 @@ export function AdminDashboard({ stats, isProduction }: { stats: AdminStats; isP
       {/* Hero */}
       <section className="bg-ceuta-black text-white relative overflow-hidden">
         <div
-          className="absolute top-0 right-[-40px] bottom-0 w-[420px] opacity-[0.08]"
-          style={{
-            background: 'repeating-linear-gradient(-45deg, #fff 0 14px, #000 14px 28px)',
-            clipPath: 'polygon(120px 0, 100% 0, 100% 100%, 0 100%)',
-          }}
+          className="absolute top-0 right-[-40px] bottom-0 w-[420px] opacity-[0.08] [background:repeating-linear-gradient(-45deg,_#fff_0_14px,_#000_14px_28px)] [clip-path:polygon(120px_0,_100%_0,_100%_100%,_0_100%)]"
         />
         <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-6 md:py-9 relative flex items-end justify-between gap-4 flex-wrap">
           <div>
@@ -93,15 +88,13 @@ export function AdminDashboard({ stats, isProduction }: { stats: AdminStats; isP
         {/* KPI Strip */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 pt-6">
           <div className="bg-ceuta-red border border-ceuta-red rounded-[14px] p-4 md:p-5 relative overflow-hidden">
-            <div className="absolute top-0 right-0 bottom-0 w-20 opacity-[0.06]"
-              style={{ background: 'repeating-linear-gradient(-45deg, transparent 0 7px, #fff 7px 14px)' }} />
+            <div className="absolute top-0 right-0 bottom-0 w-20 opacity-[0.06] [background:repeating-linear-gradient(-45deg,_transparent_0_7px,_#fff_7px_14px)]" />
             <div className="font-display font-black text-[34px] md:text-[42px] leading-none text-white">{stats.subscribers}</div>
             <div className="font-display text-[11px] font-bold tracking-[0.12em] uppercase text-white/75 mt-1.5">Suscriptores</div>
             <div className="text-[11px] text-white/85 font-semibold mt-1">activos</div>
           </div>
           <div className="bg-ceuta-black border border-ceuta-black rounded-[14px] p-4 md:p-5 relative overflow-hidden">
-            <div className="absolute top-0 right-0 bottom-0 w-20 opacity-[0.06]"
-              style={{ background: 'repeating-linear-gradient(-45deg, transparent 0 7px, #fff 7px 14px)' }} />
+            <div className="absolute top-0 right-0 bottom-0 w-20 opacity-[0.06] [background:repeating-linear-gradient(-45deg,_transparent_0_7px,_#fff_7px_14px)]" />
             <div className="font-display font-black text-[34px] md:text-[42px] leading-none text-white">{stats.totalNews}</div>
             <div className="font-display text-[11px] font-bold tracking-[0.12em] uppercase text-white/75 mt-1.5">Noticias</div>
             <div className="text-[11px] text-white/85 font-semibold mt-1">esta temporada</div>

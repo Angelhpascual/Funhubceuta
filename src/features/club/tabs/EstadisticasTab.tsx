@@ -167,8 +167,7 @@ export function EstadisticasTab({
 
         {/* Pre-season hero */}
         <div className="relative mx-3 overflow-hidden rounded-[16px] bg-[var(--black)] p-6 shadow-[6px_6px_0_var(--red)]">
-          <div className="pointer-events-none absolute right-0 top-0 h-full w-40 opacity-[0.06]"
-            style={{ background: 'repeating-linear-gradient(-45deg,#fff 0 16px,transparent 16px 32px)', clipPath: 'polygon(60px 0,100% 0,100% 100%,0 100%)' }} />
+          <div className="pointer-events-none absolute right-0 top-0 h-full w-40 opacity-[0.06] [background:repeating-linear-gradient(-45deg,#fff_0_16px,transparent_16px_32px)] [clip-path:polygon(60px_0,100%_0,100%_100%,0_100%)]" />
           <div className="relative">
             <p className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--red)]">
               Temporada {season === '2627' ? '2026–27' : '2025–26'}
@@ -227,8 +226,7 @@ export function EstadisticasTab({
 
         {/* ── HERO SUMMARY CARD ── */}
         <div className="relative overflow-hidden rounded-[16px] bg-[var(--black)] p-5 shadow-[6px_6px_0_var(--red)]">
-          <div className="pointer-events-none absolute right-0 top-0 h-full w-36 opacity-[0.06]"
-            style={{ background: 'repeating-linear-gradient(-45deg,#fff 0 12px,transparent 12px 24px)' }} />
+          <div className="pointer-events-none absolute right-0 top-0 h-full w-36 opacity-[0.06] [background:repeating-linear-gradient(-45deg,#fff_0_12px,transparent_12px_24px)]" />
           <div className="relative">
             {/* Position */}
             <div className="flex items-end gap-3">
@@ -287,12 +285,12 @@ export function EstadisticasTab({
 
             <div className="flex flex-col gap-1.5">
               {[
-                { label: 'Victorias', val: c?.won   ?? 0, color: 'var(--win)',  border: true  },
-                { label: 'Empates',   val: c?.drawn ?? 0, color: 'var(--draw)', border: false },
-                { label: 'Derrotas',  val: c?.lost  ?? 0, color: 'var(--loss)', border: false },
-              ].map(({ label, val, color, border }) => (
+                { label: 'Victorias', val: c?.won   ?? 0, tone: 'bg-[var(--win)] border-[1.5px] border-solid border-[var(--black)]' },
+                { label: 'Empates',   val: c?.drawn ?? 0, tone: 'bg-[var(--draw)]' },
+                { label: 'Derrotas',  val: c?.lost  ?? 0, tone: 'bg-[var(--loss)]' },
+              ].map(({ label, val, tone }) => (
                 <div key={label} className="flex items-center gap-2">
-                  <span className="size-[9px] shrink-0 rounded-[2px]" style={{ background: color, border: border ? '1.5px solid var(--black)' : 'none' }} />
+                  <span className={`size-[9px] shrink-0 rounded-[2px] ${tone}`} />
                   <span className="flex-1 font-display text-[11px] font-bold uppercase tracking-wide text-[var(--black)]">{label}</span>
                   <span className="font-display text-[15px] font-black">{val}</span>
                 </div>

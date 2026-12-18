@@ -5,25 +5,21 @@ import { getLocalLogo } from '@/data/teamLogos'
 import type { LiveMatch } from '@/domain/match/LiveMatch'
 import { getKickoffPhase } from '@/lib/kickoffPhase'
 
-function TeamCrest({ name, size = 52 }: { name: string; size?: number }) {
+function TeamCrest({ name }: { name: string }) {
   const logo = getLocalLogo(name)
-  // dynamic width — Tailwind can't generate runtime px values; using style instead
-  const innerSize = Math.round(size * 0.69)
   if (logo) {
     return (
       <div
-        style={{ width: size, height: size }}
-        className="rounded-full bg-white flex items-center justify-center shrink-0"
+        className="size-[52px] rounded-full bg-white flex items-center justify-center shrink-0"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logo} alt={name} style={{ width: innerSize, height: innerSize }} className="object-contain" />
+        <img src={logo} alt={name} className="size-9 object-contain" />
       </div>
     )
   }
   return (
     <div
-      style={{ width: size, height: size }}
-      className="rounded-full bg-white flex items-center justify-center shrink-0 font-display text-[13px] font-black text-[var(--black)]"
+      className="size-[52px] rounded-full bg-white flex items-center justify-center shrink-0 font-display text-[13px] font-black text-[var(--black)]"
     >
       {name.slice(0, 3).toUpperCase()}
     </div>
@@ -74,7 +70,7 @@ export function MatchBoard({ match, loading = false, showLiveLink = false }: Mat
         <div className="flex flex-col items-center gap-2 text-center">
           {loading
             ? <div className="w-[52px] h-[52px] rounded-full bg-white/10" />
-            : <TeamCrest name={match?.homeTeam ?? ''} size={52} />
+            : <TeamCrest name={match?.homeTeam ?? ''} />
           }
           <div className="font-display font-extrabold text-[14px] tracking-[0.04em] uppercase leading-none">
             {loading ? '—' : match?.homeTeam}
@@ -118,7 +114,7 @@ export function MatchBoard({ match, loading = false, showLiveLink = false }: Mat
         <div className="flex flex-col items-center gap-2 text-center">
           {loading
             ? <div className="w-[52px] h-[52px] rounded-full bg-white/10" />
-            : <TeamCrest name={match?.awayTeam ?? ''} size={52} />
+            : <TeamCrest name={match?.awayTeam ?? ''} />
           }
           <div className="font-display font-extrabold text-[14px] tracking-[0.04em] uppercase leading-none">
             {loading ? '—' : match?.awayTeam}

@@ -35,8 +35,8 @@ export default function Loading() {
 
       {/* Source chips */}
       <div className="flex gap-2 mb-4 overflow-hidden">
-        {[40, 56, 36, 64, 44].map((w, i) => (
-          <div key={i} className="h-[30px] shrink-0 animate-pulse rounded-full bg-[var(--bg-mid)]" style={{ width: w }} />
+        {['w-10', 'w-14', 'w-9', 'w-16', 'w-11'].map((w, i) => (
+          <div key={i} className={`h-[30px] shrink-0 animate-pulse rounded-full bg-[var(--bg-mid)] ${w}`} />
         ))}
       </div>
 

@@ -141,7 +141,7 @@ export function MvpCreateForm({
                           </div>
                         )}
                         {p.photo_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
+                           
                           <Image src={p.photo_url} alt={p.name} width={36} height={36}
                             className={`w-9 h-9 rounded-full object-cover object-top border-2 ${sel ? 'border-white/20' : 'border-ceuta-border'}`} />
                         ) : (

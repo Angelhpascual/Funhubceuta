@@ -9,12 +9,6 @@ import { getFingerprint } from '@/lib/fingerprint'
 
 const PredictionSheet = dynamic(() => import('./PredictionSheet').then((m) => m.PredictionSheet))
 
-const IconTrophy = () => (
-  <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
-    <path d="M6 9V4h12v5a6 6 0 01-12 0zM4 6h2M18 6h2M9 20h6M12 15v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-)
-
 export function PredictionBanner() {
   const [session, setSession] = useState<PredictionSession | null>(null)
   const [mine, setMine] = useState<UserPrediction | null>(null)

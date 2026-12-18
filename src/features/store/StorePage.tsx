@@ -46,8 +46,7 @@ function FeaturedCard({ product }: { product: StoreProduct }) {
           Destacado
         </span>
         <div
-          className="absolute inset-x-0 bottom-0 px-[15px] pt-10 pb-[15px] z-[1]"
-          style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.5) 55%, transparent 100%)' }}
+          className="absolute inset-x-0 bottom-0 px-[15px] pt-10 pb-[15px] z-[1] [background:linear-gradient(to_top,_rgba(0,0,0,0.88)_0%,_rgba(0,0,0,0.5)_55%,_transparent_100%)]"
         >
           <div className="font-display font-extrabold text-[22px] leading-none uppercase text-white">
             {shortenProductName(product.name)}
@@ -99,8 +98,7 @@ function ProductCard({ product }: { product: StoreProduct }) {
           {TAG_LABELS[product.tag]}
         </span>
       )}
-      <div className="absolute inset-x-0 bottom-0 z-10 px-[11px] pt-8 pb-[11px]"
-        style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.4) 60%, transparent 100%)' }}
+      <div className="absolute inset-x-0 bottom-0 z-10 px-[11px] pt-8 pb-[11px] [background:linear-gradient(to_top,_rgba(0,0,0,0.82)_0%,_rgba(0,0,0,0.4)_60%,_transparent_100%)]"
       >
         <div className="font-display font-extrabold text-[13px] leading-[1.1] uppercase text-white line-clamp-2">
           {shortName}
@@ -180,8 +178,7 @@ export default function StorePage() {
       {/* Store note */}
       <div className="relative mx-3 mt-[18px] mb-2 bg-[var(--black)] rounded-[16px] px-[17px] py-4 text-white flex items-center gap-[14px] overflow-hidden">
         <div
-          className="pointer-events-none absolute top-0 right-0 w-[120px] h-full opacity-[0.055]"
-          style={{ background: 'repeating-linear-gradient(-45deg, #fff 0 12px, transparent 12px 24px)' }}
+          className="pointer-events-none absolute top-0 right-0 w-[120px] h-full opacity-[0.055] [background:repeating-linear-gradient(-45deg,_#fff_0_12px,_transparent_12px_24px)]"
         />
         <div className="w-[42px] h-[42px] rounded-full bg-[var(--red)] flex items-center justify-center flex-shrink-0">
           <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">

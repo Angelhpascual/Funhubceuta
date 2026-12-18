@@ -199,8 +199,7 @@ export function MvpBanner() {
         className="relative w-full overflow-hidden rounded-[18px] !bg-[var(--black)] px-[17px] pb-[17px] pt-4 text-left"
       >
         <div
-          className="pointer-events-none absolute inset-0"
-          style={{ background: 'repeating-linear-gradient(-45deg,transparent 0 13px,rgba(255,255,255,0.03) 13px 26px)' }}
+          className="pointer-events-none absolute inset-0 [background:repeating-linear-gradient(-45deg,transparent_0_13px,rgba(255,255,255,0.03)_13px_26px)]"
         />
 
         <div className="relative z-[2]">

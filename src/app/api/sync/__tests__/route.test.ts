@@ -30,7 +30,7 @@ describe('GET /api/sync', () => {
     expect(body.results).toHaveProperty('standings')
     expect(body.results).toHaveProperty('news')
     expect(body.results).toHaveProperty('matches')
-    expect(body.results).toHaveProperty('stats')
+    expect(body.results).not.toHaveProperty('stats')
   })
 
   it('records error per step without crashing on fetch failure', async () => {

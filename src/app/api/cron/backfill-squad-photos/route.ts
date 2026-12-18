@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { backfillSquadPhotos } from '@/infrastructure/squad/backfillSquadPhotos'
-import { runCron, alertCronProblem } from '@/infrastructure/cron/runCron'
+import { runCron } from '@/infrastructure/cron/runCron'
 import { logCron } from '@/infrastructure/supabase/logCron'
 import { verifyCronRequest, cronUnauthorized } from '@/infrastructure/cron/auth'
 import { withApi } from '@/lib/apiError'

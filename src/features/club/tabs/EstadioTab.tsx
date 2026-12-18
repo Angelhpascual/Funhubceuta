@@ -1,7 +1,6 @@
 'use client'
 
 import { proxyImage } from '@/lib/proxyImage'
-import Image from 'next/image'
 
 const STATS = [
   { v: '1933', l: 'Inauguración', red: true },
@@ -134,11 +133,7 @@ export function EstadioTab() {
       {/* Hero */}
       <div className="relative overflow-hidden bg-[var(--black)] px-5 pb-[26px] pt-[30px] text-white">
         <div
-          className="pointer-events-none absolute bottom-0 right-[-30px] top-0 w-[230px] opacity-[0.07]"
-          style={{
-            background: 'repeating-linear-gradient(-45deg, white 0 12px, var(--black) 12px 24px)',
-            clipPath: 'polygon(70px 0, 100% 0, 100% 100%, 0 100%)',
-          }}
+          className="pointer-events-none absolute bottom-0 right-[-30px] top-0 w-[230px] opacity-[0.07] [background:repeating-linear-gradient(-45deg,_white_0_12px,_var(--black)_12px_24px)] [clip-path:polygon(70px_0,_100%_0,_100%_100%,_0_100%)]"
         />
         <div className="pointer-events-none absolute right-[14px] top-[-6px] font-display text-[120px] font-black leading-[0.8] text-white/[0.05]">1933</div>
         <div className="relative flex items-center gap-2 font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--red)]">
@@ -245,7 +240,7 @@ export function EstadioTab() {
             className="h-full w-full object-cover"
             loading="lazy"
           />
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 40%, rgba(14,14,14,0.5) 100%)' }} />
+          <div className="absolute inset-0 [background:linear-gradient(to_bottom,_transparent_40%,_rgba(14,14,14,0.5)_100%)]" />
           <div className="absolute bottom-3 left-3 flex items-center gap-[6px] rounded-full bg-black/60 px-3 py-[5px] font-display text-[11px] font-bold uppercase tracking-[0.1em] text-white backdrop-blur-sm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" className="h-[14px] w-[14px]"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             Murube · Ceuta

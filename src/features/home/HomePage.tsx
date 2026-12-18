@@ -36,11 +36,7 @@ export function HomePage({
       {/* ── CABECERA ── */}
       <div className="page-hero-full relative mt-2 overflow-hidden bg-ceuta-black px-[18px] pb-[52px] pt-[22px] text-white">
         <div
-          className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px]"
-          style={{
-            background: 'repeating-linear-gradient(-45deg, white 0 14px, var(--black) 14px 28px)',
-            clipPath: 'polygon(60px 0, 100% 0, 100% 100%, 0 100%)',
-          }}
+          className="pointer-events-none absolute bottom-0 right-[-40px] top-0 w-[180px] [background:repeating-linear-gradient(-45deg,_white_0_14px,_var(--black)_14px_28px)] [clip-path:polygon(60px_0,_100%_0,_100%_100%,_0_100%)]"
         />
         <div className="flex items-center gap-2">
           <div className="h-0.5 w-[18px] bg-ceuta-red" />
@@ -147,11 +143,7 @@ export function HomePage({
         >
           <div className="relative flex items-center gap-[14px] overflow-hidden rounded-[14px] bg-ceuta-black px-[18px] py-4">
             <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'repeating-linear-gradient(-45deg, transparent 0 7px, rgba(255,255,255,0.03) 7px 14px)',
-              }}
+              className="pointer-events-none absolute inset-0 [background:repeating-linear-gradient(-45deg,_transparent_0_7px,_rgba(255,255,255,0.03)_7px_14px)]"
             />
             <div className="h-[42px] w-1 shrink-0 rounded-[2px] bg-ceuta-red" />
             <svg
